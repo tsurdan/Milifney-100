@@ -9,8 +9,8 @@ world-politics:
   - berlin
   - lebanon
   - adolf-hitler
-  - land-of-israel
   - london
+  - land-of-israel
   - iraq
   - jerusalem
   stories:
@@ -233,8 +233,8 @@ monarchy:
   entities:
   - benito-mussolini
   - italy
-  - germany
   - london
+  - germany
   - france
   - iraq
   - none
@@ -335,9 +335,9 @@ press:
   - jerusalem
   - benito-mussolini
   - tel-aviv
+  - london
   - land-of-israel
   - haifa
-  - london
   - none
   - united-states
   - budapest
