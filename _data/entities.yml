@@ -32,7 +32,7 @@ france:
 italy:
   name: איטליה
   type: place
-  count: 45
+  count: 46
   page: true
 benito-mussolini:
   name: בניטו מוסוליני
