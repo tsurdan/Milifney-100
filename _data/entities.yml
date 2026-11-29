@@ -7,7 +7,7 @@ united-states:
 jerusalem:
   name: ירושלים
   type: place
-  count: 83
+  count: 84
   page: true
 germany:
   name: גרמניה
