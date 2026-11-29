@@ -5,7 +5,7 @@ hub_kind: "entity"
 hub_slug: "vienna"
 title: "וינה"
 seo_title: "וינה: כל הידיעות והעדכונים"
-description: "25 ידיעות על וינה במקום אחד."
+description: "26 ידיעות על וינה במקום אחד."
 permalink: "/topics/vienna/"
 in_sitemap: true
 ---
