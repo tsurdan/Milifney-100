@@ -7,8 +7,8 @@ world-politics:
   - italy
   - france
   - berlin
-  - lebanon
   - adolf-hitler
+  - lebanon
   - london
   - land-of-israel
   - iraq
@@ -42,9 +42,9 @@ crime-justice:
   - united-states
   - jerusalem
   - france
+  - berlin
   - benito-mussolini
   - germany
-  - berlin
   - italy
   - tel-aviv
   - land-of-israel
@@ -123,9 +123,9 @@ economy:
 antisemitism:
   entities:
   - germany
-  - vienna
   - adolf-hitler
   - berlin
+  - vienna
   - united-states
   - budapest
   - france

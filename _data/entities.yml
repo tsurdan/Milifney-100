@@ -47,7 +47,7 @@ london:
 berlin:
   name: ברלין
   type: place
-  count: 34
+  count: 35
   page: true
 vienna:
   name: וינה
@@ -67,7 +67,7 @@ lebanon:
 adolf-hitler:
   name: אדולף היטלר
   type: person
-  count: 15
+  count: 16
   page: true
 iraq:
   name: עיראק

@@ -38,7 +38,7 @@
 - slug: berlin
   name: ברלין
   type: place
-  count: 34
+  count: 35
 - slug: vienna
   name: וינה
   type: place
@@ -54,7 +54,7 @@
 - slug: adolf-hitler
   name: אדולף היטלר
   type: person
-  count: 15
+  count: 16
 - slug: iraq
   name: עיראק
   type: place
