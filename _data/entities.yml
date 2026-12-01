@@ -204,6 +204,11 @@ dan:
   type: person
   count: 1
   page: false
+hirohito:
+  name: הירוהיטו
+  type: person
+  count: 1
+  page: false
 western-wall-1925:
   name: הכותל המערבי
   type: event

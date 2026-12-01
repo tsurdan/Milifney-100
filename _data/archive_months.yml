@@ -89,3 +89,8 @@
   month: '11'
   name: נובמבר
   count: 84
+- key: 1926-12
+  year: '1926'
+  month: '12'
+  name: דצמבר
+  count: 1
