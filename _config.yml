@@ -13,6 +13,9 @@ timezone: Asia/Jerusalem
 # Must match GOOGLE_CLIENT_ID in newsletter-worker/wrangler.toml.
 admin_google_client_id: "886632844292-6948r1v5c0r0s5oggu2sr2engbr0375i.apps.googleusercontent.com"
 
+# Google AdSense publisher ID (public). Also used in ads.txt.
+adsense_client: "ca-pub-2889012986647483"
+
 permalink: /:year/:month/:day/:title/
 
 collections:

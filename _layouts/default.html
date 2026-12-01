@@ -10,6 +10,11 @@
 
     gtag('config', 'G-J5LWVTR4KL');
   </script>
+  {% comment %} Google AdSense. Skipped on noindex pages (admin, 404) and any page with `ads: false`. {% endcomment %}
+  {% if site.adsense_client and page.noindex != true and page.ads != false %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense_client }}"
+     crossorigin="anonymous"></script>
+  {% endif %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
