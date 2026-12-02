@@ -47,7 +47,7 @@ london:
 berlin:
   name: ברלין
   type: place
-  count: 35
+  count: 36
   page: true
 vienna:
   name: וינה
