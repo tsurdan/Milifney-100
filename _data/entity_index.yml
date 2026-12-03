@@ -39,12 +39,12 @@
   name: ברלין
   type: place
   count: 36
-- slug: vienna
-  name: וינה
-  type: place
-  count: 26
 - slug: haifa
   name: חיפה
+  type: place
+  count: 27
+- slug: vienna
+  name: וינה
   type: place
   count: 26
 - slug: lebanon
