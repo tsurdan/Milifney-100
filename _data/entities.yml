@@ -104,6 +104,11 @@ david-ben-gurion:
   type: person
   count: 4
   page: true
+yitzhak-ben-zvi:
+  name: יצחק בן-צבי
+  type: person
+  count: 3
+  page: true
 meir-berlin:
   name: מאיר ברלין
   type: person
@@ -132,11 +137,6 @@ samaria:
 hadera:
   name: חדרה
   type: place
-  count: 2
-  page: false
-yitzhak-ben-zvi:
-  name: יצחק בן-צבי
-  type: person
   count: 2
   page: false
 san-francisco:

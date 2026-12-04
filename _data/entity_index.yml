@@ -83,6 +83,10 @@
   name: דוד בן-גוריון
   type: person
   count: 4
+- slug: yitzhak-ben-zvi
+  name: יצחק בן-צבי
+  type: person
+  count: 3
 - slug: meir-berlin
   name: מאיר ברלין
   type: person

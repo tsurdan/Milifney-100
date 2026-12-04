@@ -31,9 +31,9 @@ yishuv:
   - david-ben-gurion
   - vienna
   - meir-berlin
+  - yitzhak-ben-zvi
   - france
   - lebanon
-  - united-states
   stories:
   - zionist-congress-14
   - western-wall-1925
@@ -183,6 +183,7 @@ jewish-arab-relations:
   - lebanon
   - tel-aviv
   - david-ben-gurion
+  - yitzhak-ben-zvi
   - iraq
   - herbert-samuel
   stories:
@@ -210,6 +211,7 @@ jerusalem:
   - meir-berlin
   - david-ben-gurion
   - lebanon
+  - yitzhak-ben-zvi
   - herbert-samuel
   stories:
   - western-wall-1925
