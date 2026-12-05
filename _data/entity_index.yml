@@ -26,11 +26,11 @@
 - slug: italy
   name: איטליה
   type: place
-  count: 46
+  count: 47
 - slug: benito-mussolini
   name: בניטו מוסוליני
   type: person
-  count: 41
+  count: 42
 - slug: london
   name: לונדון
   type: place
