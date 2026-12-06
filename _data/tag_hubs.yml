@@ -268,12 +268,12 @@ science-tech:
 tel-aviv:
   entities:
   - tel-aviv
+  - jerusalem
   - haifa
   - herbert-samuel
   - vienna
   - berlin
   - land-of-israel
-  - jerusalem
   stories: []
 education:
   entities:

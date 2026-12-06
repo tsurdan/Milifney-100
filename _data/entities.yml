@@ -7,7 +7,7 @@ united-states:
 jerusalem:
   name: ירושלים
   type: place
-  count: 86
+  count: 87
   page: true
 germany:
   name: גרמניה
@@ -17,7 +17,7 @@ germany:
 tel-aviv:
   name: תל אביב
   type: place
-  count: 74
+  count: 75
   page: true
 land-of-israel:
   name: ארץ ישראל
