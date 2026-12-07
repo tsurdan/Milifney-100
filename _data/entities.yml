@@ -159,6 +159,11 @@ radin:
   type: place
   count: 2
   page: false
+oxford:
+  name: אוקספורד
+  type: place
+  count: 1
+  page: false
 arkus:
   name: ארקוס
   type: person
