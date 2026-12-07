@@ -2,8 +2,8 @@
 world-politics:
   entities:
   - germany
-  - united-states
   - benito-mussolini
+  - united-states
   - italy
   - france
   - berlin
@@ -112,12 +112,12 @@ economy:
   - france
   - london
   - land-of-israel
+  - italy
   - haifa
   - berlin
-  - italy
   - jerusalem
-  - iraq
   - benito-mussolini
+  - iraq
   stories:
   - fascist-italy
 antisemitism:
