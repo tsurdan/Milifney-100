@@ -2,8 +2,8 @@
 world-politics:
   entities:
   - germany
-  - benito-mussolini
   - united-states
+  - benito-mussolini
   - italy
   - france
   - berlin
@@ -74,8 +74,8 @@ culture-arts:
   - turkey-hat-law
 jewish-diaspora:
   entities:
-  - berlin
   - united-states
+  - berlin
   - germany
   - land-of-israel
   - vienna
