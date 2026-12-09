@@ -5,7 +5,7 @@ hub_kind: "entity"
 hub_slug: "jerusalem"
 title: "ירושלים"
 seo_title: "ירושלים: כל הידיעות והעדכונים"
-description: "89 ידיעות על ירושלים במקום אחד."
+description: "90 ידיעות על ירושלים במקום אחד."
 permalink: "/topics/jerusalem/"
 in_sitemap: true
 ---
