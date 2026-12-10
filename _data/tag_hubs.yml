@@ -217,8 +217,8 @@ jerusalem:
   - western-wall-1925
 transportation:
   entities:
-  - tel-aviv
   - haifa
+  - tel-aviv
   - jerusalem
   - united-states
   - land-of-israel
@@ -292,8 +292,8 @@ education:
 disasters:
   entities:
   - united-states
-  - france
   - haifa
+  - france
   - london
   - germany
   - jerusalem

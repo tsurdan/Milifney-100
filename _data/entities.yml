@@ -52,7 +52,7 @@ berlin:
 haifa:
   name: חיפה
   type: place
-  count: 27
+  count: 28
   page: true
 vienna:
   name: וינה
