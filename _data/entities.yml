@@ -12,7 +12,7 @@ jerusalem:
 germany:
   name: גרמניה
   type: place
-  count: 80
+  count: 81
   page: true
 tel-aviv:
   name: תל אביב
@@ -27,7 +27,7 @@ land-of-israel:
 france:
   name: צרפת
   type: place
-  count: 58
+  count: 59
   page: true
 italy:
   name: איטליה

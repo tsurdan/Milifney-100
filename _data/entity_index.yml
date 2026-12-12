@@ -10,7 +10,7 @@
 - slug: germany
   name: גרמניה
   type: place
-  count: 80
+  count: 81
 - slug: tel-aviv
   name: תל אביב
   type: place
@@ -22,7 +22,7 @@
 - slug: france
   name: צרפת
   type: place
-  count: 58
+  count: 59
 - slug: italy
   name: איטליה
   type: place
