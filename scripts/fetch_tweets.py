@@ -19,10 +19,16 @@ from post_io import format_value
 from source_links import source_updates
 
 USERNAME = "Milifney100"
+# Numeric X user ID of @Milifney100. Profile requests use `id:<n>` so FxTwitter skips its
+# handle -> ID lookup, which fails independently (as a "User not found" 404) during X outages.
+USER_ID = "1939308652034498561"
 API_BASE = "https://api.fxtwitter.com/2/profile"
 FEED_HOSTS = ("fxtwitter.com", "fixupx.com")
 FEED_ATTEMPTS = 8
 TIMELINE_ATTEMPTS = 3
+# The account posts several times a day; if every source has been failing and the newest
+# tweet we have is older than this, treat it as a real outage and fail the run loudly.
+MAX_OUTAGE_HOURS = 48
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "_posts"
@@ -49,7 +55,7 @@ def fetch_timeline_api(since_timestamp=None, with_replies=False):
     with_replies=1 makes FxTwitter use a different X query (UserTweetsAndReplies), which can
     keep working while the default one is down; replies to others are filtered out later.
     """
-    url = f"{API_BASE}/{USERNAME}/statuses"
+    url = f"{API_BASE}/id:{USER_ID}/statuses"
     all_tweets = []
     cursor = None
     since = int(since_timestamp) if since_timestamp else 0
@@ -518,7 +524,17 @@ def main():
         since_ts = STATE_FILE.read_text(encoding="utf-8").strip()
 
     print(f"Fetching tweets for @{USERNAME} via FxTwitter API...")
-    tweets = fetch_timeline(since_ts)
+    try:
+        tweets = fetch_timeline(since_ts)
+    except Exception as exc:  # noqa: BLE001 - every upstream source failed this run
+        # The timestamp is left untouched, so the next run (10 min later) picks up everything
+        # missed. Failing here would also skip the rest of the workflow (admin requests, data
+        # regeneration, distribution), so only fail once the outage is genuinely long.
+        hours = (time.time() - int(since_ts or 0)) / 3600
+        if hours > MAX_OUTAGE_HOURS:
+            raise RuntimeError(f"No tweets fetched for {hours:.0f}h — X/FxTwitter source is down") from exc
+        print(f"::warning::All tweet sources unavailable ({exc}); will retry next run")
+        tweets = []
 
     count = 0
     if not tweets:
