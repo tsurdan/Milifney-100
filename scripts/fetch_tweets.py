@@ -20,7 +20,9 @@ from source_links import source_updates
 
 USERNAME = "Milifney100"
 API_BASE = "https://api.fxtwitter.com/2/profile"
-FEED_URL = f"https://fxtwitter.com/{USERNAME}/feed.xml"
+FEED_HOSTS = ("fxtwitter.com", "fixupx.com")
+FEED_ATTEMPTS = 8
+TIMELINE_ATTEMPTS = 3
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "_posts"
@@ -38,35 +40,45 @@ MAX_IMAGE_WIDTH = 1280
 JPEG_QUALITY = 82
 
 
-def fetch_timeline_api(since_timestamp=None):
+def fetch_timeline_api(since_timestamp=None, with_replies=False):
     """Fetch tweets from the FxTwitter profile timeline with pagination.
 
-    Returns (tweets, complete). complete is False when the endpoint failed part-way
-    (FxTwitter answers 500 — or a bogus 404 — whenever X's UserTweets query is broken).
+    Returns (tweets, complete). complete is False when the endpoint kept failing part-way
+    (FxTwitter answers 500 — or a bogus 404 — whenever X's UserTweets query is degraded).
+    Failures there are independent per request, so each page is retried before giving up.
+    with_replies=1 makes FxTwitter use a different X query (UserTweetsAndReplies), which can
+    keep working while the default one is down; replies to others are filtered out later.
     """
     url = f"{API_BASE}/{USERNAME}/statuses"
     all_tweets = []
     cursor = None
+    since = int(since_timestamp) if since_timestamp else 0
 
     for page in range(MAX_PAGES):
         params = {}
         if since_timestamp:
             params["since"] = since_timestamp
+        if with_replies:
+            params["with_replies"] = 1
         if cursor:
             params["cursor"] = cursor
 
-        try:
-            resp = requests.get(url, params=params, timeout=30)
-        except requests.RequestException as exc:
-            print(f"  Timeline request failed: {exc}")
+        data = None
+        for attempt in range(TIMELINE_ATTEMPTS):
+            try:
+                resp = requests.get(url, params=params, timeout=30)
+                if resp.status_code == 204:
+                    return all_tweets, True
+                if resp.ok:
+                    data = resp.json()
+                    break
+                reason = f"HTTP {resp.status_code}"
+            except requests.RequestException as exc:
+                reason = type(exc).__name__
+            print(f"  Timeline page {page + 1} attempt {attempt + 1}/{TIMELINE_ATTEMPTS} failed ({reason})")
+            time.sleep(PAGE_DELAY)
+        if data is None:
             return all_tweets, False
-        if resp.status_code in (204, 404):
-            # 404 is also what an upstream outage looks like, so it can't be trusted as "no tweets"
-            return all_tweets, False
-        if not resp.ok:
-            print(f"  Timeline endpoint returned HTTP {resp.status_code}")
-            return all_tweets, False
-        data = resp.json()
 
         results = data.get("results", [])
         if not results:
@@ -74,6 +86,10 @@ def fetch_timeline_api(since_timestamp=None):
 
         all_tweets.extend(results)
         print(f"  Page {page + 1}: +{len(results)} tweets (total: {len(all_tweets)})")
+
+        # Pages are newest-first: once one reaches tweets we already have, older pages add nothing
+        if since and min(t.get("created_timestamp", 0) for t in results) <= since:
+            break
 
         next_cursor = data.get("cursor", {}).get("bottom")
         if not next_cursor:
@@ -91,6 +107,32 @@ def snowflake_timestamp(tweet_id):
     return ((int(tweet_id) >> 22) + 1288834974657) // 1000
 
 
+def fetch_feed_ids():
+    """Tweet IDs currently in the FxEmbed RSS feed.
+
+    The feed is built from the same X query that is broken for the timeline API, so uncached
+    requests fail ~40% of the time (404). Failures are independent per request, so retry —
+    alternating the two FxEmbed hosts, with a cache-busting parameter so we never read a stale
+    cached copy. Raises if every attempt fails, so an outage is never mistaken for "no tweets".
+    """
+    last_error = None
+    for attempt in range(FEED_ATTEMPTS):
+        host = FEED_HOSTS[attempt % len(FEED_HOSTS)]
+        url = f"https://{host}/{USERNAME}/feed.xml"
+        try:
+            resp = requests.get(url, params={"t": int(time.time())}, timeout=30,
+                                headers={"User-Agent": "Mozilla/5.0"})
+            ids = set(re.findall(r"<guid[^>]*>[^<]*/status/(\d+)</guid>", resp.text))
+            if resp.ok and ids:
+                return ids
+            last_error = f"HTTP {resp.status_code} from {host}"
+        except requests.RequestException as exc:
+            last_error = f"{type(exc).__name__} from {host}"
+        print(f"  Feed attempt {attempt + 1}/{FEED_ATTEMPTS} failed ({last_error})")
+        time.sleep(3)
+    raise RuntimeError(f"FxEmbed RSS feed unavailable after {FEED_ATTEMPTS} attempts: {last_error}")
+
+
 def fetch_from_feed(since_timestamp=None):
     """Fallback source: discover new tweet IDs from the FxEmbed RSS feed, then load each one.
 
@@ -98,11 +140,7 @@ def fetch_from_feed(since_timestamp=None):
     working while the timeline endpoint is down. Tweets are loaded oldest-first and loading stops
     at the first failure, so the saved timestamp can never skip over a tweet we failed to get.
     """
-    resp = requests.get(FEED_URL, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-    resp.raise_for_status()
-    ids = set(re.findall(r"<guid[^>]*>[^<]*/status/(\d+)</guid>", resp.text))
-    if not ids:
-        raise RuntimeError("FxEmbed RSS feed returned no tweets")
+    ids = fetch_feed_ids()
 
     since = int(since_timestamp) if since_timestamp else 0
     new_ids = sorted((i for i in ids if snowflake_timestamp(i) > since), key=int)
@@ -119,18 +157,23 @@ def fetch_from_feed(since_timestamp=None):
 
 
 def fetch_timeline(since_timestamp=None):
-    """Fetch new tweets from the timeline API, falling back to the RSS feed when it is broken."""
-    tweets, complete = fetch_timeline_api(since_timestamp)
-    if complete and tweets:
-        return tweets
+    """Fetch new tweets, trying independent X query paths until one answers completely.
 
-    # Empty/incomplete: either genuinely nothing new or the timeline endpoint is down —
-    # the feed tells us which, and never fails silently.
-    if not complete:
-        print("  Timeline API unavailable — using FxEmbed RSS feed fallback")
-    feed_tweets = fetch_from_feed(since_timestamp)
-    seen = {t["id"] for t in tweets}
-    return tweets + [t for t in feed_tweets if t["id"] not in seen]
+    Order: default timeline, timeline with replies, RSS feed. A source only counts as
+    "nothing new" when it answers completely; if every source fails the run raises, so an
+    upstream outage is never mistaken for an empty timeline.
+    """
+    collected = {}
+    for with_replies in (False, True):
+        tweets, complete = fetch_timeline_api(since_timestamp, with_replies=with_replies)
+        if complete:
+            return tweets
+        collected.update({t["id"]: t for t in tweets})
+        print(f"  Timeline ({'with replies' if with_replies else 'default'}) unavailable")
+
+    print("  Using FxEmbed RSS feed fallback")
+    collected.update({t["id"]: t for t in fetch_from_feed(since_timestamp)})
+    return list(collected.values())
 
 
 def optimize_image(data, ext):
@@ -241,13 +284,15 @@ def is_reply_to_other(tweet):
 def fetch_single_tweet(tweet_id):
     """Fetch a single tweet by ID from the FxTwitter API."""
     url = f"https://api.fxtwitter.com/{USERNAME}/status/{tweet_id}"
-    try:
-        resp = requests.get(url, timeout=30)
-        if resp.status_code == 200:
-            data = resp.json()
-            return data.get("tweet")
-    except Exception:
-        pass
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, timeout=30)
+            if resp.status_code == 200:
+                return resp.json().get("tweet")
+        except Exception:
+            pass
+        if attempt < 2:
+            time.sleep(3)
     return None
 
 
