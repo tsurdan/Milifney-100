@@ -22,7 +22,7 @@ tel-aviv:
 land-of-israel:
   name: ארץ ישראל
   type: place
-  count: 70
+  count: 71
   page: true
 france:
   name: צרפת
