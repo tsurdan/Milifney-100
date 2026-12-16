@@ -27,7 +27,7 @@ land-of-israel:
 france:
   name: צרפת
   type: place
-  count: 60
+  count: 61
   page: true
 italy:
   name: איטליה

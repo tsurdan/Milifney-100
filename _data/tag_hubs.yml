@@ -326,10 +326,10 @@ health:
   - united-states
   - berlin
   - italy
+  - france
   - none
   - haifa
   - benito-mussolini
-  - budapest
   stories: []
 press:
   entities:
