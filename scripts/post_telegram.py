@@ -2,11 +2,12 @@
 """Post new articles to Telegram channel after tweet fetch."""
 
 import os
+import time
 from pathlib import Path
 
 import requests
 
-from post_via_make import parse_post  # robust YAML front-matter parsing (handles multi-line image_alt, etc.)
+from post_via_make import LIVE_WAIT_SECONDS, parse_post, wait_until_live  # robust YAML front-matter parsing (handles multi-line image_alt, etc.)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "_posts"
@@ -148,6 +149,7 @@ def main():
         return
 
     print(f"Found {len(new_posts)} new post(s) to send.")
+    deadline = time.monotonic() + LIVE_WAIT_SECONDS
 
     for filepath in new_posts:
         post_data = parse_post(filepath)
@@ -163,6 +165,9 @@ def main():
             continue
 
         url = build_post_url(filepath)
+        if not wait_until_live(url, deadline):
+            print(f"  [WAIT] Not deployed yet, retrying next run: {url}")
+            break
 
         print(f"  Sending: {post_data['title']}")
         msg = format_message(post_data, url)

@@ -15,6 +15,7 @@ commits the branded card before this script runs, so the URL is already live.
 import datetime
 import os
 import re
+import time
 from pathlib import Path
 
 import requests
@@ -32,6 +33,23 @@ IGNORE_MARKER = "**"  # in image_alt — post is skipped on every channel, inclu
 
 WEBHOOK_URL = os.environ.get("MAKE_WEBHOOK_URL", "")
 API_KEY = os.environ.get("MAKE_API_KEY", "")
+
+LIVE_WAIT_SECONDS = 600
+LIVE_POLL_SECONDS = 20
+
+
+def wait_until_live(url, deadline):
+    """GitHub Pages deploys a few minutes after the push; a link shared before
+    then sends readers (and Facebook's link scraper) to the 404 page."""
+    while True:
+        try:
+            if requests.head(url, timeout=15, allow_redirects=True).status_code == 200:
+                return True
+        except requests.RequestException:
+            pass
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(LIVE_POLL_SECONDS)
 
 
 def get_last_posted_timestamp():
@@ -135,6 +153,7 @@ def main():
         return
 
     print(f"Found {len(new_posts)} new post(s) to send.")
+    deadline = time.monotonic() + LIVE_WAIT_SECONDS
 
     for filepath in new_posts:
         post_data = parse_post(filepath)
@@ -167,6 +186,10 @@ def main():
         )
 
         url = build_post_url(post_data, filepath)
+        if not wait_until_live(url, deadline):
+            print(f"  [WAIT] Not deployed yet, retrying next run: {url}")
+            break
+
         payload = {
             "tweet_id": tweet_id,
             "post_url": url,
