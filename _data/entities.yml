@@ -12,7 +12,7 @@ jerusalem:
 germany:
   name: גרמניה
   type: place
-  count: 82
+  count: 83
   page: true
 tel-aviv:
   name: תל אביב
@@ -47,7 +47,7 @@ london:
 berlin:
   name: ברלין
   type: place
-  count: 36
+  count: 37
   page: true
 haifa:
   name: חיפה
