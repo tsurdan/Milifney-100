@@ -164,6 +164,11 @@ oxford:
   type: place
   count: 1
   page: false
+iran:
+  name: איראן
+  type: place
+  count: 1
+  page: false
 arkus:
   name: ארקוס
   type: person
