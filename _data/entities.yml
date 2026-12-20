@@ -12,7 +12,7 @@ jerusalem:
 germany:
   name: גרמניה
   type: place
-  count: 84
+  count: 85
   page: true
 tel-aviv:
   name: תל אביב
@@ -74,6 +74,11 @@ iraq:
   type: place
   count: 10
   page: true
+lithuania:
+  name: ליטא
+  type: place
+  count: 8
+  page: true
 none:
   name: ספרד
   type: place
@@ -82,11 +87,6 @@ none:
 herbert-samuel:
   name: הנציב העליון הרברט סמואל
   type: person
-  count: 7
-  page: true
-lithuania:
-  name: ליטא
-  type: place
   count: 7
   page: true
 budapest:
