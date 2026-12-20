@@ -84,6 +84,11 @@ herbert-samuel:
   type: person
   count: 7
   page: true
+lithuania:
+  name: ליטא
+  type: place
+  count: 7
+  page: true
 budapest:
   name: בודפשט
   type: place
@@ -92,11 +97,6 @@ budapest:
 israel-meir-hakohen:
   name: ישראל מאיר הכהן
   type: person
-  count: 6
-  page: true
-lithuania:
-  name: ליטא
-  type: place
   count: 6
   page: true
 david-ben-gurion:
@@ -112,6 +112,11 @@ yitzhak-ben-zvi:
 meir-berlin:
   name: מאיר ברלין
   type: person
+  count: 3
+  page: true
+kaunas:
+  name: קובנה
+  type: place
   count: 3
   page: true
 rome:
@@ -147,11 +152,6 @@ san-francisco:
 faisal-i:
   name: פייסל הראשון
   type: person
-  count: 2
-  page: false
-kaunas:
-  name: קובנה
-  type: place
   count: 2
   page: false
 radin:
