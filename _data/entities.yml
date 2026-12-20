@@ -22,7 +22,7 @@ tel-aviv:
 land-of-israel:
   name: ארץ ישראל
   type: place
-  count: 72
+  count: 73
   page: true
 france:
   name: צרפת
@@ -52,7 +52,7 @@ berlin:
 haifa:
   name: חיפה
   type: place
-  count: 28
+  count: 29
   page: true
 vienna:
   name: וינה
