@@ -6,7 +6,7 @@
 - slug: jerusalem
   name: ירושלים
   type: place
-  count: 92
+  count: 93
 - slug: germany
   name: גרמניה
   type: place
@@ -18,7 +18,7 @@
 - slug: land-of-israel
   name: ארץ ישראל
   type: place
-  count: 72
+  count: 73
 - slug: france
   name: צרפת
   type: place
