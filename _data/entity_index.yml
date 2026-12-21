@@ -6,7 +6,7 @@
 - slug: jerusalem
   name: ירושלים
   type: place
-  count: 93
+  count: 94
 - slug: germany
   name: גרמניה
   type: place
@@ -42,7 +42,7 @@
 - slug: haifa
   name: חיפה
   type: place
-  count: 29
+  count: 30
 - slug: vienna
   name: וינה
   type: place

@@ -7,7 +7,7 @@ united-states:
 jerusalem:
   name: ירושלים
   type: place
-  count: 93
+  count: 94
   page: true
 germany:
   name: גרמניה
@@ -52,7 +52,7 @@ berlin:
 haifa:
   name: חיפה
   type: place
-  count: 29
+  count: 30
   page: true
 vienna:
   name: וינה
