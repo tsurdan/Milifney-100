@@ -53,7 +53,7 @@ _MARKED_PAPER_RE = re.compile(
     rf"([{HEBREW}'\"״׳]+(?: [{HEBREW}'\"״׳]+){{0,2}})\s*(?:,|\(|;|\.|\d|$)")
 _NOT_PAPERS = {"גליון", "ארכיון", "הארכיון", "ויקיפדיה", "ויקיפדה", "הספרייה הלאומית"}
 
-MAX_DAYS_FROM_POST = 40      # ignore dates that are probably photo credits
+MAX_DAYS_FROM_POST = 60      # ignore dates that are probably photo credits
 MAX_GAP_TO_ARCHIVE = 45      # paper name must sit right before "ארכיון העיתונות"
 SATURDAY = 5                 # no Hebrew dailies on Shabbat -> no issue page to link to
 
@@ -130,8 +130,14 @@ def build_sources(caption, post_date_str):
     except ValueError:
         return []
 
-    papers = [m for m in _PAPER_RE.finditer(caption)
-              if any(0 <= a.start() - m.end() <= MAX_GAP_TO_ARCHIVE for a in archives)]
+    # Papers listed in a row ("דאר היום, 15 בדצמבר | דבר, 19 בדצמבר | הצפירה ...") form a chain:
+    # each one only has to sit right before the next listed paper or before "ארכיון העיתונות".
+    papers = []
+    anchors = [a.start() for a in archives]
+    for m in reversed(list(_PAPER_RE.finditer(caption))):
+        if any(0 <= anchor - m.end() <= MAX_GAP_TO_ARCHIVE for anchor in anchors):
+            papers.insert(0, m)
+            anchors.append(m.start())
     sources = []
 
     def add(paper, issue_day, article=None):
