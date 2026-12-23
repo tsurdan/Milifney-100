@@ -22,7 +22,7 @@
 - slug: france
   name: צרפת
   type: place
-  count: 61
+  count: 62
 - slug: italy
   name: איטליה
   type: place
@@ -42,7 +42,7 @@
 - slug: haifa
   name: חיפה
   type: place
-  count: 30
+  count: 31
 - slug: vienna
   name: וינה
   type: place

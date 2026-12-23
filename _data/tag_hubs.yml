@@ -3,9 +3,9 @@ world-politics:
   entities:
   - germany
   - united-states
+  - france
   - benito-mussolini
   - italy
-  - france
   - berlin
   - adolf-hitler
   - lebanon
@@ -369,6 +369,7 @@ haifa:
   - jerusalem
   - land-of-israel
   - lebanon
+  - france
   stories:
   - druze-revolt
 sports:

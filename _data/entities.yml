@@ -27,7 +27,7 @@ land-of-israel:
 france:
   name: צרפת
   type: place
-  count: 61
+  count: 62
   page: true
 italy:
   name: איטליה
@@ -52,7 +52,7 @@ berlin:
 haifa:
   name: חיפה
   type: place
-  count: 30
+  count: 31
   page: true
 vienna:
   name: וינה
