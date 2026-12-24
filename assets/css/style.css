@@ -1316,3 +1316,18 @@ time {
   .headline-rail a { flex-direction: column; gap: 0.3rem; }
 }
 
+/* ============ GAME PROMO (home page) ============ */
+.game-promo {
+  display: flex; align-items: center; gap: 1.5rem; height: 150px; margin: 1.5rem 0; padding: 0 2rem; overflow: hidden;
+  background: #ece1cb; color: #2a1e17; border-radius: 6px; text-decoration: none;
+}
+.game-promo img { height: 196px; width: auto; align-self: flex-start; margin-top: 4px; }
+.game-promo strong { flex: 1; font-size: 1.6rem; line-height: 1.3; font-weight: 800; text-wrap: balance; }
+.game-promo span { background: #8b1a1a; color: #fff; font-weight: 700; padding: .6rem 1.5rem; border-radius: 6px; white-space: nowrap; }
+.game-promo:hover span { background: #721414; }
+@media (max-width: 640px) {
+  .game-promo { display: grid; grid-template-columns: auto 1fr; gap: 0 .8rem; padding: 0 .4rem 0 1rem; justify-items: start; }
+  .game-promo img { height: 188px; grid-row: 1 / 3; }
+  .game-promo strong { font-size: 1.2rem; align-self: end; }
+  .game-promo span { padding: .45rem 1.1rem; font-size: .95rem; align-self: start; margin-top: .5rem; }
+}

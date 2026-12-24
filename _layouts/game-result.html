@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<div class="g" id="shared" data-base="{{ '/' | relative_url }}">
+  <header class="g-top"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></header>
+  <div id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>
+  <h1 class="g-name">{{ page.character }}</h1>
+  <a class="g-btn" href="{{ '/game/' | relative_url }}">ומי אני?</a>
+</div>
+<script src="{{ '/assets/game/doll.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+  (function () {
+    var at = document.getElementById('shared-doll');
+    var doll = GameDoll(document.getElementById('shared').dataset.base, at.dataset.face);
+    doll.dress(at.dataset.outfit);
+    at.append(doll.el);
+  })();
+</script>

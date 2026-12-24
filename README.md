@@ -73,6 +73,19 @@ Indexing rules: day pages (`/1926/09/06/`) are always `noindex, follow`. To hide
 
 Each fetch run also notifies Bing and other IndexNow search engines (`scripts/ping_indexnow.py`). The public key file is `/cfcfbc2649b10760072d46c39a562bb7.txt`, and `scripts/.last_indexnow_post` records the last post sent. Its first run sends every indexable URL once; after that it sends only new posts, and only once they are live.
 
+### 6. The game (`/game/`)
+
+"עד כמה אתה חי את ההיסטוריה?" is a ten-question round that runs entirely in the browser: seven history questions with a score, and three about the player. Together they pick one of 16 characters. Now and then the doll finds something and wears it.
+
+- **Questions**: `_data/game_questions.yml`. Keep them short, one line each. The first answer is the correct one. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link.
+- **Characters**: `_data/game_characters.yml`, one per combination of `place` and `mood`.
+- **Code**: `game.html`, `assets/game/game.js` (rules, screens, share picture), `assets/game/doll.js` (the living doll), `assets/game/game.css`.
+- **Check after any change**: `jekyll build`, then `node scripts/check_game.js`.
+- **See everything at once**: `python scripts/game_art/overview.py` writes `scripts/_preview/game.html` (git-ignored) with all characters, items, questions and answers.
+- **Art**: `scripts/game_art/cast.py` models the dolls, hats and items in clay. `python scripts/game_art/render.py [name ...]` renders them as stackable layers (needs `pip install bpy pillow`), and `python scripts/game_art/share_pages.py` rebuilds the share pages in `game/` and their previews.
+
+Google Analytics receives `game_start`, `game_complete` (character and score) and `game_share`.
+
 ## Project Structure
 
 ```

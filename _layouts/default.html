@@ -110,6 +110,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% if page.body_class == 'game-page' %}<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/game/game.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   {% if page.url == "/" %}
   <script type="application/ld+json">
@@ -268,6 +270,7 @@
         <a href="{{ '/1925/' | relative_url }}">ארכיון 1925</a>
         {% if site.articles.size > 0 %}<a href="{{ '/articles/' | relative_url }}">מאמרים</a>{% endif %}
         <a href="{{ '/popular/' | relative_url }}">הנקראים ביותר</a>
+        <a href="{{ '/game/' | relative_url }}">המשחק</a>
         <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
         <a href="{{ '/support/' | relative_url }}">תמיכה ויצירת קשר</a>
         <a href="{{ '/privacy/' | relative_url }}">מדיניות פרטיות</a>

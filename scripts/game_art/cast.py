@@ -1,0 +1,582 @@
+"""Doll parts for the game. Every doll shares one skeleton, so any outfit, hat or item fits any face.
+
+Dolls face -Y, feet at z=0, head centre at z=HEAD_Z. "L" is the doll's hand on the left of the picture.
+"""
+import math
+
+from mathutils import Vector
+
+from clay import blob, clay, cyl, group_transform, lathe, ring, tube
+from steam import belt, brass, gauge, gear, strap
+
+HEAD_Z = 2.75
+Z = HEAD_Z
+
+# ---- faces: the four dolls to choose from ----
+
+BASES = {
+    "a": dict(skin="skin3", hair="curls", color="ink", female=False),
+    "b": dict(skin="skin1", hair="long", color="orange", female=True),
+    "c": dict(skin="skin1", hair="wave", color="brown", female=False),
+    "d": dict(skin="skin4", hair="bob", color="ink", female=True),
+}
+
+
+def skull(skin):
+    blob((0, 0, Z), (2.05, 1.75, 1.66), skin, p=3.1, lump=0.006)
+    for s in (-1, 1):
+        blob((s * 1.03, 0.05, Z - 0.12), (0.2, 0.34, 0.4), skin)
+
+
+def face(skin, brow, lashes):
+    skull(skin)
+    for s in (-1, 1):
+        blob((s * 0.5, -0.83, Z - 0.1), (0.36, 0.2, 0.38), clay("ink", "shiny"), lump=0)
+        blob((s * 0.5 - 0.07, -0.93, Z - 0.01), (0.08, 0.04, 0.09), clay("white", "glow"), seg=24, lump=0)
+        tube([(s * 0.72, -0.82, Z + 0.2), (s * 0.5, -0.88, Z + 0.3), (s * 0.28, -0.88, Z + 0.29)], 0.038, brow)
+        blob((s * 0.76, -0.79, Z - 0.38), (0.3, 0.08, 0.2), "pink", rot=(0, 0, s * 18))
+        if lashes:
+            for k in (0, 1):
+                tube([(s * 0.65, -0.87, Z - 0.02 + k * 0.07), (s * (0.78 - k * 0.03), -0.85, Z + 0.02 + k * 0.09)], 0.02, "ink")
+    blob((0, -0.9, Z - 0.24), (0.2, 0.2, 0.17), skin)
+    tube([(-0.2, -0.85, Z - 0.42), (0, -0.87, Z - 0.53), (0.2, -0.85, Z - 0.42)], 0.03, "wine")
+
+
+def hair(style, col):
+    if style in ("bob", "wave", "long"):
+        blob((0, 0.2, Z + 0.2), (2.2, 1.72, 1.62), col, p=3)
+    if style == "wave":
+        for i, x in enumerate((-0.78, -0.3, 0.2, 0.68)):
+            blob((x, -0.62, Z + 0.7 + 0.06 * (i % 2)), (0.68, 0.62, 0.48), col, rot=(0, 20, 0))
+        for s in (-1, 1):
+            blob((s * 1.03, -0.3, Z + 0.1), (0.24, 0.42, 0.72), col, p=2.6)
+    if style == "bob":
+        blob((0, 0.2, Z - 0.15), (2.34, 1.5, 1.5), col, p=3.4)
+        for s in (-1, 1):
+            blob((s * 1.02, -0.4, Z - 0.16), (0.36, 0.72, 1.36), col, p=3, rot=(0, s * -4, 0))
+            tube([(s * 1.02, -0.68, Z - 0.62), (s, -0.86, Z - 0.72), (s * 0.84, -0.9, Z - 0.62)], 0.09, col, taper=[1.2, 1, 0.4])
+        blob((0, -0.68, Z + 0.6), (1.95, 0.5, 0.48), col, p=3.4)
+    if style == "long":
+        for s in (-1, 1):
+            blob((s * 0.52, -0.64, Z + 0.64), (1.15, 0.54, 0.42), col, rot=(0, s * 20, 0))
+            for k in range(5):
+                blob((s * (1.08 - 0.02 * k), -0.28 - 0.04 * k, Z - 0.05 - k * 0.3), (0.42 - k * 0.03, 0.42 - k * 0.03, 0.42), col)
+            blob((s, -0.44, Z - 1.42), (0.26, 0.26, 0.16), "red")
+    if style == "curls":
+        blob((0, 0.2, Z + 0.18), (2.1, 1.7, 1.55), col, p=3)
+        for k in range(26):
+            a, r = k * 2.4, 0.14 + 0.19 * math.sqrt(k)
+            x, y = r * math.cos(a), r * math.sin(a)
+            blob((x * 1.05, y * 0.8 + 0.02, Z + 0.86 - 0.24 * r * r), (0.52, 0.5, 0.44), col, seg=40)
+        for s in (-1, 1):
+            for k in range(2):
+                blob((s * 1.06, -0.26 + 0.12 * k, Z + 0.35 - k * 0.3), (0.4, 0.42, 0.42), col, seg=40)
+
+
+def head(b):
+    v = BASES[b]
+    face(v["skin"], "ink" if v["color"] == "ink" else "brown", v["female"])
+    hair(v["hair"], v["color"])
+
+
+def lids(b):
+    for s in (-1, 1):
+        blob((s * 0.5, -0.84, Z - 0.1), (0.44, 0.24, 0.46), BASES[b]["skin"], lump=0)
+        tube([(s * 0.5 - 0.17, -0.94, Z - 0.13), (s * 0.5, -0.98, Z - 0.19), (s * 0.5 + 0.17, -0.94, Z - 0.13)], 0.028, "ink")
+
+
+# ---- arms ----
+
+L_DOWN, R_DOWN, R_UP = (-1, 26, 8), (1, 26, 8), (1, 97, 36)
+
+
+def _arm(pose):
+    s, out, fwd = pose
+    o, f = math.radians(out), math.radians(fwd)
+    return Vector((s * 0.55, -0.02, 1.8)), Vector((s * math.sin(o), -math.sin(f) * math.cos(min(o, 1.2)), -math.cos(o) * math.cos(f))).normalized()
+
+
+def hand_at(pose):
+    sh, d = _arm(pose)
+    return tuple(sh + d * 1.08)
+
+
+def sleeve(pose, coat):
+    sh, d = _arm(pose)
+    tube([tuple(sh), tuple(sh + d * 0.46 + Vector((0, 0.03, 0))), tuple(sh + d * 0.92)], 0.2, coat, taper=[1, 1.02, 0.95])
+    turn = [math.degrees(a) for a in d.to_track_quat("Z", "Y").to_euler()]
+    cyl(tuple(sh + d * 0.86), 0.235, 0.2, brass(), rot=turn, bevel=0.05)
+
+
+def hand(pose, skin):
+    blob(hand_at(pose), (0.36, 0.36, 0.38), skin)
+
+
+# ---- outfits: name -> (colours, details) ----
+
+def torso(coat, shirt="white", legs="charcoal", shoes="ink", skirt=None, lapels=True, buttons=True):
+    for s in (-1, 1):
+        blob((s * 0.31, 0, 0.45), (0.48, 0.5, 0.95), legs, p=3)
+        blob((s * 0.33, -0.12, 0.13), (0.54, 0.8, 0.3), shoes, p=3)
+        blob((s * 0.33, -0.44, 0.23), (0.2, 0.1, 0.12), brass(), p=4)
+    if skirt:
+        lathe((0, 0, 0.46), [(0, 0), (0.86, 0), (0.9, 0.06), (0.62, 0.75), (0.5, 0.95), (0, 1.0)], skirt)
+    blob((0, 0, 1.4), (1.22, 0.92, 1.28), coat, p=3.2, taper=0.22)
+    if lapels:
+        blob((0, -0.36, 1.62), (0.5, 0.26, 0.66), shirt, p=3)
+        for s in (-1, 1):
+            tube([(s * 0.1, -0.5, 1.28), (s * 0.24, -0.5, 1.58), (s * 0.3, -0.4, 1.92)], 0.075, coat, taper=[0.6, 1.1, 1])
+    if buttons:
+        for z in (1.18, 0.98):
+            blob((0, -0.47, z), (0.11, 0.07, 0.11), brass(), seg=24)
+
+
+def bowtie(col):
+    for s in (-1, 1):
+        blob((s * 0.19, -0.56, 1.86), (0.32, 0.18, 0.26), col, p=2.6, rot=(0, s * -12, 0))
+    blob((0, -0.6, 1.86), (0.15, 0.16, 0.17), col)
+
+
+def tie(col):
+    blob((0, -0.54, 1.86), (0.17, 0.14, 0.15), col)
+    tube([(0, -0.54, 1.82), (0, -0.56, 1.6), (0, -0.54, 1.36)], 0.085, col, taper=[0.7, 1, 1.2])
+
+
+def neckcloth(col, tail=False):
+    ring((0, -0.02, 1.98), 0.52, 0.17, col, (6, 0, 0))
+    if tail:
+        tube([(0.24, -0.52, 1.92), (0.32, -0.62, 1.55), (0.3, -0.58, 1.2)], 0.14, col)
+
+
+def apron(col, z=1.2):
+    blob((0, -0.42, z), (0.94, 0.2, 0.95), col, p=4)
+    for s in (-1, 1):
+        tube([(s * 0.3, -0.48, z + 0.4), (s * 0.34, -0.36, 1.92)], 0.055, col)
+
+
+def braces(col):
+    for s in (-1, 1):
+        tube([(s * 0.3, -0.42, 0.98), (s * 0.33, -0.48, 1.4), (s * 0.3, -0.34, 1.9)], 0.06, col)
+
+
+def pearls():
+    for k in range(9):
+        a = math.pi * (k + 0.5) / 9
+        blob((-0.42 * math.cos(a), -0.53, 1.88 - 0.33 * math.sin(a)), (0.13, 0.13, 0.13), clay("white", "shiny"), seg=24)
+
+
+def cape(col):
+    blob((0, 0.24, 1.2), (1.75, 0.62, 1.75), col, p=3, taper=0.35)
+    ring((0, -0.02, 1.98), 0.54, 0.15, "white", (6, 0, 0))
+
+
+# coat colour, torso() options, trousers for everyone?, extra details
+OUTFITS = {
+    "plain": ("sky", dict(lapels=False, buttons=False, legs="tan", shoes="brown"), True, lambda f: None),
+    "guard": ("olive", dict(lapels=False, legs="tan", shoes="brown"), True, lambda f: (strap(), belt())),
+    "pioneer": ("white", dict(lapels=False, buttons=False, legs="navy", shoes="brown"), True, lambda f: (belt(), neckcloth("red"))),
+    "grower": ("cream", dict(lapels=False, buttons=False, legs="green", shoes="brown"), False, lambda f: apron("green")),
+    "digger": ("tan", dict(shirt="cream", legs="brown", shoes="brown"), True, lambda f: (belt(), neckcloth("cream"))),
+    "editor": ("white", dict(lapels=False, buttons=False, legs="brown"), False, lambda f: (braces("red"), tie("ink"))),
+    "gazoz": ("sky", dict(lapels=False, buttons=False, legs="navy"), False, lambda f: (apron("white"), bowtie("red"), gauge((0, -0.56, 1.34), 0.19))),
+    "architect": ("teal", dict(shirt="cream", legs="cream"), False, lambda f: bowtie("mustard")),
+    "poet": ("charcoal", dict(shirt="white", legs="charcoal"), False, lambda f: neckcloth("wine", tail=True)),
+    "pilot": ("brown", dict(lapels=False, legs="tan", shoes="ink"), True, lambda f: (belt(), neckcloth("white", tail=True))),
+    "diplomat": ("ink", dict(shirt="white", legs="grey"), False, lambda f: bowtie("red")),
+    "agent": ("tan", dict(shirt="white", legs="charcoal"), True, lambda f: (belt(), tie("ink"))),
+    "explorer": ("red", dict(lapels=False, legs="navy", shoes="brown"), True, lambda f: (belt(), ring((0, -0.02, 1.98), 0.55, 0.2, "white", (6, 0, 0)))),
+    "actor": ("wine", dict(shirt="cream", legs="ink"), False, lambda f: cape("wine")),
+    "dancer": ("mustard", dict(shirt="cream", legs="cream"), False, lambda f: pearls() if f else bowtie("wine")),
+    "scholar": ("navy", dict(shirt="white", legs="charcoal"), False, lambda f: tie("mustard")),
+    "seer": ("lilac", dict(lapels=False, buttons=False, legs="lilac", shoes="ink"), False, lambda f: (cape("lilac"), gear((0, -0.56, 1.5), 0.2))),
+}
+
+
+def outfit(name, female):
+    coat, opts, trousers, extra = OUTFITS[name]
+    opts = dict(opts)
+    if female and not trousers:
+        opts["skirt"] = opts["legs"] if opts["legs"] not in ("cream", "charcoal", "grey") else coat
+        opts["legs"] = "cream" if opts["legs"] != "cream" else "tan"
+        opts["buttons"] = False
+    torso(coat, **opts)
+    extra(female)
+
+
+# ---- hats ----
+
+def hat_brimmed(col, band, r=1.42):
+    z = Z + 0.74
+    lathe((0, 0.05, z), [(0, 0), (r, -0.05), (r + 0.03, 0.04), (1.0, 0.13), (0.86, 0.62), (0.55, 0.74), (0, 0.68)], col, rot=(-4, 0, 0))
+    ring((0, 0.05, z + 0.2), 0.95, 0.09, band, (-4, 0, 0))
+
+
+def hat_guard():
+    hat_brimmed("brown", "tan")
+    gear((-0.5, -0.94, Z + 0.98), 0.2, rot=(84, 0, -18))
+
+
+def hat_pioneer():
+    blob((0, 0.08, Z + 0.72), (2.44, 2.12, 1.0), "white", p=2.6)
+    blob((0, -0.98, Z + 0.46), (1.5, 0.5, 0.16), "white", p=2.4, rot=(18, 0, 0))
+
+
+def hat_grower():
+    z = Z + 0.72
+    lathe((0, 0.06, z), [(0, 0), (1.6, -0.06), (1.63, 0.02), (1.02, 0.12), (0.9, 0.58), (0.55, 0.76), (0, 0.8)], "yellow")
+    ring((0, 0.06, z + 0.17), 1.0, 0.09, "green")
+    blob((0.66, -0.78, z + 0.24), (0.34, 0.3, 0.34), "orange")
+    blob((0.9, -0.62, z + 0.38), (0.3, 0.1, 0.18), "green", rot=(0, -30, 30))
+
+
+def hat_digger():
+    z = Z + 0.66
+    blob((0, 0.05, z + 0.24), (2.36, 2.1, 1.3), "cream", p=2.3)
+    lathe((0, 0.05, z), [(0.9, 0.05), (1.44, -0.1), (1.46, -0.02), (1.0, 0.16)], "cream", rot=(-3, 0, 0))
+    ring((0, 0.05, z + 0.12), 1.13, 0.08, "tan", (-3, 0, 0))
+    cyl((0, 0.05, z + 0.9), 0.12, 0.12, "tan")
+
+
+def hat_editor():
+    ring((0, 0.04, Z + 0.52), 1.1, 0.11, "ink")
+    blob((0, -1.02, Z + 0.48), (1.8, 0.95, 0.14), clay("green", "shiny"), p=2.6, rot=(14, 0, 0))
+
+
+def hat_gazoz():
+    z = Z + 0.94
+    blob((0, 0.02, z), (1.9, 1.3, 0.62), "white", p=3.2)
+    blob((0, -0.02, z - 0.16), (2.02, 1.42, 0.3), "red", p=3.2)
+
+
+def hat_architect():
+    z = Z + 0.76
+    cyl((0, 0.05, z), 1.3, 0.12, "cream")
+    cyl((0, 0.05, z + 0.28), 0.95, 0.52, "cream", bevel=0.08)
+    cyl((0, 0.05, z + 0.17), 0.98, 0.2, "teal")
+
+
+def hat_poet():
+    blob((0.14, 0.04, Z + 0.86), (2.5, 2.15, 0.66), "wine", p=2.2, rot=(0, 8, 0))
+    ring((0, 0.02, Z + 0.66), 1.04, 0.09, "wine")
+    tube([(0.1, 0.02, Z + 1.14), (0.12, 0.02, Z + 1.34)], 0.06, "wine")
+
+
+def hat_pilot():
+    blob((0, 0.3, Z + 0.32), (2.42, 1.86, 1.74), "brown", p=3)
+    for s in (-1, 1):
+        blob((s * 1.12, -0.14, Z - 0.22), (0.36, 0.78, 0.98), "brown", p=2.8)
+        cyl((s * 0.46, -0.9, Z + 0.72), 0.37, 0.3, "ink", rot=(78, 0, 0), bevel=0.08)
+        ring((s * 0.46, -1.05, Z + 0.75), 0.28, 0.065, brass(), (78, 0, 0))
+        cyl((s * 0.46, -1.04, Z + 0.75), 0.26, 0.08, clay("teal", "shiny"), rot=(78, 0, 0))
+    blob((0, -0.98, Z + 0.72), (0.3, 0.2, 0.14), "ink")
+
+
+def hat_diplomat():
+    z = Z + 0.78
+    cyl((0, 0.05, z), 1.3, 0.12, "ink")
+    cyl((0, 0.05, z + 0.6), 0.92, 1.16, "ink", r2=0.98, bevel=0.08)
+    cyl((0, 0.05, z + 0.18), 0.95, 0.24, "red")
+
+
+def hat_agent():
+    hat_brimmed("charcoal", "ink", 1.36)
+    blob((0, -0.35, Z + 1.42), (0.5, 0.9, 0.2), "ink")
+
+
+def hat_explorer():
+    for k in range(17):
+        a = math.radians(-52 + k * 17.75)
+        blob((1.17 * math.cos(a), -0.3, Z + 0.02 + 1.03 * math.sin(a)), (0.5, 0.62, 0.5), "white", seg=36, lump=0.05)
+    blob((0, 0.24, Z + 0.1), (2.36, 1.5, 1.98), "red", p=2.8)
+
+
+def hat_actor():
+    z = Z + 0.82
+    lathe((0, 0.02, z), [(0.98, -0.12), (1.06, -0.12), (1.1, 0.2), (1.0, 0.2)], brass())
+    for k in range(9):
+        a = 2 * math.pi * k / 9 - math.pi / 2
+        x, y = 1.05 * math.cos(a), 0.02 + 1.05 * math.sin(a)
+        cyl((x, y, z + 0.32), 0.2, 0.42, brass(), r2=0.03, bevel=0.02)
+        blob((x, y, z + 0.58), (0.17, 0.17, 0.17), clay("red", "shiny"), seg=24)
+
+
+def hat_dancer():
+    ring((0, 0, Z + 0.46), 1.14, 0.1, brass(), (4, 0, 0))
+    blob((0.52, -1.1, Z + 0.56), (0.42, 0.18, 0.42), clay("red", "shiny"))
+    ring((0.52, -1.14, Z + 0.56), 0.22, 0.05, brass(), (86, 0, 8))
+
+
+def hat_scholar():
+    z = Z + 0.82
+    blob((0, 0.05, z - 0.02), (2.2, 1.9, 0.62), "navy", p=2.8)
+    blob((0, 0.02, z + 0.36), (2.5, 2.3, 0.13), "navy", p=9, rot=(-6, 0, 0))
+    tube([(0, 0, z + 0.45), (0.8, -0.7, z + 0.42), (1.12, -0.98, z + 0.3), (1.14, -1.0, z - 0.1)], 0.045, "mustard")
+    cyl((1.14, -1.0, z - 0.26), 0.1, 0.32, "mustard")
+
+
+def hat_seer():
+    z = Z + 0.66
+    blob((0, 0.04, z), (2.46, 2.1, 0.36), "navy", p=3.1)
+    lathe((0, 0.04, z + 0.06), [(0, 0), (1.06, 0), (0.86, 0.5), (0.5, 1.0), (0.2, 1.4), (0, 1.5)], "navy")
+    for x, zz, s in ((-0.42, 0.42, 0.2), (0.3, 0.72, 0.16), (0.46, 0.3, 0.13), (-0.1, 1.0, 0.12)):
+        blob((x, -0.99 + zz * 0.55, z + zz), (s, 0.1, s), clay("yellow", "glow"), seg=24)
+
+
+HATS = {k[4:]: v for k, v in globals().items() if k.startswith("hat_") and k != "hat_brimmed"}
+
+
+# ---- items ----
+
+def in_hand(fn, pose, scale=1.0, rot=(0, 0, 0), dx=0.0, dy=-0.16, dz=0.0):
+    x, y, z = hand_at(pose)
+    group_transform(fn, (x + dx, y + dy, z + dz), scale, rot)
+
+
+def _up(fn, **k):
+    return lambda: in_hand(fn, R_UP, **k)
+
+
+def _lantern():
+    ring((0, 0, 0.02), 0.2, 0.04, brass(), (90, 0, 0))
+    cyl((0, 0, -0.26), 0.2, 0.12, brass(), r2=0.08)
+    cyl((0, 0, -0.55), 0.24, 0.46, clay("yellow", "glow"))
+    for k in range(4):
+        a = math.pi * (k + 0.5) / 2
+        tube([(0.25 * math.cos(a), 0.25 * math.sin(a), -0.3), (0.25 * math.cos(a), 0.25 * math.sin(a), -0.8)], 0.03, brass())
+    cyl((0, 0, -0.84), 0.3, 0.12, brass())
+
+
+def _hoe():
+    tube([(0, 0, -1.3), (0, 0, 1.25)], 0.075, "tan")
+    blob((-0.24, -0.02, 1.2), (0.62, 0.12, 0.42), clay("silver", "metal"), p=4, rot=(0, 14, 0))
+
+
+def _orange():
+    blob((0, 0, 0.36), (0.72, 0.72, 0.7), "orange", lump=0.004)
+    tube([(0, 0, 0.68), (0.03, 0, 0.84)], 0.045, "brown")
+    blob((0.22, -0.02, 0.84), (0.44, 0.12, 0.22), "green", rot=(0, -22, 0))
+
+
+def _jug():
+    lathe((0, 0, -0.12), [(0, 0), (0.16, 0), (0.36, 0.3), (0.36, 0.5), (0.16, 0.76), (0.14, 0.92), (0.22, 1.0), (0.16, 1.0), (0, 0.9)], "#b9623a")
+    ring((0, 0, 0.34), 0.36, 0.035, "ink")
+    for s in (-1, 1):
+        tube([(s * 0.15, 0, 0.74), (s * 0.4, 0, 0.72), (s * 0.35, 0, 0.42)], 0.05, "#b9623a")
+
+
+def _pencil():
+    cyl((0, 0, 0.2), 0.11, 1.15, "red", rot=(0, 14, 0))
+    cyl((0.17, 0, 0.86), 0.11, 0.26, "cream", r2=0.02, rot=(0, 14, 0), bevel=0.01)
+    blob((0.2, 0, 0.98), (0.07, 0.07, 0.09), "ink", seg=24)
+
+
+def _siphon():
+    lathe((0, 0, -0.1), [(0, 0), (0.27, 0), (0.3, 0.06), (0.3, 0.55), (0.26, 0.68), (0.13, 0.82), (0, 0.84)], clay("sky", "shiny"))
+    cyl((0, 0, 0.2), 0.31, 0.24, "cream")
+    cyl((0, 0, 0.8), 0.13, 0.13, clay("silver", "metal"))
+    tube([(0, 0, 0.82), (-0.22, 0, 0.87), (-0.32, 0, 0.7)], 0.045, clay("silver", "metal"))
+    tube([(0.02, 0, 0.88), (0.2, 0, 0.95), (0.34, 0, 0.85)], 0.04, "red")
+
+
+def _plan():
+    cyl((0.05, 0, 0.1), 0.15, 1.5, "white", rot=(0, 62, 0), bevel=0.02)
+    cyl((0.05, 0, 0.1), 0.16, 0.16, "teal", rot=(0, 62, 0))
+
+
+def _quill():
+    tube([(-0.06, 0, -0.35), (0.0, 0, 0.2), (0.22, 0, 1.0)], 0.03, "cream")
+    for k in range(7):
+        t = k / 6
+        blob((0.04 + 0.2 * t, 0, 0.3 + 0.75 * t), (0.44 - 0.25 * abs(t - 0.35), 0.07, 0.26), "white", rot=(0, -28, 0), seg=36)
+
+
+def _plane():
+    blob((0, 0, 0.42), (1.1, 0.26, 0.28), "red", rot=(0, 10, 0))
+    for z in (0.36, 0.72):
+        blob((-0.16, 0, z), (0.34, 1.3, 0.07), "cream", p=5)
+    for y in (-0.45, 0.45):
+        tube([(-0.16, y, 0.36), (-0.16, y, 0.72)], 0.025, brass())
+    blob((0.5, 0, 0.44), (0.2, 0.5, 0.06), "cream", p=4)
+    blob((0.5, 0, 0.56), (0.2, 0.06, 0.3), "cream", p=3)
+    blob((-0.58, 0, 0.5), (0.05, 0.12, 0.56), brass(), rot=(18, 0, 0))
+    tube([(0, 0, 0), (0, 0, 0.3)], 0.04, brass())
+
+
+def _letter():
+    blob((0, 0, 0.36), (1.0, 0.09, 0.68), "white", p=8, rot=(0, -8, 0))
+    tube([(-0.46, -0.06, 0.72), (-0.03, -0.08, 0.36), (0.43, -0.06, 0.6)], 0.022, "tan")
+    blob((-0.02, -0.09, 0.34), (0.26, 0.1, 0.26), clay("red", "shiny"))
+
+
+def _magnifier():
+    ring((0.2, 0, 0.72), 0.34, 0.06, brass(), (90, 0, 0))
+    cyl((0.2, 0, 0.72), 0.32, 0.05, clay("glass", "glass"), rot=(90, 0, 0), bevel=0.02)
+    tube([(-0.02, 0, 0.42), (-0.18, 0, -0.05)], 0.085, "wine")
+
+
+def _flag():
+    tube([(0, 0, -0.5), (0, 0, 1.5)], 0.05, "tan")
+    blob((0, 0, 1.54), (0.14, 0.14, 0.14), brass(), seg=24)
+    blob((0.44, 0, 1.18), (0.86, 0.07, 0.52), "mustard", p=6)
+
+
+def _mask():
+    blob((0, 0, 0.55), (0.86, 0.24, 1.0), "cream", p=2.4)
+    for s in (-1, 1):
+        blob((s * 0.2, -0.11, 0.66), (0.2, 0.08, 0.12), "ink", rot=(0, s * 14, 0))
+    tube([(-0.22, -0.1, 0.36), (0, -0.13, 0.26), (0.22, -0.1, 0.36)], 0.045, "red")
+    tube([(0, 0, 0.1), (0, 0, -0.35)], 0.04, brass())
+
+
+def _gramophone():
+    blob((0, 0, 0.12), (0.72, 0.6, 0.26), "brown", p=5)
+    cyl((0, 0, 0.27), 0.25, 0.04, "ink")
+    tube([(0.24, 0.1, 0.26), (0.28, 0.12, 0.48), (0.1, 0.05, 0.6)], 0.04, brass())
+    lathe((0.06, 0.02, 0.58), [(0.04, 0), (0.07, 0.1), (0.15, 0.2), (0.3, 0.29), (0.42, 0.32), (0.42, 0.34), (0.26, 0.31), (0.1, 0.2), (0.02, 0.1)], brass(), rot=(58, 0, -18))
+
+
+def _book():
+    blob((0, 0, 0.36), (0.78, 0.26, 0.98), "wine", p=7, rot=(0, 8, 12))
+    blob((0.05, -0.02, 0.36), (0.72, 0.18, 0.9), "white", p=8, rot=(0, 8, 12))
+    blob((-0.02, -0.12, 0.36), (0.74, 0.06, 0.96), "wine", p=7, rot=(0, 8, 12))
+    blob((0, -0.16, 0.44), (0.32, 0.04, 0.2), brass(), p=4, rot=(0, 8, 12))
+
+
+def _star():
+    tube([(0, 0, -0.4), (0, 0, 0.55)], 0.05, "brown")
+    for k in range(5):
+        a = math.radians(90 + 72 * k)
+        cyl((0.24 * math.cos(a), 0, 0.86 + 0.24 * math.sin(a)), 0.18, 0.36, clay("yellow", "glow"), r2=0.02, rot=(0, 90 - math.degrees(a), 0), bevel=0.02)
+    blob((0, 0, 0.86), (0.42, 0.2, 0.42), clay("yellow", "glow"))
+
+
+SIGNATURE = {
+    "guard": _up(_lantern, dz=-0.06), "pioneer": _up(_hoe), "grower": _up(_orange, dz=0.04), "digger": _up(_jug),
+    "editor": _up(_pencil), "gazoz": _up(_siphon), "architect": _up(_plan), "poet": _up(_quill), "pilot": _up(_plane, dz=0.1),
+    "diplomat": _up(_letter), "agent": _up(_magnifier), "explorer": _up(_flag, scale=0.9), "actor": _up(_mask),
+    "dancer": _up(_gramophone, dz=0.1, scale=1.15), "scholar": _up(_book), "seer": _up(_star),
+}
+
+
+def suitcase():
+    x, y, z = hand_at(L_DOWN)
+    ring((x, y - 0.02, z - 0.1), 0.17, 0.05, "brown", (90, 0, 0))
+    blob((x, y - 0.02, z - 0.58), (1.05, 0.42, 0.78), "tan", p=6)
+    for s in (-1, 1):
+        blob((x + s * 0.3, y - 0.02, z - 0.58), (0.12, 0.46, 0.82), "brown", p=6)
+        blob((x + s * 0.3, y - 0.27, z - 0.36), (0.13, 0.06, 0.12), brass(), p=4)
+
+
+def basket():
+    x, y, z = hand_at(L_DOWN)
+    tube([(x - 0.4, y - 0.05, z - 0.45), (x - 0.28, y - 0.05, z - 0.02), (x + 0.28, y - 0.05, z - 0.02), (x + 0.4, y - 0.05, z - 0.45)], 0.05, "brown")
+    lathe((x, y - 0.05, z - 0.86), [(0, 0), (0.34, 0), (0.46, 0.42), (0.42, 0.44), (0, 0.4)], "tan")
+    ring((x, y - 0.05, z - 0.44), 0.45, 0.05, "brown")
+    for dx, dy in ((-0.22, -0.12), (0.2, -0.14), (0.0, 0.16), (0.0, -0.22)):
+        blob((x + dx, y - 0.05 + dy, z - 0.34), (0.36, 0.36, 0.36), "orange", lump=0.004, seg=40)
+
+
+def camera():
+    for s in (-1, 1):
+        tube([(s * 0.42, -0.34, 1.96), (s * 0.4, -0.58, 1.66), (s * 0.3, -0.62, 1.42)], 0.045, "brown")
+    blob((0, -0.68, 1.3), (0.74, 0.34, 0.5), "ink", p=5)
+    cyl((0, -0.9, 1.29), 0.19, 0.2, brass(), rot=(90, 0, 0))
+    cyl((0, -1.0, 1.29), 0.13, 0.05, clay("navy", "shiny"), rot=(90, 0, 0))
+    blob((0.24, -0.68, 1.58), (0.16, 0.16, 0.1), brass(), p=4)
+
+
+def scarf():
+    ring((0, -0.04, 1.98), 0.6, 0.19, "red", (6, 0, 0))
+    tube([(0.26, -0.62, 1.92), (0.36, -0.74, 1.5), (0.34, -0.7, 1.08)], 0.16, "red")
+    for z in (1.4, 1.2):
+        ring((0.355, -0.72, z), 0.15, 0.03, "cream")
+
+
+def medal():
+    for s in (-1, 1):
+        tube([(s * 0.36, -0.42, 1.94), (s * 0.08, -0.66, 1.44)], 0.07, "red")
+    gear((0, -0.72, 1.28), 0.3, teeth=12)
+
+
+def monocle():
+    ring((0.5, -0.97, Z - 0.1), 0.3, 0.055, brass(), (90, 0, 0))
+    tube([(0.79, -0.94, Z - 0.15), (0.96, -0.9, Z - 0.6), (0.72, -0.86, Z - 0.8)], 0.025, brass())
+
+
+def glasses():
+    for s in (-1, 1):
+        ring((s * 0.5, -0.97, Z - 0.1), 0.31, 0.045, brass(), (90, 0, 0))
+        tube([(s * 0.8, -0.94, Z - 0.06), (s * 0.94, -0.8, Z - 0.03)], 0.03, brass())
+    tube([(-0.2, -0.98, Z - 0.06), (0, -1.02, Z), (0.2, -0.98, Z - 0.06)], 0.035, brass())
+
+
+def moustache():
+    for s in (-1, 1):
+        tube([(s * 0.03, -0.97, Z - 0.38), (s * 0.25, -1.0, Z - 0.43), (s * 0.5, -0.93, Z - 0.38), (s * 0.62, -0.88, Z - 0.22)], 0.1, "ink", taper=[0.9, 1.1, 0.7, 0.25])
+
+
+PET = (-2.08, -0.75, 0)
+
+
+def donkey():
+    def build():
+        for x in (-0.3, 0.32):
+            for y in (-0.16, 0.18):
+                blob((x, y, 0.28), (0.2, 0.2, 0.58), "grey", p=3)
+                blob((x, y, 0.05), (0.22, 0.22, 0.12), "ink", p=3)
+        blob((0, 0, 0.78), (1.12, 0.66, 0.66), "grey")
+        blob((-0.1, 0, 0.96), (0.56, 0.72, 0.42), "red", p=3)
+        blob((0.56, -0.1, 1.3), (0.5, 0.46, 0.78), "grey", rot=(0, 24, 0))
+        blob((0.74, -0.16, 1.1), (0.46, 0.44, 0.38), "cream")
+        for y in (-0.2, 0.06):
+            blob((0.42, y, 1.86), (0.17, 0.14, 0.62), "grey", rot=(0, -12, 0))
+        for x, y in ((0.6, -0.32), (0.86, -0.1)):
+            blob((x, y, 1.42), (0.13, 0.1, 0.15), clay("ink", "shiny"), seg=24)
+        tube([(0.24, 0, 1.66), (0.2, 0, 1.3), (0.16, 0, 1.08)], 0.1, "ink")
+        tube([(-0.52, 0, 0.9), (-0.7, 0, 0.7), (-0.68, 0, 0.5)], 0.045, "grey")
+        blob((-0.68, 0, 0.44), (0.14, 0.14, 0.22), "ink")
+    group_transform(build, PET, 0.92, (0, 0, -14))
+
+
+def train():
+    def build():
+        blob((0, 0, 0.26), (1.5, 0.62, 0.16), "ink", p=6)
+        cyl((-0.2, 0, 0.62), 0.29, 0.94, "green", rot=(0, 90, 0), bevel=0.06)
+        for x in (-0.5, -0.05):
+            ring((x, 0, 0.62), 0.29, 0.03, brass(), (0, 90, 0))
+        cyl((-0.68, 0, 0.62), 0.2, 0.06, brass(), rot=(0, 90, 0))
+        blob((0.48, 0, 0.78), (0.52, 0.64, 0.92), "red", p=5)
+        blob((0.48, 0, 1.26), (0.66, 0.76, 0.12), "ink", p=5)
+        blob((0.46, -0.32, 0.92), (0.26, 0.06, 0.26), "sky", p=5)
+        cyl((-0.46, 0, 1.02), 0.09, 0.34, "ink", r2=0.15)
+        blob((-0.06, 0, 0.94), (0.2, 0.2, 0.2), brass())
+        for x in (-0.5, -0.08, 0.42):
+            for y in (-0.3, 0.3):
+                cyl((x, y, 0.2), 0.2, 0.1, "red", rot=(90, 0, 0))
+                cyl((x, y * 1.18, 0.2), 0.07, 0.06, brass(), rot=(90, 0, 0))
+        for dx, dz, s in ((0, 0.3, 0.2), (0.1, 0.52, 0.28), (0.02, 0.76, 0.2)):
+            blob((-0.46 + dx, 0, 1.1 + dz), (s, s, s), "white", seg=36, lump=0.03)
+    group_transform(build, PET, 0.95, (0, 0, 14))
+
+
+def football():
+    x, y, _ = PET
+    blob((x + 0.2, y, 0.46), (0.92, 0.92, 0.92), "tan", lump=0.004)
+    for rot in ((90, 0, 0), (0, 0, 0), (0, 90, 0)):
+        ring((x + 0.2, y, 0.46), 0.46, 0.018, "brown", rot)
+
+
+def sapling():
+    x, y, _ = PET
+    lathe((x + 0.1, y, 0), [(0, 0), (0.28, 0), (0.38, 0.46), (0.42, 0.46), (0.42, 0.56), (0, 0.52)], "#b9623a")
+    tube([(x + 0.1, y, 0.5), (x + 0.12, y, 1.1)], 0.06, "brown")
+    for dx, dz, s in ((0, 1.35, 0.7), (-0.28, 1.12, 0.5), (0.3, 1.16, 0.52), (0.02, 1.66, 0.44)):
+        blob((x + 0.1 + dx, y - 0.02, dz), (s, s * 0.9, s), "green", seg=48, lump=0.03)
+
+
+ITEMS = {  # name -> (slot, builder)
+    "suitcase": ("hand", suitcase), "basket": ("hand", basket),
+    "camera": ("neck", camera), "scarf": ("neck", scarf), "medal": ("neck", medal),
+    "monocle": ("face", monocle), "glasses": ("face", glasses), "moustache": ("face", moustache),
+    "donkey": ("side", donkey), "train": ("side", train), "football": ("side", football), "sapling": ("side", sapling),
+}

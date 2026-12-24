@@ -1,0 +1,22 @@
+# דמויות המשחק (/game/): אחת לכל צירוף של place ו-mood.
+# id הוא גם שם התלבושת, הכובע והחפץ ב-scripts/game_art/cast.py.
+
+- {id: guard, place: land, mood: bold, m: "השומר מהעמק", f: "השומרת מהעמק"}
+- {id: pioneer, place: land, mood: social, m: "החלוץ", f: "החלוצה"}
+- {id: grower, place: land, mood: careful, m: "הפרדסן", f: "הפרדסנית"}
+- {id: digger, place: land, mood: dreamer, m: "הארכאולוג", f: "הארכאולוגית"}
+
+- {id: editor, place: city, mood: bold, m: "העורך", f: "העורכת"}
+- {id: gazoz, place: city, mood: social, m: "מלך הגזוז", f: "מלכת הגזוז"}
+- {id: architect, place: city, mood: careful, m: "האדריכל", f: "האדריכלית"}
+- {id: poet, place: city, mood: dreamer, m: "המשורר", f: "המשוררת"}
+
+- {id: pilot, place: world, mood: bold, m: "הטייס", f: "הטייסת"}
+- {id: diplomat, place: world, mood: social, m: "הדיפלומט", f: "הדיפלומטית"}
+- {id: agent, place: world, mood: careful, m: "הסוכן החשאי", f: "הסוכנת החשאית"}
+- {id: explorer, place: world, mood: dreamer, m: "מגלה הארצות", f: "מגלת הארצות"}
+
+- {id: actor, place: spirit, mood: bold, m: "כוכב התיאטרון", f: "כוכבת התיאטרון"}
+- {id: dancer, place: spirit, mood: social, m: "הרקדן", f: "הרקדנית"}
+- {id: scholar, place: spirit, mood: careful, m: "מגן השפה", f: "מגינת השפה"}
+- {id: seer, place: spirit, mood: dreamer, m: "החוזה בכוכבים", f: "החוזה בכוכבים"}

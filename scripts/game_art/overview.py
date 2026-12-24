@@ -1,0 +1,118 @@
+"""Write a private overview of the game: every character, item and question, with the answers.
+
+    python scripts/game_art/overview.py
+    -> scripts/_preview/game.html  (git-ignored; open it in a browser)
+"""
+import html
+import pathlib
+import re
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "scripts" / "_preview" / "game.html"
+SITE = "https://milifney100.com"
+PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
+MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
+TOPIC = {"world": "עולם", "yishuv": "יישוב", "city": "תל אביב", "spirit": "תרבות ורוח"}
+ITEM = {
+    "suitcase": "מזוודה", "basket": "סל תפוזים", "camera": "מצלמה", "scarf": "צעיף", "medal": "מדליה", "monocle": "מונוקל",
+    "glasses": "משקפיים", "moustache": "שפם", "donkey": "חמור", "train": "רכבת", "football": "כדורגל", "sapling": "שתיל",
+}
+e = html.escape
+
+
+def load(name):
+    return yaml.safe_load((ROOT / "_data" / name).read_text(encoding="utf-8"))
+
+
+def post_link(q):
+    if q.get("source"):
+        return f'<a href="{e(q["source"])}" target="_blank" rel="noopener">מקור מ-2026</a>'
+    if not q.get("post"):
+        return "<i>מומצאת</i>"
+    path = ROOT / "_posts" / f'{q["post"]}.md'
+    front = path.read_text(encoding="utf-8").split("---", 2)[1]
+    y, m, d = re.search(r"^date:\s*(\d{4})-(\d\d)-(\d\d)", front, re.M).groups()
+    title = yaml.safe_load(re.search(r"^title:.*$", front, re.M)[0])["title"]
+    slug = q["post"][11:]
+    return f'<a href="{SITE}/{y}/{m}/{d}/{slug}/" target="_blank" rel="noopener">{e(title[:70])}</a>'
+
+
+def row(q, answers, extra=""):
+    cells = "".join(f'<b class="{"ok" if right else ""}">{e(str(a))}</b>' for a, right in answers)
+    item = f'<small>{ITEM[q["item"]]}</small>' if q.get("item") else ""
+    return f'<li><h3>{e(q["text"])}{extra}</h3><p>{cells}</p><footer>{post_link(q)}{item}</footer></li>'
+
+
+def main():
+    bank, cast = load("game_questions.yml"), load("game_characters.yml")
+    parts = []
+
+    def section(title, rows):
+        parts.append(f'<h2>{title} <span>{len(rows)}</span></h2><ul class="qs">{"".join(rows)}</ul>')
+
+    for t, name in TOPIC.items():
+        section(name, [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["facts"] if q["topic"] == t])
+    section("אמת או בדיה", [row(q, [("אמת", q["real"]), ("בדיה", not q["real"])]) for q in bank["claims"]])
+    section("1926 או 2026", [row(q, [(1926, q["year"] == 1926), (2026, q["year"] == 2026)]) for q in bank["years"]])
+    section("מה זה בעברית של אז", [
+        row(q, [(a, i == 0) for i, a in enumerate(q["answers"])], f'<em>{e(q["quote"])}</em>') for q in bank["words"]])
+    for key, name, names in (("place", "עליך: איפה", PLACE), ("mood", "עליך: איך", MOOD)):
+        section(name, [
+            f'<li><h3>{e(q["text"])}</h3><p>' + "".join(f"<b>{e(o)}<small>{n}</small></b>" for o, n in zip(q["options"], names.values())) + "</p></li>"
+            for q in bank[key]])
+
+    dolls = "".join(
+        f'<figure><div class="pair"><div data-face="{"ac"[n % 2]}" data-outfit="{c["id"]}"></div><div data-face="{"bd"[n % 2]}" data-outfit="{c["id"]}"></div></div>'
+        f'<figcaption>{e(c["m"])} / {e(c["f"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small></figcaption></figure>'
+        for n, c in enumerate(cast))
+    items = "".join(f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i}"></div><figcaption>{name}</figcaption></figure>' for n, (i, name) in enumerate(ITEM.items()))
+    total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words"))
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(f"""<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כל הדמויות והשאלות</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/game/game.css">
+<style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+body {{ background: #ece1cb; color: #2a1e17; font: 1rem/1.5 'Open Sans', sans-serif; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }}
+h1, h2, h3, figcaption {{ font-family: 'Frank Ruhl Libre', David, serif; }}
+h1 {{ font-size: 2.3rem; font-weight: 900; }}
+h2 {{ font-size: 1.7rem; font-weight: 900; margin: 2.6rem 0 .9rem; }}
+h2 span {{ color: #8b1a1a; font-size: 1.2rem; }}
+nav {{ display: flex; gap: 1.2rem; margin-top: .4rem; }} a {{ color: #8b1a1a; }}
+.cast {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }}
+.cast.small {{ grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }}
+figure {{ background: #fbf7ee; border-radius: 14px; padding: 0 .5rem .9rem; text-align: center; overflow: hidden; }}
+.pair {{ display: flex; }} .pair > div {{ width: 50%; }} .pair .doll {{ width: 124%; margin: 0 -12%; }}
+figcaption {{ font-weight: 900; font-size: 1.2rem; line-height: 1.3; }}
+small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594a; }}
+.qs {{ list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .8rem; }}
+.qs li {{ background: #fbf7ee; border-radius: 14px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; }}
+.qs h3 {{ font-size: 1.2rem; font-weight: 900; line-height: 1.3; }} em {{ display: block; font: 400 .95rem 'Open Sans', sans-serif; color: #6b594a; }}
+.qs p {{ display: flex; flex-wrap: wrap; gap: .35rem; }}
+.qs b {{ font-weight: 600; background: #ece1cb; border-radius: 8px; padding: .2rem .65rem; }} .qs b.ok {{ background: #2f6b4f; color: #fff; }}
+.qs footer {{ margin-top: auto; font-size: .88rem; display: flex; justify-content: space-between; gap: .8rem; }}
+</style></head><body>
+<h1>כל הדמויות והשאלות</h1>
+<nav><a href="#cast">{len(cast)} דמויות</a><a href="#items">{len(ITEM)} חפצים</a><a href="#questions">{total} שאלות</a></nav>
+<h2 id="cast">דמויות <span>{len(cast)}</span></h2><div class="cast">{dolls}</div>
+<h2 id="items">חפצים <span>{len(ITEM)}</span></h2><div class="cast small">{items}</div>
+<div id="questions">{"".join(parts)}</div>
+<script src="../../assets/game/doll.js"></script>
+<script>
+document.querySelectorAll('[data-face]').forEach(function (at) {{
+  var d = GameDoll('../../', at.dataset.face);
+  if (at.dataset.outfit) d.dress(at.dataset.outfit);
+  if (at.dataset.item) d.give(at.dataset.item);
+  at.append(d.el);
+}});
+</script></body></html>
+""", encoding="utf-8")
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()
