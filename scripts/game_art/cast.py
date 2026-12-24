@@ -6,7 +6,7 @@ import math
 
 from mathutils import Vector
 
-from clay import blob, clay, cyl, group_transform, lathe, ring, tube
+from clay import blob, clay, cyl, group_transform, lathe, ring, text, tube
 from steam import belt, brass, gauge, gear, strap
 
 HEAD_Z = 2.75
@@ -574,9 +574,163 @@ def sapling():
         blob((x + 0.1 + dx, y - 0.02, dz), (s, s * 0.9, s), "green", seg=48, lump=0.03)
 
 
+# ---- rare and legendary items, each from a real story ----
+
+SKY = (1.8, -0.2, 4.1)
+
+
+def _eyes(points, size=0.13):
+    for p in points:
+        blob(p, (size, 0.08, size * 1.15), clay("ink", "shiny"), seg=24)
+
+
+def lion():
+    def build():
+        blob((0, 0.16, 0.5), (0.82, 0.8, 1.0), "mustard")
+        for s in (-1, 1):
+            blob((s * 0.24, -0.26, 0.3), (0.24, 0.26, 0.6), "mustard", p=2.6)
+            blob((s * 0.26, -0.36, 0.09), (0.3, 0.36, 0.18), "mustard")
+            blob((s * 0.46, 0.2, 0.16), (0.36, 0.56, 0.3), "mustard")
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            blob((0.5 * math.cos(a), -0.04, 1.2 + 0.48 * math.sin(a)), (0.4, 0.36, 0.4), "#a8541f", seg=36, lump=0.04)
+        blob((0, -0.2, 1.2), (0.86, 0.6, 0.8), "mustard", p=2.4)
+        for s in (-1, 1):
+            blob((s * 0.36, -0.12, 1.6), (0.24, 0.16, 0.24), "mustard")
+            blob((s * 0.1, -0.5, 1.05), (0.24, 0.18, 0.18), "cream")
+        blob((0, -0.58, 1.13), (0.14, 0.1, 0.1), "ink", seg=24)
+        _eyes([(-0.2, -0.49, 1.26), (0.2, -0.49, 1.26)])
+        tube([(0.4, 0.4, 0.3), (0.72, 0.4, 0.4), (0.78, 0.36, 0.8)], 0.06, "mustard")
+        blob((0.78, 0.34, 0.92), (0.2, 0.2, 0.28), "#a8541f")
+    group_transform(build, PET, 0.98, (0, 0, 8))
+
+
+def sphinx():
+    def build():
+        blob((0.34, 0.1, 0.36), (1.3, 0.7, 0.7), "tan", p=2.8)
+        for s in (-1, 1):
+            blob((-0.46, s * 0.2, 0.13), (0.86, 0.24, 0.26), "tan", p=3)
+        blob((0.86, 0.1, 0.34), (0.5, 0.82, 0.66), "tan")
+        blob((-0.2, -0.02, 0.76), (0.56, 0.56, 0.6), "tan", p=2.6)
+        blob((-0.18, 0.04, 1.2), (1.02, 0.6, 0.94), "mustard", p=3, taper=0.25)
+        for z, w in ((0.92, 0.98), (1.12, 0.96), (1.32, 0.9)):
+            for s in (-1, 1):
+                tube([(-0.18 + s * w * 0.5, -0.1, z), (-0.18 + s * w * 0.36, -0.27, z + 0.02)], 0.035, "teal")
+        blob((-0.2, -0.2, 1.16), (0.62, 0.4, 0.66), "tan", p=2.5)
+        blob((-0.2, -0.3, 1.5), (0.5, 0.2, 0.12), "teal", p=3)
+        _eyes([(-0.34, -0.4, 1.2), (-0.07, -0.4, 1.2)], 0.1)
+        tube([(-0.28, -0.4, 0.98), (-0.2, -0.42, 0.96), (-0.12, -0.4, 0.98)], 0.02, "brown")
+        blob((0.2, 0, 0.02), (2.1, 1.2, 0.12), "cream", p=2.4)
+    group_transform(build, (PET[0] + 0.02, PET[1], 0.02), 0.68, (0, 0, 10))
+
+
+def menorah():
+    def build():
+        g = brass()
+        cyl((0, 0, 0.08), 0.42, 0.16, g, r2=0.34)
+        cyl((0, 0, 0.24), 0.24, 0.18, g, r2=0.12)
+        tube([(0, 0, 0.2), (0, 0, 1.5)], 0.075, g)
+        for k, r in enumerate((0.26, 0.5, 0.74)):
+            pts = [(r * math.cos(math.radians(a)), 0, 1.45 + r * 1.05 * math.sin(math.radians(a))) for a in range(180, 361, 20)]
+            tube(pts, 0.06, g)
+        for x in (-0.74, -0.5, -0.26, 0, 0.26, 0.5, 0.74):
+            cyl((x, 0, 1.52), 0.095, 0.12, g, r2=0.12)
+            blob((x, 0, 1.72), (0.12, 0.12, 0.26), clay("yellow", "glow"), taper=0.7, seg=28)
+        for z in (0.5, 0.95):
+            blob((0, 0, z), (0.24, 0.24, 0.16), g)
+    group_transform(build, (PET[0] + 0.06, PET[1], 0), 0.86)
+
+
+def fish():
+    x, y, z = hand_at(L_DOWN)
+    def build():
+        blob((0, 0, 0), (0.56, 0.32, 1.02), "sky")
+        for s in (-1, 1):
+            blob((s * 0.16, 0, 0.6), (0.2, 0.09, 0.42), "teal", rot=(0, s * 34, 0))
+        blob((0.3, 0, 0.05), (0.2, 0.08, 0.36), "teal", rot=(0, 16, 0))
+        blob((-0.08, -0.15, -0.26), (0.16, 0.1, 0.16), "white")
+        _eyes([(-0.09, -0.2, -0.26)], 0.085)
+        for k in range(3):
+            blob((0.05, -0.16, 0.02 + k * 0.13), (0.07, 0.05, 0.07), brass(), seg=20)
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            blob((0.2 * math.cos(a), -0.1, -0.64 + 0.2 * math.sin(a)), (0.115, 0.115, 0.115), clay("gold", "metal") if k % 3 else clay("white", "shiny"), seg=20)
+    group_transform(build, (x, y - 0.06, z - 0.42), 0.76, (0, 6, 0))
+
+
+def zeppelin():
+    def build():
+        blob((0, 0, 0), (1.5, 0.56, 0.58), clay("silver", "metal"), p=2.1)
+        for x in (-0.36, 0, 0.36):
+            r = 0.275 * math.sqrt(1 - (x / 0.78) ** 2)
+            ring((x, 0, 0), r, 0.018, "red", (0, 90, 0))
+        for rot in ((0, 0, 0), (90, 0, 0)):
+            blob((0.66, 0, 0), (0.34, 0.62, 0.05), "red", p=3, rot=rot)
+        blob((-0.08, -0.02, -0.33), (0.44, 0.2, 0.17), "brown", p=4)
+        for x in (-0.2, -0.06, 0.08):
+            blob((x, -0.13, -0.32), (0.08, 0.03, 0.07), "yellow", seg=16)
+    group_transform(build, SKY, 0.76, (0, -8, 0))
+
+
+def monkey():
+    def build():
+        fur, skin = "brown", "tan"
+        blob((0, 0.05, 0.46), (0.62, 0.52, 0.8), "red", p=2.6)
+        for s in (-1, 1):
+            blob((s * 0.2, -0.16, 0.12), (0.28, 0.5, 0.24), fur)
+        blob((0, 0, 1.16), (0.98, 0.8, 0.84), fur, p=2.4)
+        blob((0, -0.24, 1.02), (0.72, 0.44, 0.46), skin)
+        for s in (-1, 1):
+            blob((s * 0.17, -0.3, 1.24), (0.34, 0.22, 0.34), skin)
+            blob((s * 0.54, 0.02, 1.18), (0.2, 0.26, 0.36), fur)
+            blob((s * 0.57, -0.04, 1.18), (0.13, 0.2, 0.25), skin)
+        _eyes([(-0.17, -0.42, 1.22), (0.17, -0.42, 1.22)], 0.14)
+        tube([(-0.16, -0.46, 0.97), (0.02, -0.48, 0.92), (0.19, -0.44, 1.0)], 0.022, "ink")
+        cyl((0.04, 0, 1.7), 0.3, 0.34, "wine", r2=0.24)
+        tube([(0.04, 0, 1.88), (0.26, -0.12, 1.86), (0.34, -0.16, 1.68)], 0.022, "ink")
+        tube([(0.26, -0.1, 0.66), (0.5, -0.24, 0.74), (0.6, -0.3, 0.9)], 0.09, fur)
+        tube([(-0.26, -0.1, 0.66), (-0.42, -0.26, 0.5), (-0.3, -0.34, 0.38)], 0.09, fur)
+        blob((0.66, -0.36, 1.1), (0.62, 0.06, 0.46), "white", p=7, rot=(0, 8, 0))
+        text((0.66, -0.41, 1.1), "50$", 0.25, "red", rot=(90, -8, 0))
+        tube([(-0.2, 0.3, 0.2), (-0.62, 0.34, 0.2), (-0.74, 0.3, 0.6), (-0.58, 0.28, 0.76)], 0.05, fur)
+    group_transform(build, (PET[0] - 0.08, PET[1], 0), 1.0)
+
+
+def calf():
+    def build():
+        g = clay("#d9a02e", "metal")
+        blob((0, 0, 0.12), (1.5, 0.86, 0.24), "wine", p=6)
+        for x in (-0.3, 0.3):
+            for y in (-0.15, 0.17):
+                blob((x, y, 0.5), (0.19, 0.19, 0.6), g, p=3)
+        blob((0, 0, 0.94), (1.08, 0.58, 0.6), g)
+        blob((-0.52, -0.06, 1.3), (0.5, 0.46, 0.56), g)
+        blob((-0.66, -0.16, 1.16), (0.4, 0.4, 0.32), g)
+        for s in (-1, 1):
+            blob((-0.46, -0.06 + s * 0.3, 1.42), (0.14, 0.3, 0.16), g, rot=(s * 14, 0, 0))
+            tube([(-0.46, -0.06 + s * 0.12, 1.54), (-0.48, -0.06 + s * 0.24, 1.68), (-0.5, -0.06 + s * 0.16, 1.84)], 0.045, "cream", taper=[1.2, 1, 0.4])
+        _eyes([(-0.68, -0.26, 1.34), (-0.46, -0.3, 1.36)], 0.1)
+        tube([(0.52, 0, 1.08), (0.7, 0, 0.9), (0.66, 0, 0.66)], 0.04, g)
+        blob((0.66, 0, 0.6), (0.12, 0.12, 0.2), g)
+    group_transform(build, (PET[0] + 0.1, PET[1], 0), 0.84, (0, 0, 10))
+
+
+def mars():
+    def build():
+        blob((0, 0, 0), (0.92, 0.92, 0.92), "#cf5a2b", lump=0.012)
+        for x, z, s in ((-0.2, 0.18, 0.24), (0.2, -0.06, 0.3), (-0.12, -0.24, 0.18), (0.14, 0.28, 0.14)):
+            y = -math.sqrt(max(0.46 ** 2 - x * x - z * z, 0.01))
+            blob((x, y, z), (s, 0.09, s), "#8f3218", rot=(math.degrees(z / 0.46), 0, math.degrees(x / 0.46)), seg=36)
+        ring((0, 0, 0), 0.72, 0.045, brass(), (22, 16, 0))
+        blob((0.66, -0.2, 0.2), (0.15, 0.15, 0.15), clay("white", "shiny"), seg=24)
+    group_transform(build, SKY, 0.76)
+
+
 ITEMS = {  # name -> (slot, builder)
     "suitcase": ("hand", suitcase), "basket": ("hand", basket),
     "camera": ("neck", camera), "scarf": ("neck", scarf), "medal": ("neck", medal),
     "monocle": ("face", monocle), "glasses": ("face", glasses), "moustache": ("face", moustache),
     "donkey": ("side", donkey), "train": ("side", train), "football": ("side", football), "sapling": ("side", sapling),
+    "lion": ("side", lion), "sphinx": ("side", sphinx), "menorah": ("side", menorah), "monkey": ("side", monkey), "calf": ("side", calf),
+    "fish": ("hand", fish), "zeppelin": ("sky", zeppelin), "mars": ("sky", mars),
 }

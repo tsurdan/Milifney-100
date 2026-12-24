@@ -17,7 +17,9 @@ LAYERS = ROOT / "assets" / "game" / "layers"
 SHARE = ROOT / "assets" / "game" / "share"
 PAGES = ROOT / "game"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
-WALL, INK, WINE = "#ece1cb", "#2a1e17", "#8b1a1a"
+# Same colours as .card in assets/game/game.css.
+WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
+SUN, CREAM = "#f3d9a0", "#fff8e8"
 TITLE = "עד כמה אתה חי את ההיסטוריה?"
 # Which face models each character on its share page.
 FACES = {"m": "ac", "f": "bd"}
@@ -47,6 +49,12 @@ def doll(face, outfit, items=()):
     return im
 
 
+def backdrop(wall, x, r):
+    big = Image.new("RGB", (2400, 1260), wall)
+    ImageDraw.Draw(big).ellipse(((x - r) * 2, (315 - r) * 2, (x + r) * 2, (315 + r) * 2), fill=SUN)
+    return big.resize((1200, 630), Image.LANCZOS)
+
+
 def put(canvas, im, size, x, y):
     im = im.resize((size, size), Image.LANCZOS)
     canvas.paste(im, (x, y), im)
@@ -65,27 +73,28 @@ def main():
     for n, c in enumerate(cast):
         for g in "mf":
             slug, name, face = f"{c['id']}-{g}", c[g], FACES[g][n % 2]
-            im = Image.new("RGB", (1200, 630), WALL)
+            im = backdrop(WALLS[c["place"]], 300, 285)
             put(im, doll(face, c["id"]), 660, -62, -12)
             d = ImageDraw.Draw(im)
-            line(d, name, 895, 285, 104, INK, width=500)
-            line(d, "חדשות מלפני מאה", 895, 385, 36, WINE, 700)
+            line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
+            line(d, name, 895, 300, 112, CREAM, width=520)
+            line(d, "חדשות מלפני מאה", 895, 400, 36, CREAM, 700)
             im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
             front = {
-                "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"],
-                "face": face, "description": "עשר שאלות על 1926. בסוף מגלים מי הייתם אז.", "permalink": f"/game/{slug}/",
+                "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"], "place": c["place"],
+                "face": face, "description": "12 שאלות על 1926 נגד השעון. בסוף מגלים מי הייתם אז.", "permalink": f"/game/{slug}/",
                 "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
                 "body_class": "game-page", "robots": "noindex, follow", "ads": False,
             }
             (PAGES / f"{slug}.html").write_text(
                 "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=1000) + "---\n", encoding="utf-8", newline="\n")
-    im = Image.new("RGB", (1200, 630), WALL)
+    im = backdrop(WALLS["world"], 330, 300)
     put(im, doll("c", "diplomat", [("face", "item-monocle")]), 540, -88, 80)
     put(im, doll("b", "pioneer", [("hand", "item-basket")]), 540, 168, 80)
     d = ImageDraw.Draw(im)
-    line(d, "עד כמה אתה חי", 920, 255, 80, INK, width=450)
-    line(d, "את ההיסטוריה?", 920, 341, 80, INK, width=450)
-    line(d, "חדשות מלפני מאה", 920, 430, 36, WINE, 700)
+    line(d, "עד כמה אתה חי", 920, 255, 80, CREAM, width=450)
+    line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)
+    line(d, "חדשות מלפני מאה", 920, 430, 36, CREAM, 700)
     im.save(SHARE / "game.jpg", quality=86, optimize=True)
     # the doll on the home page strip
     doll("b", "pioneer", [("hand", "item-basket")]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)

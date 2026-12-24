@@ -75,16 +75,19 @@ Each fetch run also notifies Bing and other IndexNow search engines (`scripts/pi
 
 ### 6. The game (`/game/`)
 
-"עד כמה אתה חי את ההיסטוריה?" is a ten-question round that runs entirely in the browser: seven history questions with a score, and three about the player. Together they pick one of 16 characters. Now and then the doll finds something and wears it.
+"עד כמה אתה חי את ההיסטוריה?" runs entirely in the browser: 12 timed history questions and two ungraded ones about the player. Those two pick one of 16 characters. Now and then the doll finds something and wears it.
 
-- **Questions**: `_data/game_questions.yml`. Keep them short, one line each. The first answer is the correct one. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link.
+The score goes up to 1,000. A harder question is worth more, and a right answer earns 60% of its worth, up to 25% more for speed and up to 15% more for a streak. A question closes after 20 seconds, and the next one comes by itself.
+
+- **Questions**: `_data/game_questions.yml`. Keep them short. The first answer is the correct one, and `level` is 1 to 3. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link.
 - **Characters**: `_data/game_characters.yml`, one per combination of `place` and `mood`.
+- **Items**: `_data/game_items.yml`. `tier` is 0 (ordinary), 1 (rare) or 2 (legendary). Rare ones come mostly from streaks of right answers; the odds are `LUCK` in `assets/game/game.js`. A special item is announced and stamped on the shared card. `assets/game/items/` holds the portrait of each item.
 - **Code**: `game.html`, `assets/game/game.js` (rules, screens, share picture), `assets/game/doll.js` (the living doll), `assets/game/game.css`.
 - **Check after any change**: `jekyll build`, then `node scripts/check_game.js`.
 - **See everything at once**: `python scripts/game_art/overview.py` writes `scripts/_preview/game.html` (git-ignored) with all characters, items, questions and answers.
 - **Art**: `scripts/game_art/cast.py` models the dolls, hats and items in clay. `python scripts/game_art/render.py [name ...]` renders them as stackable layers (needs `pip install bpy pillow`), and `python scripts/game_art/share_pages.py` rebuilds the share pages in `game/` and their previews.
 
-Google Analytics receives `game_start`, `game_complete` (character and score) and `game_share`.
+Google Analytics receives `game_start`, `game_complete` (character and score), `game_share`, `game_source`, `game_find` and `game_follow`.
 
 ## Project Structure
 

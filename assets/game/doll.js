@@ -10,7 +10,8 @@
   var FEMALE = { b: 1, d: 1 };
   var SLOTS = {
     suitcase: 'hand', basket: 'hand', camera: 'neck', scarf: 'neck', medal: 'neck', monocle: 'face', glasses: 'face',
-    moustache: 'face', donkey: 'side', train: 'side', football: 'side', sapling: 'side'
+    moustache: 'face', donkey: 'side', train: 'side', football: 'side', sapling: 'side',
+    lion: 'side', sphinx: 'side', menorah: 'side', monkey: 'side', calf: 'side', fish: 'hand', zeppelin: 'sky', mars: 'sky'
   };
 
   function GameDoll(base, face) {
@@ -39,9 +40,8 @@
     var head = div('d-head', layer('head', 'head-' + face), layer('lids', 'lids-' + face), layer('face'), layer('hat'));
     parts.lids.className = 'd-lids';
     var body = div('d-body', layer('body', 'body-plain-' + g), layer('palm', 'hand-l-' + face), layer('neck'), layer('hand'), arm, head);
-    var side = div('d-side', layer('side'));
-    var move = div('d-move', side, body);
-    var el = div('doll', div('d-shadow'), move);
+    var move = div('d-move', div('d-side', layer('side')), body);
+    var el = div('doll', div('d-shadow'), div('d-sky', layer('sky')), move);
     el.style.setProperty('--late', -(Math.random() * 4).toFixed(2) + 's');
 
     function play(node, cls) {
@@ -95,12 +95,25 @@
       },
       /* Bottom to top, for drawing the same doll on a canvas. */
       stack: function () {
-        return ['side', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face', 'hat']
+        return ['sky', 'side', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face', 'hat']
           .map(function (k) { return parts[k]; }).filter(function (im) { return !im.hidden; });
       }
     };
   }
 
   GameDoll.SLOTS = SLOTS;
+  GameDoll.TIERS = ['', 'נדיר', 'אגדי'];
+
+  /* Shows a rare or legendary find on a poster: rays, a seal and its name. */
+  GameDoll.honour = function (card, item) {
+    if (!item || !item.tier) return;
+    card.dataset.tier = item.tier;
+    var seal = document.createElement('span'), line = document.createElement('strong');
+    seal.className = 'card-seal';
+    seal.append('פריט', document.createElement('br'), GameDoll.TIERS[item.tier]);
+    line.textContent = 'עם ' + item.name;
+    card.append(seal);
+    card.querySelector('.card-foot h1').after(line);
+  };
   window.GameDoll = GameDoll;
 })();

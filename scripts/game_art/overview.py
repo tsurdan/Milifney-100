@@ -15,15 +15,16 @@ SITE = "https://milifney100.com"
 PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
 MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
 TOPIC = {"world": "עולם", "yishuv": "יישוב", "city": "תל אביב", "spirit": "תרבות ורוח"}
-ITEM = {
-    "suitcase": "מזוודה", "basket": "סל תפוזים", "camera": "מצלמה", "scarf": "צעיף", "medal": "מדליה", "monocle": "מונוקל",
-    "glasses": "משקפיים", "moustache": "שפם", "donkey": "חמור", "train": "רכבת", "football": "כדורגל", "sapling": "שתיל",
-}
+TIER = ["", "נדיר", "אגדי"]
 e = html.escape
 
 
 def load(name):
     return yaml.safe_load((ROOT / "_data" / name).read_text(encoding="utf-8"))
+
+
+ITEMS = load("game_items.yml")
+ITEM = {i["id"]: i["name"] for i in ITEMS}
 
 
 def post_link(q):
@@ -42,7 +43,8 @@ def post_link(q):
 def row(q, answers, extra=""):
     cells = "".join(f'<b class="{"ok" if right else ""}">{e(str(a))}</b>' for a, right in answers)
     item = f'<small>{ITEM[q["item"]]}</small>' if q.get("item") else ""
-    return f'<li><h3>{e(q["text"])}{extra}</h3><p>{cells}</p><footer>{post_link(q)}{item}</footer></li>'
+    level = f'<small class="lv">{"●" * q["level"]}</small>' if q.get("level") else ""
+    return f'<li>{level}<h3>{e(q["text"])}{extra}</h3><p>{cells}</p><footer>{post_link(q)}{item}</footer></li>'
 
 
 def main():
@@ -58,6 +60,8 @@ def main():
     section("1926 או 2026", [row(q, [(1926, q["year"] == 1926), (2026, q["year"] == 2026)]) for q in bank["years"]])
     section("מה זה בעברית של אז", [
         row(q, [(a, i == 0) for i, a in enumerate(q["answers"])], f'<em>{e(q["quote"])}</em>') for q in bank["words"]])
+    section("מי אמר", [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["quotes"]])
+    section("מה קרה ראשון (המשחק בוחר ארבעה)", [row(q, [(".".join(reversed(q["post"][5:10].split("-"))) + ".1926", False)]) for q in bank["events"]])
     for key, name, names in (("place", "עליך: איפה", PLACE), ("mood", "עליך: איך", MOOD)):
         section(name, [
             f'<li><h3>{e(q["text"])}</h3><p>' + "".join(f"<b>{e(o)}<small>{n}</small></b>" for o, n in zip(q["options"], names.values())) + "</p></li>"
@@ -67,8 +71,9 @@ def main():
         f'<figure><div class="pair"><div data-face="{"ac"[n % 2]}" data-outfit="{c["id"]}"></div><div data-face="{"bd"[n % 2]}" data-outfit="{c["id"]}"></div></div>'
         f'<figcaption>{e(c["m"])} / {e(c["f"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small></figcaption></figure>'
         for n, c in enumerate(cast))
-    items = "".join(f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i}"></div><figcaption>{name}</figcaption></figure>' for n, (i, name) in enumerate(ITEM.items()))
-    total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words"))
+    items = "".join(
+        f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
+    total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "events"))
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -94,6 +99,7 @@ small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594
 .qs h3 {{ font-size: 1.2rem; font-weight: 900; line-height: 1.3; }} em {{ display: block; font: 400 .95rem 'Open Sans', sans-serif; color: #6b594a; }}
 .qs p {{ display: flex; flex-wrap: wrap; gap: .35rem; }}
 .qs b {{ font-weight: 600; background: #ece1cb; border-radius: 8px; padding: .2rem .65rem; }} .qs b.ok {{ background: #2f6b4f; color: #fff; }}
+.qs .lv {{ color: #8b1a1a; letter-spacing: 2px; line-height: 1; }}
 .qs footer {{ margin-top: auto; font-size: .88rem; display: flex; justify-content: space-between; gap: .8rem; }}
 </style></head><body>
 <h1>כל הדמויות והשאלות</h1>

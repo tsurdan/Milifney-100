@@ -2,9 +2,12 @@
 layout: default
 ---
 <div class="g" id="shared" data-base="{{ '/' | relative_url }}">
-  <header class="g-top"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></header>
-  <div id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>
-  <h1 class="g-name">{{ page.character }}</h1>
+  <article class="card" data-place="{{ page.place }}">
+    <p class="card-score" id="shared-score" hidden><b></b><small>נקודות</small></p>
+    <span class="card-site">{{ site.title }}</span>
+    <div class="card-doll" id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>
+    <div class="card-foot"><small>ב-1926 הייתי</small><h1>{{ page.character }}</h1><span>milifney100.com/game</span></div>
+  </article>
   <a class="g-btn" href="{{ '/game/' | relative_url }}">ומי אני?</a>
 </div>
 <script src="{{ '/assets/game/doll.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
@@ -14,5 +17,9 @@ layout: default
     var doll = GameDoll(document.getElementById('shared').dataset.base, at.dataset.face);
     doll.dress(at.dataset.outfit);
     at.append(doll.el);
+    var query = new URLSearchParams(location.search), s = query.get('s'), p = document.getElementById('shared-score');
+    if (/^\d{1,4}$/.test(s || '') && +s <= 1000) { p.firstChild.textContent = +s; p.hidden = false; }
+    var items = {{ site.data.game_items | jsonify }}, found = items.filter(function (i) { return i.tier && i.id === query.get('i'); })[0];
+    if (found) { doll.give(found.id); GameDoll.honour(document.querySelector('.card'), found); }
   })();
 </script>

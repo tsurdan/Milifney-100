@@ -1,4 +1,4 @@
-/* Checks the built game: links and pictures exist, and every character is reachable.
+/* Checks the built game: links and pictures exist, scoring holds, and every character is reachable.
  *
  *   jekyll build
  *   node scripts/check_game.js
@@ -14,24 +14,40 @@ const data = JSON.parse(html.match(/<script type="application\/json" id="game-da
 const bank = data.questions;
 const slots = fs.readFileSync(path.join(root, 'assets/game/doll.js'), 'utf8').match(/var SLOTS = \{([\s\S]*?)\};/)[1];
 const items = [...slots.matchAll(/(\w+): '/g)].map((m) => m[1]);
+const tiers = Object.fromEntries(data.items.map((i) => [i.id, i.tier]));
 const problems = [];
 const check = (ok, msg) => { if (!ok) problems.push(msg); };
 const layer = (name) => check(fs.existsSync(path.join(root, `assets/game/layers/${name}.webp`)), `missing layer ${name}`);
 
-for (const kind of ['facts', 'claims', 'years', 'words']) {
+const texts = new Set();
+let total = 0;
+for (const kind of ['facts', 'claims', 'years', 'words', 'quotes', 'events']) {
   for (const q of bank[kind]) {
     const invented = kind === 'claims' && !q.real;
     if (invented) check(!q.post, `invented story links to a post: ${q.text}`);
     else if (q.year === 2026) check(/^https:/.test(q.source || ''), `2026 headline without a source: ${q.text}`);
     else check(data.links[q.post] && fs.existsSync(path.join(root, '_site', data.links[q.post], 'index.html')), `post not found: ${q.text}`);
+    if (kind !== 'events') check([1, 2, 3].includes(q.level), `needs a level: ${q.text}`);
     if (q.answers) check(new Set(q.answers).size === 4, `needs 4 different answers: ${q.text}`);
-    if (q.item) check(items.includes(q.item), `unknown item ${q.item}: ${q.text}`);
+    (q.answers || []).forEach((a) => check(a.length <= 27, `answer too long for its button: ${a}`));
+    if (q.item) check(tiers[q.item] === 0, `not an ordinary item ${q.item}: ${q.text}`);
     check(q.text.length <= 62, `too long: ${q.text}`);
+    check(!texts.has(q.text), `appears twice: ${q.text}`);
+    texts.add(q.text);
+    total++;
   }
 }
 for (const q of [...bank.place, ...bank.mood]) check(q.options.length === 4, `needs 4 options: ${q.text}`);
 
-items.forEach((i) => layer(`item-${i}`));
+items.forEach((i) => {
+  layer(`item-${i}`);
+  check(fs.existsSync(path.join(root, `assets/game/items/${i}.webp`)), `missing portrait ${i}`);
+  check(i in tiers, `${i} is missing from game_items.yml`);
+});
+for (const i of data.items) {
+  check(items.includes(i.id), `${i.id} has no slot in doll.js`);
+  if (i.tier) check(data.links[i.post], `${i.id}: post not found`);
+}
 for (const f of ['a', 'b', 'c', 'd']) ['head', 'lids', 'hand-l', 'hand-r', 'hand-up'].forEach((p) => layer(`${p}-${f}`));
 for (const c of [{ id: 'plain' }, ...data.characters]) {
   ['m', 'f'].forEach((g) => layer(`body-${c.id}-${g}`));
@@ -45,17 +61,35 @@ for (const c of [{ id: 'plain' }, ...data.characters]) {
   }
 }
 
-const RUNS = 40000;
+const play = (know, secs) => {
+  const route = rules.buildRoute(bank);
+  const t = rules.newTally(route);
+  const posts = route.map((s) => s.q.post).filter(Boolean);
+  check(new Set(posts).size === posts.length, 'a round repeats a story');
+  t.best = 0;
+  for (const s of route) {
+    if (s.kind === 'events') {
+      const days = s.q.answers.map((a) => rules.day(bank.events.find((e) => e.text === a)));
+      check(days.slice(1).every((d) => d - days[0] >= 30), `events too close together: ${s.q.answers.join(' / ')}`);
+    }
+    if (s.subject) {
+      const right = Math.random() < know;
+      rules.mark(t, s, right, secs());
+      if (right) t.best = Math.max(t.best, rules.luck(t.streak, t.best));
+    }
+    else rules.tell(t, s, Math.floor(Math.random() * 4));
+  }
+  check(t.asked === 12, `scored questions: ${t.asked}`);
+  return t;
+};
+check(rules.total(play(1, () => 0)) === 1000, 'a perfect round must be 1,000');
+check(rules.total(play(0, () => 5)) === 0, 'no right answers must be 0');
+
+const RUNS = 30000;
 const count = {};
 let finds = 0;
 for (let n = 0; n < RUNS; n++) {
-  const know = Math.random();
-  const t = rules.newTally();
-  const route = rules.buildRoute(bank);
-  check(new Set(route.map((s) => s.q.text)).size === route.length, 'a round repeats a question');
-  for (const s of route) rules.score(t, s, s.q.options ? Math.floor(Math.random() * 4) : Math.random() < 0.3 + know * 0.6);
-  check(t.asked === 7, `scored questions: ${t.asked}`);
-  const c = rules.pickCharacter(data.characters, t);
+  const c = rules.pickCharacter(data.characters, play(0.25 + Math.random() * 0.7, () => 2 + Math.random() * 14));
   count[c.id] = (count[c.id] || 0) + 1;
   finds += Object.keys(rules.planFinds()).length;
 }
@@ -64,8 +98,14 @@ for (const c of data.characters) {
   check(pct > 2.5 && pct < 13, `${c.id} is out of balance`);
   console.log(`${pct.toFixed(1).padStart(5)}%  ${c.id}`);
 }
+for (const [who, know] of [['guessing', 0.33], ['casual', 0.5], ['good', 0.7], ['expert', 0.9]]) {
+  const games = Array.from({ length: 6000 }, () => play(know, () => 3 + Math.random() * 9));
+  const s = games.map(rules.total).sort((a, b) => a - b);
+  const share = (tier) => (100 * games.filter((g) => g.best === tier).length / games.length).toFixed(1).padStart(4);
+  console.log(`${who.padEnd(9)} typical score ${s[3000]}  (${s[600]} to ${s[5400]})   rare ${share(1)}%   legendary ${share(2)}%`);
+}
 if (problems.length) {
   console.error('\nProblems:\n - ' + [...new Set(problems)].join('\n - '));
   process.exit(1);
 }
-console.log(`\nOK: ${bank.facts.length + bank.claims.length + bank.years.length + bank.words.length} questions, about ${(finds / RUNS).toFixed(1)} finds per round`);
+console.log(`\nOK: ${total} questions, about ${(finds / RUNS).toFixed(1)} finds per round`);

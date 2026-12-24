@@ -8,7 +8,7 @@ Needs Blender as a Python module, which is not a dependency of the site itself:
     python scripts/game_art/render.py                 # everything
     python scripts/game_art/render.py head-a item-    # only layers whose name starts with these
 
-Writes WebP files to assets/game/layers.
+Writes WebP files to assets/game/layers, and small portraits of the items to assets/game/items.
 """
 import pathlib
 import sys
@@ -24,6 +24,7 @@ import cast  # noqa: E402
 import clay  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "assets" / "game" / "layers"
+THUMBS = OUT.parent / "items"
 SIZE = 900
 
 
@@ -59,6 +60,16 @@ def jobs():
         yield f"item-{name}", fn, None, cut
 
 
+def portrait(img, item):
+    """The item alone, for the announcement and the collection."""
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    img = img.crop(img.getbbox())
+    side = max(img.size)
+    square = Image.new("RGBA", (side, side))
+    square.paste(img, ((side - img.width) // 2, (side - img.height) // 2))
+    square.resize((300, 300), Image.LANCZOS).save(THUMBS / f"{item}.webp", quality=84, method=6)
+
+
 def render(name, show, shadow, cut, samples):
     clay.reset()
     added(show)
@@ -73,7 +84,10 @@ def render(name, show, shadow, cut, samples):
     png = str(pathlib.Path(tempfile.gettempdir()) / "game-layer.png")
     clay.stage((-0.12, 0, 2.3), 5.5, (SIZE, SIZE), png, samples, yaw=-11)
     OUT.mkdir(parents=True, exist_ok=True)
-    Image.open(png).save(OUT / f"{name}.webp", quality=84, alpha_quality=90, method=6)
+    img = Image.open(png)
+    img.save(OUT / f"{name}.webp", quality=84, alpha_quality=90, method=6)
+    if name.startswith("item-"):
+        portrait(img, name[5:])
 
 
 if __name__ == "__main__":

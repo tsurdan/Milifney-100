@@ -2,7 +2,7 @@
 layout: default
 title: "עד כמה אתה חי את ההיסטוריה?"
 seo_title: "עד כמה אתה חי את ההיסטוריה? משחק על 1926"
-description: "עשר שאלות על 1926, מהידיעות של חדשות מלפני מאה. בסוף מגלים מי הייתם אז."
+description: "12 שאלות על 1926 נגד השעון, מתוך הידיעות של חדשות מלפני מאה. בסוף מקבלים ציון ומגלים מי הייתם אז."
 permalink: /game/
 image: /assets/game/share/game.jpg
 image_w: 1200
@@ -11,10 +11,8 @@ body_class: game-page
 ads: false
 ---
 {% assign q = site.data.game_questions %}
-{% capture wanted %}|{% for kind in q %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% endcapture %}
+{% capture wanted %}|{% for kind in q %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% for x in site.data.game_items %}{{ x.post }}|{% endfor %}{% endcapture %}
 <div class="g" id="game" data-base="{{ '/' | relative_url }}" data-site="{{ '/' | absolute_url }}">
-  <header class="g-top"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></header>
-  <div class="g-bar" id="g-bar" hidden><i></i></div>
   <div id="g-screen">
     <h1 class="g-title">{{ page.title }}</h1>
   </div>
@@ -23,6 +21,7 @@ ads: false
 {
   "questions": {{ q | jsonify }},
   "characters": {{ site.data.game_characters | jsonify }},
+  "items": {{ site.data.game_items | jsonify }},
   "links": { {% assign first = true %}{% for p in site.posts %}{% assign key = p.path | remove: "_posts/" | remove: ".md" %}{% assign probe = "|" | append: key | append: "|" %}{% if wanted contains probe %}{% unless first %},{% endunless %}{{ key | jsonify }}: {{ p.url | relative_url | jsonify }}{% assign first = false %}{% endif %}{% endfor %} }
 }
 </script>
