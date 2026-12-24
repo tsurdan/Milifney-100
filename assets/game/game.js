@@ -520,11 +520,12 @@
   }
 
   function send(c, name, score, b) {
-    var url = root.dataset.site + 'game/' + c.id + '-' + doll.gender + '/?s=' + score + (prize ? '&i=' + prize.id : '');
-    var msg = { text: 'ב-1926 הייתי ' + name + '. ' + score + ' נקודות' + (prize ? ', ופריט ' + GameDoll.TIERS[prize.tier] + ': ' + prize.name : '') + '. אפשר יותר? ' + url };
+    // "האדריכל" is "אדריכל" in a sentence, but "מלך הגזוז" stays as it is.
+    var plain = name[0] === 'ה' ? name.replace(/(^| )ה/g, '$1') : name;
+    var msg = { text: 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ב-1926 הייתי ' + plain + ', מה אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
     function copy() {
-      navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הקישור הועתק'; }, function () { window.prompt('', msg.text); });
+      navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
     }
     if (!navigator.share) return copy();
     if (shot && navigator.canShare && navigator.canShare({ files: [shot] })) msg.files = [shot];
