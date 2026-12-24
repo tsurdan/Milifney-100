@@ -4,7 +4,7 @@ layout: default
 <div class="g" id="shared" data-base="{{ '/' | relative_url }}">
   <article class="card" data-place="{{ page.place }}">
     <p class="card-score" id="shared-score" hidden><b></b><small>נקודות</small></p>
-    <span class="card-site">{{ site.title }}</span>
+    <div class="card-site"><img src="{{ '/assets/images/branding/favicon-192.png' | relative_url }}" alt=""><span>{{ site.title | replace_first: " ", "<br>" }}</span></div>
     <div class="card-doll" id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>
     <div class="card-foot"><small>ב-1926 הייתי</small><h1>{{ page.character }}</h1><span>milifney100.com/game</span></div>
   </article>

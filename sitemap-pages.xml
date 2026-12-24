@@ -15,9 +15,9 @@ layout: null
   <url>
     <loc>{{ '/popular/' | absolute_url }}</loc>
   </url>
-  <url>
+  {% if site.game_public %}<url>
     <loc>{{ '/game/' | absolute_url }}</loc>
-  </url>
+  </url>{% endif %}
   {% if site.articles.size > 0 %}<url>
     <loc>{{ '/articles/' | absolute_url }}</loc>
   </url>

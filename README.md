@@ -79,8 +79,9 @@ Each fetch run also notifies Bing and other IndexNow search engines (`scripts/pi
 
 The score goes up to 1,000. A harder question is worth more, and a right answer earns 60% of its worth, up to 25% more for speed and up to 15% more for a streak. A question closes after 20 seconds, and the next one comes by itself.
 
-- **Questions**: `_data/game_questions.yml`. Keep them short. The first answer is the correct one, and `level` is 1 to 3. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link.
-- **Characters**: `_data/game_characters.yml`, one per combination of `place` and `mood`.
+- **Questions**: `_data/game_questions.yml`. Keep them short. The first answer is the correct one, and `level` is 1 to 3. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link. Ask what a reader can work out (`why`, `gaps`), not bare numbers or dates; the check script refuses "how many" questions.
+- **Characters**: `_data/game_characters.yml`, one per combination of `place` and `mood`. `mood` comes from a short question, `place` from the picture the player likes (`photos` at the end of `game_questions.yml`, files in `assets/game/photos/`).
+- **Showing or hiding it**: `game_public` in `_config.yml`. While it is `false` the game works by direct link only: no home page strip, footer link, sitemap entry or search indexing.
 - **Items**: `_data/game_items.yml`. `tier` is 0 (ordinary), 1 (rare) or 2 (legendary). Rare ones come mostly from streaks of right answers; the odds are `LUCK` in `assets/game/game.js`. A special item is announced and stamped on the shared card. `assets/game/items/` holds the portrait of each item.
 - **Code**: `game.html`, `assets/game/game.js` (rules, screens, share picture), `assets/game/doll.js` (the living doll), `assets/game/game.css`.
 - **Check after any change**: `jekyll build`, then `node scripts/check_game.js`.

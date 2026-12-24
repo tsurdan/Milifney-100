@@ -21,13 +21,15 @@ const layer = (name) => check(fs.existsSync(path.join(root, `assets/game/layers/
 
 const texts = new Set();
 let total = 0;
-for (const kind of ['facts', 'claims', 'years', 'words', 'quotes', 'events']) {
+for (const kind of ['facts', 'claims', 'years', 'words', 'quotes', 'gaps', 'why']) {
   for (const q of bank[kind]) {
     const invented = kind === 'claims' && !q.real;
     if (invented) check(!q.post, `invented story links to a post: ${q.text}`);
     else if (q.year === 2026) check(/^https:/.test(q.source || ''), `2026 headline without a source: ${q.text}`);
     else check(data.links[q.post] && fs.existsSync(path.join(root, '_site', data.links[q.post], 'index.html')), `post not found: ${q.text}`);
-    if (kind !== 'events') check([1, 2, 3].includes(q.level), `needs a level: ${q.text}`);
+    check([1, 2, 3].includes(q.level), `needs a level: ${q.text}`);
+    if (kind === 'gaps') check(q.text.split('___').length === 2, `needs one ___: ${q.text}`);
+    if (q.answers) check(!/^כמה |^בן כמה/.test(q.text) && !/^[\d,.%]+$/.test(q.answers[0]), `asks for a bare number: ${q.text}`);
     if (q.answers) check(new Set(q.answers).size === 4, `needs 4 different answers: ${q.text}`);
     (q.answers || []).forEach((a) => check(a.length <= 27, `answer too long for its button: ${a}`));
     if (q.item) check(tiers[q.item] === 0, `not an ordinary item ${q.item}: ${q.text}`);
@@ -37,7 +39,14 @@ for (const kind of ['facts', 'claims', 'years', 'words', 'quotes', 'events']) {
     total++;
   }
 }
-for (const q of [...bank.place, ...bank.mood]) check(q.options.length === 4, `needs 4 options: ${q.text}`);
+for (const p of bank.photos) {
+  check(fs.existsSync(path.join(root, `assets/game/photos/${p.id}.webp`)), `missing picture ${p.id}`);
+  check(data.links[p.post] && fs.existsSync(path.join(root, '_site', data.links[p.post], 'index.html')), `post not found: picture ${p.id}`);
+}
+for (const look of ['color', 'bw']) for (const place of ['land', 'city', 'world', 'spirit']) {
+  check(bank.photos.filter((p) => p.look === look && p.place === place).length >= 2, `too few pictures: ${look}, ${place}`);
+}
+for (const q of bank.mood) check(q.options.length === 4, `needs 4 options: ${q.text}`);
 
 items.forEach((i) => {
   layer(`item-${i}`);
@@ -68,10 +77,6 @@ const play = (know, secs) => {
   check(new Set(posts).size === posts.length, 'a round repeats a story');
   t.best = 0;
   for (const s of route) {
-    if (s.kind === 'events') {
-      const days = s.q.answers.map((a) => rules.day(bank.events.find((e) => e.text === a)));
-      check(days.slice(1).every((d) => d - days[0] >= 30), `events too close together: ${s.q.answers.join(' / ')}`);
-    }
     if (s.subject) {
       const right = Math.random() < know;
       rules.mark(t, s, right, secs());

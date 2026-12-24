@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LAYERS = ROOT / "assets" / "game" / "layers"
 SHARE = ROOT / "assets" / "game" / "share"
 PAGES = ROOT / "game"
+LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
 # Same colours as .card in assets/game/game.css.
 WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
@@ -66,6 +67,15 @@ def line(d, text, x, y, size, color, weight=900, width=560):
     d.text((x, y), get_display(text), font=font(size, weight), fill=color, anchor="mm")
 
 
+def signature(im, x, y):
+    """The site's logo and name, centered on x."""
+    d, text, f = ImageDraw.Draw(im), get_display("חדשות מלפני מאה"), font(38, 700)
+    w, size = d.textlength(text, font=f), 64
+    left = int(x - (w + 16 + size) / 2)
+    d.text((left, y), text, font=f, fill=CREAM, anchor="lm")
+    put(im, Image.open(LOGO).convert("RGBA"), size, int(left + w + 16), y - size // 2)
+
+
 def main():
     cast = yaml.safe_load((ROOT / "_data" / "game_characters.yml").read_text(encoding="utf-8"))
     SHARE.mkdir(parents=True, exist_ok=True)
@@ -78,7 +88,7 @@ def main():
             d = ImageDraw.Draw(im)
             line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
             line(d, name, 895, 300, 112, CREAM, width=520)
-            line(d, "חדשות מלפני מאה", 895, 400, 36, CREAM, 700)
+            signature(im, 895, 405)
             im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
             front = {
                 "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"], "place": c["place"],
@@ -94,7 +104,7 @@ def main():
     d = ImageDraw.Draw(im)
     line(d, "עד כמה אתה חי", 920, 255, 80, CREAM, width=450)
     line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)
-    line(d, "חדשות מלפני מאה", 920, 430, 36, CREAM, 700)
+    signature(im, 920, 440)
     im.save(SHARE / "game.jpg", quality=86, optimize=True)
     # the doll on the home page strip
     doll("b", "pioneer", [("hand", "item-basket")]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)

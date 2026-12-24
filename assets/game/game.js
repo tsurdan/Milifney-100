@@ -2,14 +2,14 @@
 (function () {
   'use strict';
 
-  // kind of question, wanted difficulty, and the subject it counts towards at the end
+  // kind of question, wanted difficulty, and the subject it counts towards at the end. A list means: one of these, by chance.
   var ROUTE = [
-    { kind: 'world', level: 1, subject: 'world' }, { kind: 'home', level: 1, subject: 'land' }, { kind: 'claims', subject: 'sense' },
-    { kind: 'words', subject: 'culture' }, { kind: 'spirit', level: 2, subject: 'culture' }, { kind: 'years', subject: 'sense' },
-    { kind: 'world', level: 2, subject: 'world' }, { kind: 'quotes', subject: 'world' }, { kind: 'home', level: 2, subject: 'land' },
-    { kind: 'events', subject: 'sense' }, { kind: 'spirit', level: 3, subject: 'culture' }, { kind: 'home', level: 3, subject: 'land' },
+    { kind: 'world', level: 1, subject: 'world' }, { kind: 'home', level: 1, subject: 'land' }, { kind: 'gaps', subject: 'sense' },
+    { kind: 'words', subject: 'culture' }, { kind: 'spirit', level: 2, subject: 'culture' }, { kind: ['claims', 'years'], subject: 'sense' },
+    { kind: 'world', level: [2, 3], subject: 'world' }, { kind: 'quotes', subject: 'world' }, { kind: 'home', level: 2, subject: 'land' },
+    { kind: 'why', subject: 'sense' }, { kind: 'spirit', level: 3, subject: 'culture' }, { kind: 'home', level: 3, subject: 'land' },
     // about you, not graded: these two choose the character
-    { kind: 'place' }, { kind: 'mood' }
+    { kind: 'mood' }, { kind: 'photos' }
   ];
   var SUBJECTS = [['world', 'עולם'], ['land', 'ארץ ישראל'], ['culture', 'תרבות'], ['sense', 'חוש היסטורי']];
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
@@ -33,15 +33,18 @@
     return a;
   }
 
-  function day(e) { return Date.parse(e.post.slice(0, 10)) / 864e5; }
+  function one(x) { return Array.isArray(x) ? shuffle(x)[0] : x; }
 
-  /* "What happened first?": four events, the earliest at least a month before the others. */
-  function makeOrder(events, used) {
-    for (var tries = 0; tries < 60; tries++) {
-      var four = shuffle(events.filter(function (e) { return !used[e.post]; })).slice(0, 4).sort(function (a, b) { return day(a) - day(b); });
-      if (day(four[1]) - day(four[0]) >= 30) break;
-    }
-    return { text: 'מה קרה ראשון?', answers: four.map(function (e) { return e.text; }), post: four[0].post, level: 3 };
+  /* "Which picture do you like?": one picture per place, all in color or all black and white. */
+  function makeGallery(photos, used) {
+    var look = Math.random() < 0.5 ? 'color' : 'bw';
+    return {
+      text: 'איזו תמונה מוצאת חן בעיניך?',
+      photos: PLACES.map(function (place) {
+        return shuffle(photos.filter(function (p) { return p.place === place && p.look === look; }))
+          .sort(function (a, b) { return (used[a.post] ? 1 : 0) - (used[b.post] ? 1 : 0); })[0];
+      })
+    };
   }
 
   /* Picks a round: no story twice, and questions this visitor has already seen go to the back. */
@@ -49,16 +52,16 @@
     var used = {};
     seen = seen || {};
     return ROUTE.map(function (stop) {
-      var q;
-      if (stop.kind === 'events') q = makeOrder(bank.events, used);
+      var q, kind = one(stop.kind), level = one(stop.level);
+      if (kind === 'photos') q = makeGallery(bank.photos, used);
       else {
-        var pool = TOPICS[stop.kind] ? bank.facts.filter(function (f) { return TOPICS[stop.kind].indexOf(f.topic) !== -1 && f.level === stop.level; }) : bank[stop.kind];
+        var pool = TOPICS[kind] ? bank.facts.filter(function (f) { return TOPICS[kind].indexOf(f.topic) !== -1 && f.level === level; }) : bank[kind];
         q = shuffle(pool).sort(function (a, b) { return (seen[a.text] || 0) - (seen[b.text] || 0); })
           .filter(function (x) { return !used[x.text] && !used[x.post]; })[0];
       }
       used[q.text] = true;
       if (q.post) used[q.post] = true;
-      return { kind: stop.kind, subject: stop.subject, q: q };
+      return { kind: kind, subject: stop.subject, q: q };
     });
   }
 
@@ -74,7 +77,9 @@
   }
 
   function tell(t, stop, choice) {
-    if (stop.kind === 'place') t.place = PLACES[choice]; else t.mood = MOODS[choice];
+    if (stop.kind === 'mood') { t.mood = MOODS[choice]; return; }
+    t.photo = stop.q.photos[choice];
+    t.place = t.photo.place;
   }
 
   function mark(t, stop, right, seconds) {
@@ -107,7 +112,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ROUTE: ROUTE, LIMIT: LIMIT, buildRoute: buildRoute, newTally: newTally, tell: tell, mark: mark, total: total, pickCharacter: pickCharacter, luck: luck, planFinds: planFinds, day: day };
+    module.exports = { ROUTE: ROUTE, LIMIT: LIMIT, buildRoute: buildRoute, newTally: newTally, tell: tell, mark: mark, total: total, pickCharacter: pickCharacter, luck: luck, planFinds: planFinds };
     return;
   }
 
@@ -117,7 +122,7 @@
   if (!root) return;
   var data = JSON.parse(document.getElementById('game-data').textContent);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, route, at, tally, plan, owed, log, prize, clock = null, shot = null;
+  var ui = {}, doll, route, at, tally, plan, owed, log, prize, clock = null, shot = null, logo;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; });
 
@@ -157,6 +162,7 @@
     } catch (e) { /* private mode */ }
     return have;
   }
+  function photo(p) { return base + 'assets/game/photos/' + p.id + '.webp'; }
   function sourceOf(q) { return q.source || data.links[q.post]; }
 
   /* One clock for both the question and the pause after it. It stops while the tab is hidden. */
@@ -216,6 +222,7 @@
       el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score),
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
+    route[route.length - 1].q.photos.forEach(function (p) { new Image().src = photo(p); });
     data.items.forEach(function (i) { if (!i.tier) new Image().src = base + 'assets/game/layers/item-' + i.id + '.webp'; });
     track('game_start');
     window.scrollTo(0, 0);
@@ -225,10 +232,11 @@
   function ask() {
     var stop = route[at], q = stop.q, personal = !stop.subject;
     ui.bar.style.transform = 'scaleX(' + at / route.length + ')';
-    if (stop.kind !== 'events') seen(q.text);
+    if (!q.photos) seen(q.text);
 
     var opts;
-    if (personal) opts = q.options.map(function (o, i) { return [o, i]; });
+    if (q.photos) opts = shuffle(q.photos.map(function (p, i) { return ['', i, p]; }));
+    else if (personal) opts = q.options.map(function (o, i) { return [o, i]; });
     else if (stop.kind === 'claims') opts = [['אמת', q.real], ['בדיה', !q.real]];
     else if (stop.kind === 'years') opts = [['1926', q.year === 1926], ['2026', q.year === 2026]];
     else opts = shuffle(q.answers.map(function (a, i) { return [a, i === 0]; }));
@@ -236,17 +244,29 @@
     ui.q.replaceChildren();
     if (stop.kind === 'words') ui.q.append('מה זה ״' + q.text + '״?', el('small', '', q.quote));
     else if (stop.kind === 'quotes') ui.q.append(q.text, el('small', '', 'מי אמר?'));
+    else if (stop.kind === 'gaps') {
+      var gap = el('i', 'g-gap'), parts = q.text.split('___');
+      ui.q.append(el('span', '', parts[0], gap, parts[1]), el('small', '', 'השלימו את הכותרת מהעיתון'));
+    }
     else ui.q.textContent = q.text;
 
     var timer = null, done = false;
     ui.opts.classList.toggle('is-two', opts.length === 2);
     ui.opts.replaceChildren.apply(ui.opts, opts.map(function (o) {
-      return button('g-opt', o[0], function () { if (!done) { done = true; personal ? mine(stop, o[1], this) : answered(o[1], this); } });
+      var b = button('g-opt', o[0], function () { if (!done) { done = true; personal ? mine(stop, o[1], this) : answered(o[1], this); } });
+      if (o[2]) {
+        var im = el('img');
+        im.src = photo(o[2]);
+        im.alt = o[2].alt;
+        b.append(im);
+      }
+      return b;
     }));
     ui.source.replaceChildren();
     ui.next.classList.remove('is-on');
     ui.next.disabled = true;
     root.classList.toggle('is-you', personal);
+    root.classList.toggle('is-gallery', !!q.photos);
     ui.q.focus({ preventScroll: true });
     if (!personal) {
       timer = run(LIMIT, function (left) { ui.fuse.style.transform = 'scaleX(' + left + ')'; }, function () { if (!done) { done = true; answered(false, null); } });
@@ -261,6 +281,7 @@
         if (opts[i][1]) { b.classList.add('is-right'); b.setAttribute('aria-label', b.textContent + ', התשובה הנכונה'); }
         else b.classList.add(b === picked ? 'is-wrong' : 'is-off');
       });
+      if (gap) { gap.textContent = q.answers[0]; gap.classList.add('is-full'); }
       ui.score.textContent = total(tally);
       ui.streak.textContent = tally.streak > 2 ? 'רצף ' + tally.streak : '';
       if (tally.streak > 2) pop(ui.streak);
@@ -289,7 +310,7 @@
   function mine(stop, choice, picked) {
     tell(tally, stop, choice);
     [].forEach.call(ui.opts.children, function (b) { b.disabled = true; b.classList.add(b === picked ? 'is-mine' : 'is-off'); });
-    run(0.8, function () {}, next);
+    run(stop.q.photos ? 1.1 : 0.8, function () {}, next);
   }
 
   function pause() { stop(); ui.next.style.setProperty('--left', 0); }
@@ -351,8 +372,11 @@
   /* The same poster as picture() below, so a screenshot is as good as the download. */
   function poster(c, name, score) {
     ui.count = el('b', '', '0');
+    logo = el('img');
+    logo.src = base + 'assets/images/branding/favicon-192.png';
+    logo.alt = '';
     var card = el('article', 'card', undefined,
-      el('p', 'card-score', undefined, ui.count, el('small', '', 'נקודות')), el('span', 'card-site', 'חדשות מלפני מאה'),
+      el('p', 'card-score', undefined, ui.count, el('small', '', 'נקודות')), el('div', 'card-site', undefined, logo, el('span', '', 'חדשות', el('br'), 'מלפני מאה')),
       el('div', 'card-doll', undefined, doll.el),
       el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', name), el('span', '', 'milifney100.com/game')));
     card.dataset.place = c.place;
@@ -376,7 +400,7 @@
     root.className = 'g is-end';
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
-    track('game_complete', { character: c.id, score: score, right: tally.right });
+    track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
     doll.reveal(c.id).then(function () {
       card.classList.add('is-in');
       countUp(ui.count, score);
@@ -416,16 +440,18 @@
   function sources() {
     var list = el('ul');
     log.forEach(function (l) {
-      var url = sourceOf(l.q), text = l.q.quote || (l.q.answers && l.q.text === 'מה קרה ראשון?' ? l.q.answers[0] : l.q.text);
+      var url = sourceOf(l.q), text = l.q.quote || l.q.text.replace('___', l.q.answers && l.q.answers[0]);
       if (url) list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, anchor('', text, url, true)));
     });
+    list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
     var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), list);
+    d.open = true;
     return d;
   }
 
   /* Reuses the navbar's own social links and newsletter window. */
   function follow() {
-    var icons = el('div', 'g-icons');
+    var icons = el('div', 'g-icons'), her = doll.gender === 'f';
     [].forEach.call(document.querySelectorAll('.navbar-social-links a'), function (a) {
       var copy = a.cloneNode(true);
       copy.className = '';
@@ -435,7 +461,7 @@
     var mail = button('g-plain', 'ניוזלטר', function () { track('game_follow', { where: 'newsletter' }); document.getElementById('btn-newsletter').click(); });
     var give = anchor('g-plain', 'תמיכה במיזם', base + 'support/');
     give.addEventListener('click', function () { track('game_follow', { where: 'support' }); });
-    return el('section', 'g-follow', undefined, el('h2', '', 'החדשות מ-1926, כל יום'), icons, el('div', 'g-pair', undefined, mail, give));
+    return el('section', 'g-follow', undefined, el('h2', '', her ? 'רוצה להישאר מעודכנת בכל מה שקורה ב-1927?' : 'רוצה להישאר מעודכן בכל מה שקורה ב-1927?'), el('p', '', her ? 'מוזמנת לעקוב אחרינו:' : 'מוזמן לעקוב אחרינו:'), icons, el('div', 'g-pair', undefined, mail, give));
   }
 
   // ---- sharing: a clean picture and a link ----
@@ -450,7 +476,7 @@
       x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py);
     }
     var fonts = document.fonts ? Promise.all([700, 900].map(function (w) { return document.fonts.load(w + ' 90px "Frank Ruhl Libre"', 'א1'); })).catch(function () {}) : Promise.resolve();
-    return fonts.then(function () {
+    return Promise.all([fonts, logo.decode().catch(function () {})]).then(function () {
       x.fillStyle = get('--c-wall'); x.fillRect(0, 0, W, H);
       if (prize) {
         x.fillStyle = get('--c-ray');
@@ -463,7 +489,9 @@
       x.direction = 'rtl';
       write(String(score), 150, 900, get('--c-on'), 60, 168, 'left');
       write('נקודות', 40, 700, get('--c-on'), 64, 220, 'left');
-      write('חדשות מלפני מאה', 36, 700, get('--c-on'), 1020, 92, 'right');
+      if (logo.naturalWidth) x.drawImage(logo, 924, 36, 96, 96);
+      write('חדשות', 38, 700, get('--c-on'), 906, 78, 'right');
+      write('מלפני מאה', 38, 700, get('--c-on'), 906, 118, 'right');
       write('ב-1926 הייתי', 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
       write(name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
       if (prize) {

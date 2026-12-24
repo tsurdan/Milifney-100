@@ -64,6 +64,7 @@
   {% assign robots_content = "index, follow, max-image-preview:large, max-snippet:-1" %}
   {% if page.noindex %}{% assign robots_content = "noindex, nofollow" %}
   {% elsif page.robots %}{% assign robots_content = page.robots %}
+  {% elsif page.url == '/game/' and site.game_public != true %}{% assign robots_content = "noindex, nofollow" %}
   {% elsif page.articles_hub and site.articles.size == 0 %}{% assign robots_content = "noindex, follow" %}
   {% elsif page_is_post and body_text == "" %}{% unless page.standfirst %}{% assign robots_content = "noindex, follow" %}{% endunless %}
   {% endif %}
@@ -270,7 +271,7 @@
         <a href="{{ '/1925/' | relative_url }}">ארכיון 1925</a>
         {% if site.articles.size > 0 %}<a href="{{ '/articles/' | relative_url }}">מאמרים</a>{% endif %}
         <a href="{{ '/popular/' | relative_url }}">הנקראים ביותר</a>
-        <a href="{{ '/game/' | relative_url }}">המשחק</a>
+        {% if site.game_public %}<a href="{{ '/game/' | relative_url }}">המשחק</a>{% endif %}
         <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
         <a href="{{ '/support/' | relative_url }}">תמיכה ויצירת קשר</a>
         <a href="{{ '/privacy/' | relative_url }}">מדיניות פרטיות</a>
