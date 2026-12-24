@@ -320,11 +320,11 @@ health:
   entities:
   - tel-aviv
   - jerusalem
+  - berlin
   - london
   - land-of-israel
   - germany
   - united-states
-  - berlin
   - italy
   - france
   - none
