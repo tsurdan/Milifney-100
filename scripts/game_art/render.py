@@ -55,6 +55,8 @@ def jobs():
         yield f"hat-{name}", fn, None, skull
     for name, fn in cast.SIGNATURE.items():
         yield f"sign-{name}", fn, None, None
+    for name in cast.rare.OUTFITS:
+        yield f"scene-{name}", lambda n=name: cast.rare.scene(n), None, None
     for name, (slot, fn) in cast.ITEMS.items():
         cut = {"face": skull, "neck": anybody, "hand": lambda: cast.hand(cast.L_DOWN, "skin1")}.get(slot)
         yield f"item-{name}", fn, None, cut

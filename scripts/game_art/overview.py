@@ -15,6 +15,7 @@ SITE = "https://milifney100.com"
 PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
 MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
 TOPIC = {"world": "עולם", "yishuv": "יישוב", "city": "תל אביב", "spirit": "תרבות ורוח"}
+RANK = {1: "ציון נמוך", 2: "ציון בינוני", 3: "ציון גבוה: דמויות נדירות"}
 TIER = ["", "נדיר", "אגדי"]
 LOOK = {"color": "צבע", "bw": "שחור לבן"}
 e = html.escape
@@ -62,7 +63,6 @@ def main():
     section("מה זה בעברית של אז", [
         row(q, [(a, i == 0) for i, a in enumerate(q["answers"])], f'<em>{e(q["quote"])}</em>') for q in bank["words"]])
     section("מי אמר", [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["quotes"]])
-    section("השלימו את הכותרת", [row({**q, "text": q["text"].replace("___", "_____")}, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["gaps"]])
     section("מדוע?", [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["why"]])
     section("עליך, בלי ניקוד: אופי", [
         f'<li><h3>{e(q["text"])}</h3><p>' + "".join(f"<b>{e(o)}<small>{n}</small></b>" for o, n in zip(q["options"], MOOD.values())) + "</p></li>"
@@ -71,13 +71,15 @@ def main():
         f'<li><img src="../../assets/game/photos/{p["id"]}.webp" alt="" loading="lazy"><h3>{e(p["alt"])}<em>{PLACE[p["place"]]}, {LOOK[p["look"]]}</em></h3><footer>{post_link(p)}</footer></li>'
         for p in bank["photos"]])
 
-    dolls = "".join(
-        f'<figure><div class="pair"><div data-face="{"ac"[n % 2]}" data-outfit="{c["id"]}"></div><div data-face="{"bd"[n % 2]}" data-outfit="{c["id"]}"></div></div>'
-        f'<figcaption>{e(c["m"])} / {e(c["f"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small></figcaption></figure>'
-        for n, c in enumerate(cast))
+    def figure(n, c):
+        a, b = "ac"[n % 2], "bd"[n % 2]
+        return (f'<figure><div class="pair"><div data-face="{a}" data-outfit="{c["id"]}"></div><div data-face="{b}" data-outfit="{c["id"]}"></div></div>'
+                f'<figcaption>{e(c["m"])} / {e(c["f"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small></figcaption></figure>')
+
+    dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(n, c) for n, c in enumerate(cast) if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(
         f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
-    total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "gaps", "why"))
+    total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "why"))
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -92,6 +94,7 @@ h1 {{ font-size: 2.3rem; font-weight: 900; }}
 h2 {{ font-size: 1.7rem; font-weight: 900; margin: 2.6rem 0 .9rem; }}
 h2 span {{ color: #8b1a1a; font-size: 1.2rem; }}
 nav {{ display: flex; gap: 1.2rem; margin-top: .4rem; }} a {{ color: #8b1a1a; }}
+#cast ~ h3 {{ font-size: 1.3rem; margin: 1.2rem 0 .6rem; }}
 .cast {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }}
 .cast.small {{ grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }}
 figure {{ background: #fbf7ee; border-radius: 14px; padding: 0 .5rem .9rem; text-align: center; overflow: hidden; }}
@@ -109,7 +112,7 @@ small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594
 </style></head><body>
 <h1>כל הדמויות והשאלות</h1>
 <nav><a href="#cast">{len(cast)} דמויות</a><a href="#items">{len(ITEM)} חפצים</a><a href="#questions">{total} שאלות</a></nav>
-<h2 id="cast">דמויות <span>{len(cast)}</span></h2><div class="cast">{dolls}</div>
+<h2 id="cast">דמויות <span>{len(cast)}</span></h2>{dolls}
 <h2 id="items">חפצים <span>{len(ITEM)}</span></h2><div class="cast small">{items}</div>
 <div id="questions">{"".join(parts)}</div>
 <script src="../../assets/game/doll.js"></script>

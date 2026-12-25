@@ -11,7 +11,7 @@ PALETTE = {
     "tan": "#b98a5a", "grey": "#8b8781", "charcoal": "#45403d", "pink": "#dd8f8c", "green": "#4f8a4b",
     "yellow": "#f0c43c", "orange": "#dd7430", "sky": "#8fb9c4", "lilac": "#9b86ab", "silver": "#b9bcc0",
     "gold": "#c99a3a", "glass": "#cfe6e8",
-    "skin1": "#f0c3a0", "skin2": "#dda57c", "skin3": "#b97c54", "skin4": "#8a5638",
+    "skin1": "#f0c3a0", "skin2": "#dda57c", "skin3": "#b97c54", "skin4": "#cf9a70",
 }
 
 

@@ -9,10 +9,13 @@
 
   var FEMALE = { b: 1, d: 1 };
   var SLOTS = {
-    suitcase: 'hand', basket: 'hand', camera: 'neck', scarf: 'neck', medal: 'neck', monocle: 'face', glasses: 'face',
-    moustache: 'face', donkey: 'side', train: 'side', football: 'side', sapling: 'side',
-    lion: 'side', sphinx: 'side', menorah: 'side', monkey: 'side', calf: 'side', fish: 'hand', zeppelin: 'sky', mars: 'sky'
+    basket: 'hand', honey: 'hand', violin: 'hand', bottle: 'hand', pizza: 'hand', tarbush: 'hand', handcuffs: 'hand',
+    medal: 'neck', compass: 'neck', monocle: 'face', glasses: 'face', moustache: 'face',
+    train: 'floor', football: 'floor', camel: 'floor', radio: 'floor', telegraph: 'floor', lion: 'side', sphinx: 'side', menorah: 'side',
+    spinning: 'side', monet: 'side', rocket: 'side', monkey: 'side', calf: 'side', zeppelin: 'sky', mars: 'sky'
   };
+  // These sit, with a few things of their own around them.
+  var SEATED = { inventor: 1, baron: 1, historian: 1, captain: 1 };
 
   function GameDoll(base, face) {
     var g = FEMALE[face] ? 'f' : 'm', parts = {}, worn = {}, outfit = 'plain';
@@ -40,7 +43,8 @@
     var head = div('d-head', layer('head', 'head-' + face), layer('lids', 'lids-' + face), layer('face'), layer('hat'));
     parts.lids.className = 'd-lids';
     var body = div('d-body', layer('body', 'body-plain-' + g), layer('palm', 'hand-l-' + face), layer('neck'), layer('hand'), arm, head);
-    var move = div('d-move', div('d-side', layer('side')), body);
+    var move = div('d-move', layer('scene'), div('d-side', layer('side')), div('d-mirror', div('d-side', layer('right'))), body);
+    parts.right.mirrored = true;
     var el = div('doll', div('d-shadow'), div('d-sky', layer('sky')), move);
     el.style.setProperty('--late', -(Math.random() * 4).toFixed(2) + 's');
 
@@ -63,11 +67,12 @@
       face: face,
       gender: g,
       items: function () { return Object.keys(worn).map(function (k) { return worn[k]; }); },
-      free: function (item) { return !worn[SLOTS[item]]; },
       hop: function () { play(move, 'is-hop'); },
       no: function () { play(head, 'is-no'); },
-      give: function (item) {
-        var slot = SLOTS[item], im = parts[slot];
+      /* slot: for things on the floor, 'side' (left) or 'right' */
+      give: function (item, slot) {
+        slot = slot || (SLOTS[item] === 'floor' ? 'side' : SLOTS[item]);
+        var im = parts[slot];
         worn[slot] = item;
         set(slot, 'item-' + item);
         im.style.opacity = 0;
@@ -79,9 +84,10 @@
       },
       dress: function (name) {
         outfit = name;
-        var next = ['body-' + name + '-' + g, 'arm-' + name, 'hand-up-' + face, 'sign-' + name, 'hat-' + name];
-        return Promise.all(next.map(function (n) { var im = new Image(); im.src = src(n); return ready(im); })).then(function () {
-          ['body', 'arm', 'fist', 'sign', 'hat'].forEach(function (k, i) { set(k, next[i]); });
+        var next = ['body-' + name + '-' + g, 'arm-' + name, 'hand-up-' + face, 'sign-' + name, 'hat-' + name].concat(SEATED[name] ? 'scene-' + name : '');
+        return Promise.all(next.map(function (n) { var im = new Image(); if (!n) return; im.src = src(n); return ready(im); })).then(function () {
+          el.classList.toggle('is-seated', !!SEATED[name]);
+          ['body', 'arm', 'fist', 'sign', 'hat', 'scene'].forEach(function (k, i) { set(k, next[i]); });
         });
       },
       reveal: function (name) {
@@ -95,13 +101,14 @@
       },
       /* Bottom to top, for drawing the same doll on a canvas. */
       stack: function () {
-        return ['sky', 'side', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face', 'hat']
+        return ['sky', 'scene', 'side', 'right', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face', 'hat']
           .map(function (k) { return parts[k]; }).filter(function (im) { return !im.hidden; });
       }
     };
   }
 
   GameDoll.SLOTS = SLOTS;
+  GameDoll.SEATED = SEATED;
   GameDoll.TIERS = ['', 'נדיר', 'אגדי'];
 
   /* Shows a rare or legendary find on a poster: rays, a seal and its name. */

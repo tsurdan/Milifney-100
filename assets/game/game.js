@@ -1,26 +1,26 @@
-/* /game/: twelve history questions against the clock, then two about you, and one doll. */
+/* /game/: fourteen history questions against the clock, two about you, and one doll. */
 (function () {
   'use strict';
 
-  // kind of question, wanted difficulty, and the subject it counts towards at the end. A list means: one of these, by chance.
-  var ROUTE = [
-    { kind: 'world', level: 1, subject: 'world' }, { kind: 'home', level: 1, subject: 'land' }, { kind: 'gaps', subject: 'sense' },
-    { kind: 'words', subject: 'culture' }, { kind: 'spirit', level: 2, subject: 'culture' }, { kind: ['claims', 'years'], subject: 'sense' },
-    { kind: 'world', level: [2, 3], subject: 'world' }, { kind: 'quotes', subject: 'world' }, { kind: 'home', level: 2, subject: 'land' },
-    { kind: 'why', subject: 'sense' }, { kind: 'spirit', level: 3, subject: 'culture' }, { kind: 'home', level: 3, subject: 'land' },
-    // about you, not graded: these two choose the character
-    { kind: 'mood' }, { kind: 'photos' }
-  ];
-  var SUBJECTS = [['world', 'עולם'], ['land', 'ארץ ישראל'], ['culture', 'תרבות'], ['sense', 'חוש היסטורי']];
+  // The kinds of question, in order. How hard each one is depends on the score so far.
+  var ROUTE = ['world', 'home', 'claims', 'spirit', 'words', 'world', 'years', 'home', 'spirit', 'why', 'quotes', 'world', 'home', 'spirit'];
+  var GRADED = ROUTE.length;
+  ROUTE.push('mood', 'photos'); // about you, not graded
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
+  var SUBJECTS = [['world', 'עולם'], ['land', 'ארץ ישראל'], ['culture', 'תרבות'], ['sense', 'חוש היסטורי']];
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'];
 
-  // Score: a harder question is worth more. A right answer earns 60% of that, up to 25% more for
-  // speed and up to 15% more for a streak. A perfect, instant round is exactly 1,000.
-  var WORTH = { 1: 60, 2: 80, 3: 110 }, LIMIT = 20, GRACE = 3, FULL_STREAK = 4;
+  // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
+  // 15% more for a streak. STAGES are the scores at which the questions get harder. A perfect, instant
+  // round (4 easy, 5 medium, 5 hard) is exactly 1,000.
+  var WORTH = { 1: 50, 2: 75, 3: 100 }, STAGES = [175, 520], LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
+  // From these scores the character is one of the middle ones, or one of the four rare ones.
+  var RANKS = [390, 860];
 
-  // Chance of a [rare, legendary] find after a right answer. Reaching a streak is when it really opens up.
-  var LUCK = { 4: [0.13, 0.006], 7: [0.3, 0.03], 10: [0.6, 0.12] }, PLAIN_LUCK = [0.006, 0.0008];
+  // Chance that the next question is about something the doll can wear, as long as it has room for more.
+  var ITEMS = 0.85;
+  // Chance that it is about a [rare, legendary] one, by the current streak. Only one of those in a round.
+  var LUCK = [[9, 0.24, 0.03], [6, 0.13, 0.012], [3, 0.06, 0.005], [0, 0.012, 0.001]];
 
   // ---- rules (also used by scripts/check_game.js) ----
 
@@ -33,86 +33,135 @@
     return a;
   }
 
-  function one(x) { return Array.isArray(x) ? shuffle(x)[0] : x; }
+  function stage(t) { return t.raw < STAGES[0] ? 1 : t.raw < STAGES[1] ? 2 : 3; }
 
-  /* "Which picture do you like?": one picture per place, all in color or all black and white. */
-  function makeGallery(photos, used) {
+  function points(level, seconds, streak) {
+    var speed = Math.max(0, Math.min(1, (LIMIT - seconds) / (LIMIT - GRACE)));
+    return WORTH[level] * (0.65 + 0.2 * speed + 0.15 * Math.min(streak, FULL_STREAK) / FULL_STREAK);
+  }
+
+  var MAX = (function () {
+    var t = { raw: 0 };
+    for (var n = 1; n <= GRADED; n++) t.raw += points(stage(t), 0, n);
+    return t.raw;
+  })();
+
+  function newTally() {
+    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, marks: {}, places: {}, mood: '', photo: null };
+    PLACES.forEach(function (p) { t.places[p] = [0, 0]; });
+    return t;
+  }
+
+  function placeOf(kind, q) {
+    if (q.topic) return q.topic === 'yishuv' ? 'land' : q.topic;
+    return { words: 'spirit', quotes: 'world' }[kind] || 'city';
+  }
+  function subjectOf(kind, q) {
+    if (q.topic) return { world: 'world', spirit: 'culture' }[q.topic] || 'land';
+    return { words: 'culture', quotes: 'world' }[kind] || 'sense';
+  }
+
+  /* How much this player knows about each place. */
+  function fondness(t, place) { return (t.places[place][0] + 1) / (t.places[place][1] + 2); }
+
+  /* "Which picture do you like?": one of two, from the places this player knows best. */
+  function makeGallery(photos, t) {
     var look = Math.random() < 0.5 ? 'color' : 'bw';
+    var two = PLACES.map(function (p) { return [p, fondness(t, p) + Math.random() * 0.35]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2);
     return {
       text: 'איזו תמונה מוצאת חן בעיניך?',
-      photos: PLACES.map(function (place) {
-        return shuffle(photos.filter(function (p) { return p.place === place && p.look === look; }))
-          .sort(function (a, b) { return (used[a.post] ? 1 : 0) - (used[b.post] ? 1 : 0); })[0];
+      photos: two.map(function (p) {
+        return shuffle(photos.filter(function (x) { return x.place === p[0] && x.look === look; }))
+          .sort(function (a, b) { return (t.used[a.post] ? 1 : 0) - (t.used[b.post] ? 1 : 0); })[0];
       })
     };
   }
 
-  /* Picks a round: no story twice, and questions this visitor has already seen go to the back. */
-  function buildRoute(bank, seen) {
-    var used = {};
-    seen = seen || {};
-    return ROUTE.map(function (stop) {
-      var q, kind = one(stop.kind), level = one(stop.level);
-      if (kind === 'photos') q = makeGallery(bank.photos, used);
-      else {
-        var pool = TOPICS[kind] ? bank.facts.filter(function (f) { return TOPICS[kind].indexOf(f.topic) !== -1 && f.level === level; }) : bank[kind];
-        q = shuffle(pool).sort(function (a, b) { return (seen[a.text] || 0) - (seen[b.text] || 0); })
-          .filter(function (x) { return !used[x.text] && !used[x.post]; })[0];
-      }
-      used[q.text] = true;
-      if (q.post) used[q.post] = true;
-      return { kind: kind, subject: stop.subject, q: q };
-    });
+  /* 0 an ordinary question, 1 about a rare item, 2 about a legendary one. */
+  function luck(t) {
+    if (t.best) return 0;
+    var p = LUCK.filter(function (l) { return t.streak >= l[0]; })[0], r = Math.random();
+    return r < p[2] ? 2 : r < p[1] + p[2] ? 1 : 0;
   }
 
-  function newTally(route) {
-    var max = 0, n = 0;
-    route.forEach(function (s) { if (s.subject) max += points(s.q.level, 0, ++n); });
-    return { raw: 0, max: max, right: 0, asked: 0, streak: 0, subjects: {}, place: '', mood: '' };
+  /* Where the doll would put this item, or '' if that place is taken. The left side of the floor waits for
+     a special item, and only near the end goes to an ordinary one. */
+  function room(t, item, at) {
+    if (item.slot !== 'floor') return t.worn[item.slot] ? '' : item.slot;
+    return !t.worn.right ? 'right' : at >= GRADED - 3 && !t.best && !t.worn.side ? 'side' : '';
   }
 
-  function points(level, seconds, streak) {
-    var speed = Math.max(0, Math.min(1, (LIMIT - seconds) / (LIMIT - GRACE)));
-    return WORTH[level] * (0.6 + 0.25 * speed + 0.15 * Math.min(streak, FULL_STREAK) / FULL_STREAK);
+  /* The next question. No story and no item twice, and what this visitor has already seen goes to the back.
+     items: id -> {tier, slot}. seen: question -> times asked. have: items already in the collection. */
+  function draw(bank, items, t, at, seen, have) {
+    var kind = ROUTE[at], level = stage(t), q, tier = 0;
+    seen = seen || {}; have = have || {};
+    if (kind === 'photos') return { kind: kind, q: makeGallery(bank.photos, t) };
+    function fresh(x) { return !t.used[x.text] && !t.used[x.post] && (!x.item || !t.found[x.item] && room(t, items[x.item], at)); }
+    function about(x, tier) { return x.item && items[x.item].tier === tier && x.level <= level; }
+    function first(pool, extra) {
+      return shuffle(pool.filter(fresh)).sort(function (a, b) {
+        return (extra ? extra(a) - extra(b) : 0) || Math.abs((a.level || level) - level) - Math.abs((b.level || level) - level) || (seen[a.text] || 0) - (seen[b.text] || 0);
+      })[0];
+    }
+    var lean = Math.random() < 0.7, known = function (x) { return lean && have[x.item] ? 1 : 0; };
+    if (at > 1 && at < GRADED && (tier = luck(t))) {
+      q = first(bank.facts.filter(function (x) { return about(x, tier); }), known);
+      if (!q) tier = 0; else kind = q.topic;
+    }
+    if (!q) {
+      var pool = TOPICS[kind] ? bank.facts.filter(function (x) { return TOPICS[kind].indexOf(x.topic) !== -1; }) : bank[kind];
+      // With only a few questions about items to choose from, ask them less, or everyone gets the same ones.
+      var things = pool.filter(function (x) { return about(x, 0) && fresh(x); });
+      if (at < GRADED && Math.random() < ITEMS * Math.min(1, things.length / 4)) q = first(things, known);
+      if (!q) q = first(pool.filter(function (x) { return !x.item || !items[x.item].tier; }));
+    }
+    t.used[q.text] = true;
+    if (q.post) t.used[q.post] = true;
+    if (at >= GRADED) return { kind: kind, q: q };
+    return { kind: kind, q: q, level: level, tier: tier, slot: q.item && room(t, items[q.item], at), subject: subjectOf(kind, q), place: placeOf(kind, q) };
   }
 
   function tell(t, stop, choice) {
-    if (stop.kind === 'mood') { t.mood = MOODS[choice]; return; }
-    t.photo = stop.q.photos[choice];
-    t.place = t.photo.place;
+    if (stop.kind === 'mood') t.mood = MOODS[choice]; else t.photo = stop.q.photos[choice];
   }
 
   function mark(t, stop, right, seconds) {
-    t.asked++;
+    var m = t.marks[stop.subject] = t.marks[stop.subject] || [0, 0];
+    m[1]++; t.places[stop.place][1]++;
+    t.asked++; t.seconds += seconds;
     t.streak = right ? t.streak + 1 : 0;
-    t.subjects[stop.subject] = (t.subjects[stop.subject] || 0) + (right ? 1 : 0);
+    t.longest = Math.max(t.longest, t.streak);
+    if (stop.kind === 'claims' && !stop.q.real && !right) t.fooled++;
     if (!right) return;
+    m[0]++; t.places[stop.place][0]++;
     t.right++;
-    t.raw += points(stop.q.level, seconds, t.streak);
+    t.raw += points(stop.level, seconds, t.streak);
+    if (stop.q.item) { t.found[stop.q.item] = true; t.worn[stop.slot] = stop.q.item; }
+    t.best = Math.max(t.best, stop.tier);
   }
 
-  function total(t) { return Math.round(1000 * t.raw / t.max); }
+  function total(t) { return Math.round(1000 * t.raw / MAX); }
 
+  /* The score decides how rare the character is. Which one: what the player knows, the picture,
+     the personal question, and how they played (quick, slow and careful, or easy to fool). */
   function pickCharacter(cast, t) {
-    return cast.filter(function (c) { return c.place === t.place && c.mood === t.mood; })[0];
-  }
-
-  /* 0 nothing special, 1 rare, 2 legendary. best: the best tier already found this round. */
-  function luck(streak, best) {
-    var p = LUCK[streak] || PLAIN_LUCK, r = Math.random();
-    if (r < p[1]) return best < 2 ? 2 : 0;
-    return r < p[0] + p[1] && best < 1 ? 1 : 0;
-  }
-
-  /* Ordinary things turn up now and then, never twice in a row. */
-  function planFinds() {
-    var plan = {}, at = 1 + Math.floor(Math.random() * 3);
-    while (at < 12) { plan[at] = true; at += 3 + Math.floor(Math.random() * 3); }
-    return plan;
+    var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
+    function fit(c) {
+      var f = 1.3 * fondness(t, c.place) + (t.photo && t.photo.place === c.place ? 0.45 : 0) + Math.random() * 0.25;
+      if (rank === 3) return f;
+      if (c.mood === t.mood) f += 0.9;
+      if (c.mood === 'bold' && pace < 5) f += 0.2;
+      if (c.mood === 'careful' && pace > 9) f += 0.2;
+      if (c.mood === 'dreamer' && t.fooled) f += 0.3;
+      if (c.mood === 'social' && t.longest > 4) f += 0.15;
+      return f;
+    }
+    return cast.filter(function (c) { return c.rank === rank; }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ROUTE: ROUTE, LIMIT: LIMIT, buildRoute: buildRoute, newTally: newTally, tell: tell, mark: mark, total: total, pickCharacter: pickCharacter, luck: luck, planFinds: planFinds };
+    module.exports = { ROUTE: ROUTE, GRADED: GRADED, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter };
     return;
   }
 
@@ -122,9 +171,9 @@
   if (!root) return;
   var data = JSON.parse(document.getElementById('game-data').textContent);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, route, at, tally, plan, owed, log, prize, clock = null, shot = null, logo;
+  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo;
   var items = {};
-  data.items.forEach(function (i) { items[i.id] = i; });
+  data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -168,7 +217,7 @@
   /* One clock for both the question and the pause after it. It stops while the tab is hidden. */
   function run(seconds, onTick, onEnd) {
     var left = seconds * 1000, last = performance.now(), me = { spent: function () { return seconds - left / 1000; } };
-    stop();
+    halt();
     clock = me;
     (function tick(now) {
       if (clock !== me) return;
@@ -179,7 +228,7 @@
     })(last);
     return me;
   }
-  function stop() { clock = null; }
+  function halt() { clock = null; }
 
   function fitNavbar() {
     var nav = document.querySelector('.navbar');
@@ -187,7 +236,7 @@
   }
 
   function intro() {
-    stop();
+    halt();
     root.className = 'g';
     var row = el('div', 'g-pick');
     [['a', 'בן עם תלתלים'], ['b', 'בת עם צמות'], ['c', 'בן עם שיער חום'], ['d', 'בת עם שיער קצר']].forEach(function (f) {
@@ -201,10 +250,8 @@
 
   function start(face) {
     doll = GameDoll(base, face);
-    route = buildRoute(data.questions, seen());
-    tally = newTally(route);
-    plan = planFinds();
-    owed = 0; at = 0; log = []; shot = null; prize = null;
+    tally = newTally();
+    at = 0; log = []; shot = null; prize = null;
     root.className = 'g is-play';
 
     // The frame is built once and only its contents change, so nothing on the screen moves.
@@ -216,22 +263,23 @@
     ui.opts = el('div', 'g-opts');
     ui.source = el('span', 'g-source');
     ui.streak = el('p', 'g-streak');
-    ui.tag = el('p', 'g-tag', 'עליך, בלי ניקוד');
+    ui.tag = el('p', 'g-tag');
+    ui.found = el('p', 'g-found');
+    ui.found.setAttribute('role', 'status');
     ui.next = button('g-btn g-next', 'הלאה', next);
     screen.replaceChildren(
       el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score),
-      el('div', 'g-stage', undefined, doll.el, ui.streak),
+      el('div', 'g-stage', undefined, doll.el, ui.streak, ui.found),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
-    route[route.length - 1].q.photos.forEach(function (p) { new Image().src = photo(p); });
-    data.items.forEach(function (i) { if (!i.tier) new Image().src = base + 'assets/game/layers/item-' + i.id + '.webp'; });
     track('game_start');
     window.scrollTo(0, 0);
     ask();
   }
 
   function ask() {
-    var stop = route[at], q = stop.q, personal = !stop.subject;
-    ui.bar.style.transform = 'scaleX(' + at / route.length + ')';
+    stop = draw(data.questions, items, tally, at, seen(), collection());
+    var q = stop.q, personal = !stop.subject;
+    ui.bar.style.transform = 'scaleX(' + at / ROUTE.length + ')';
     if (!q.photos) seen(q.text);
 
     var opts;
@@ -244,10 +292,6 @@
     ui.q.replaceChildren();
     if (stop.kind === 'words') ui.q.append('מה זה ״' + q.text + '״?', el('small', '', q.quote));
     else if (stop.kind === 'quotes') ui.q.append(q.text, el('small', '', 'מי אמר?'));
-    else if (stop.kind === 'gaps') {
-      var gap = el('i', 'g-gap'), parts = q.text.split('___');
-      ui.q.append(el('span', '', parts[0], gap, parts[1]), el('small', '', 'השלימו את הכותרת מהעיתון'));
-    }
     else ui.q.textContent = q.text;
 
     var timer = null, done = false;
@@ -265,6 +309,9 @@
     ui.source.replaceChildren();
     ui.next.classList.remove('is-on');
     ui.next.disabled = true;
+    ui.found.textContent = '';
+    ui.tag.textContent = personal ? 'שאלת אישיות, בלי ניקוד' : stop.tier ? 'שאלה על פריט ' + GameDoll.TIERS[stop.tier] : '';
+    if (stop.tier) ui.sheet.dataset.tier = stop.tier; else delete ui.sheet.dataset.tier;
     root.classList.toggle('is-you', personal);
     root.classList.toggle('is-gallery', !!q.photos);
     ui.q.focus({ preventScroll: true });
@@ -281,19 +328,19 @@
         if (opts[i][1]) { b.classList.add('is-right'); b.setAttribute('aria-label', b.textContent + ', התשובה הנכונה'); }
         else b.classList.add(b === picked ? 'is-wrong' : 'is-off');
       });
-      if (gap) { gap.textContent = q.answers[0]; gap.classList.add('is-full'); }
       ui.score.textContent = total(tally);
       ui.streak.textContent = tally.streak > 2 ? 'רצף ' + tally.streak : '';
       if (tally.streak > 2) pop(ui.streak);
-      var tier = right ? luck(tally.streak, prize ? prize.tier : 0) : 0, found = tier && choose(tier);
+      var found = right && items[q.item];
       if (right) pop(ui.score);
-      if (found) {
+      if (found && found.tier) {
         // A special find stops everything for a moment.
         doll.hop();
         return run(0.9, function () {}, function () { announce(found, function () { take(found); run(1.5, function () {}, next); }); });
       }
-      if (plan[at]) owed++;
-      if (!right) doll.no(); else if (!ordinary(q.item)) doll.hop();
+      if (!right) doll.no();
+      else if (found) { take(found); ui.found.textContent = 'מצאת: ' + found.name; pop(ui.found); }
+      else doll.hop();
       var url = sourceOf(q);
       if (url) {
         var a = anchor('g-link', 'לידיעה', url, true);
@@ -303,7 +350,7 @@
       ui.next.disabled = false;
       ui.next.classList.add('is-on');
       ui.next.style.setProperty('--left', 1);
-      run(right ? 2 : 3.2, function (left) { ui.next.style.setProperty('--left', left); }, next);
+      run(found ? 2.8 : right ? 2 : 3.2, function (left) { ui.next.style.setProperty('--left', left); }, next);
     }
   }
 
@@ -313,35 +360,17 @@
     run(stop.q.photos ? 1.1 : 0.8, function () {}, next);
   }
 
-  function pause() { stop(); ui.next.style.setProperty('--left', 0); }
+  function pause() { halt(); ui.next.style.setProperty('--left', 0); }
 
   function pop(node) { node.classList.remove('is-pop'); void node.offsetWidth; node.classList.add('is-pop'); }
 
   // ---- finds ----
 
-  /* Leans towards what this player has never found. A special item may replace an ordinary one. */
-  function choose(tier) {
-    var have = collection(), pool = data.items.filter(function (i) {
-      return i.tier === tier && (doll.free(i.id) || (tier && !doll.items().some(function (w) { return items[w].tier && GameDoll.SLOTS[w] === GameDoll.SLOTS[i.id]; })));
-    });
-    var fresh = pool.filter(function (i) { return !have[i.id]; });
-    return shuffle(fresh.length && Math.random() < 0.7 ? fresh : pool)[0];
-  }
-
   function take(item) {
     if (item.tier) prize = item;
     collection(item.id);
-    doll.give(item.id);
+    doll.give(item.id, stop.slot);
     track('game_find', { item: item.id, tier: item.tier });
-  }
-
-  function ordinary(hint) {
-    if (!owed) return false;
-    var item = hint && doll.free(hint) ? items[hint] : choose(0);
-    if (!item) return false;
-    owed = 0;
-    take(item);
-    return true;
   }
 
   function announce(item, done) {
@@ -358,13 +387,13 @@
     take.focus({ preventScroll: true });
     if (navigator.vibrate) navigator.vibrate(item.tier === 2 ? [60, 60, 60, 60, 160] : 70);
     run(item.tier === 2 ? 7 : 5, function (left) { take.style.setProperty('--left', left); }, close);
-    function close() { stop(); box.remove(); done(); }
+    function close() { halt(); box.remove(); done(); }
   }
 
   function next() {
-    stop();
+    halt();
     at++;
-    if (at < route.length) ask(); else finish();
+    if (at < ROUTE.length) ask(); else finish();
   }
 
   // ---- the end ----
@@ -380,6 +409,7 @@
       el('div', 'card-doll', undefined, doll.el),
       el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', name), el('span', '', 'milifney100.com/game')));
     card.dataset.place = c.place;
+    card.dataset.rank = c.rank;
     ui.count.setAttribute('aria-label', score);
     GameDoll.honour(card, prize);
     return card;
@@ -408,9 +438,9 @@
       var save = button('g-plain', 'הורדה', function () { download(c); });
       var marks = el('dl', 'g-marks');
       SUBJECTS.forEach(function (s) {
-        var n = tally.subjects[s[0]] || 0, dots = el('dd');
-        dots.setAttribute('aria-label', n + ' מתוך 3');
-        for (var i = 0; i < 3; i++) dots.append(el('i', i < n ? 'is-full' : ''));
+        var m = tally.marks[s[0]] || [0, 0], n = m[0], dots = el('dd');
+        dots.setAttribute('aria-label', n + ' מתוך ' + m[1]);
+        for (var i = 0; i < m[1]; i++) dots.append(el('i', i < n ? 'is-full' : ''));
         marks.append(el('div', '', undefined, el('dt', '', s[1]), dots));
       });
       screen.append(el('div', 'g-acts', undefined, share, save), marks, button('g-link', 'עוד סיבוב', intro), album(), sources(), follow());
@@ -434,13 +464,13 @@
       tile.append(im);
       grid.append(tile);
     });
-    return el('section', 'g-album', undefined, el('h2', '', 'האוסף שלך ' + n + '/' + data.items.length), grid, el('p', '', 'רצף של תשובות נכונות מביא את הנדירים.'));
+    return el('section', 'g-album', undefined, el('h2', '', 'האוסף שלך ' + n + '/' + data.items.length), grid, el('p', '', 'כל פריט מגיע משאלה עליו. רצף נכון מביא את הנדירים.'));
   }
 
   function sources() {
     var list = el('ul');
     log.forEach(function (l) {
-      var url = sourceOf(l.q), text = l.q.quote || l.q.text.replace('___', l.q.answers && l.q.answers[0]);
+      var url = sourceOf(l.q), text = l.q.quote || l.q.text;
       if (url) list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, anchor('', text, url, true)));
     });
     list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
@@ -483,9 +513,18 @@
         for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 560); x.arc(540, 560, 1300, a, a + Math.PI / 24); x.fill(); }
       }
       x.fillStyle = get('--c-sun'); x.beginPath(); x.arc(540, 560, 430, 0, 7); x.fill();
+      if (c.rank === 3) {
+        x.strokeStyle = get('--c-brass'); x.lineWidth = 14; x.beginPath(); x.arc(540, 560, 452, 0, 7); x.stroke();
+        x.lineWidth = 4; x.beginPath(); x.arc(540, 560, 474, 0, 7); x.stroke();
+      }
       x.fillStyle = get('--c-floor'); x.fillRect(0, FLOOR, W, H - FLOOR);
       x.fillStyle = 'rgba(58,38,24,.18)'; x.beginPath(); x.ellipse(561, 1012, 194, 18, 0, 0, 7); x.fill();
-      doll.stack().forEach(function (im) { x.drawImage(im, 0, 12, W, W); });
+      doll.stack().forEach(function (im) {
+        x.save();
+        if (im.mirrored) { x.translate(W, 0); x.scale(-1, 1); }
+        x.drawImage(im, 0, 12, W, W);
+        x.restore();
+      });
       x.direction = 'rtl';
       write(String(score), 150, 900, get('--c-on'), 60, 168, 'left');
       write('נקודות', 40, 700, get('--c-on'), 64, 220, 'left');

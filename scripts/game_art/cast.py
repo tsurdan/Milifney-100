@@ -7,7 +7,7 @@ import math
 from mathutils import Vector
 
 from clay import blob, clay, cyl, group_transform, lathe, ring, text, tube
-from steam import belt, brass, gauge, gear, strap
+from steam import belt, brass, gauge, gear, rivets, steel, strap
 
 HEAD_Z = 2.75
 Z = HEAD_Z
@@ -115,7 +115,7 @@ def hand(pose, skin):
 # ---- outfits: name -> (colours, details) ----
 
 def torso(coat, shirt="white", legs="charcoal", shoes="ink", skirt=None, lapels=True, buttons=True):
-    for s in (-1, 1):
+    for s in (-1, 1) if legs else ():
         blob((s * 0.31, 0, 0.45), (0.48, 0.5, 0.95), legs, p=3)
         blob((s * 0.33, -0.12, 0.13), (0.54, 0.8, 0.3), shoes, p=3)
         blob((s * 0.33, -0.44, 0.23), (0.2, 0.1, 0.12), brass(), p=4)
@@ -170,6 +170,18 @@ def cape(col):
     ring((0, -0.02, 1.98), 0.54, 0.15, "white", (6, 0, 0))
 
 
+def sailor_collar():
+    blob((0, -0.12, 1.86), (1.16, 0.84, 0.24), "navy", p=3)
+    for s in (-1, 1):
+        tube([(s * 0.44, -0.44, 1.86), (s * 0.2, -0.58, 1.6), (0, -0.56, 1.38)], 0.085, "navy")
+    blob((0, -0.62, 1.4), (0.24, 0.16, 0.2), "red")
+
+
+def paint_spots():
+    for x, z, c, s in ((-0.3, 1.5, "red", 0.17), (0.26, 1.22, "yellow", 0.2), (-0.12, 1.12, "green", 0.14), (0.34, 1.56, "orange", 0.12), (0.02, 1.4, "white", 0.12)):
+        blob((x, -0.45 - 0.05 * (1.8 - z), z), (s, 0.09, s * 0.9), c, seg=30, lump=0.06)
+
+
 # coat colour, torso() options, trousers for everyone?, extra details
 OUTFITS = {
     "plain": ("sky", dict(lapels=False, buttons=False, legs="tan", shoes="brown"), True, lambda f: None),
@@ -189,6 +201,13 @@ OUTFITS = {
     "dancer": ("mustard", dict(shirt="cream", legs="cream"), False, lambda f: pearls() if f else bowtie("wine")),
     "scholar": ("navy", dict(shirt="white", legs="charcoal"), False, lambda f: tie("mustard")),
     "seer": ("lilac", dict(lapels=False, buttons=False, legs="lilac", shoes="ink"), False, lambda f: (cape("lilac"), gear((0, -0.56, 1.5), 0.2))),
+    "sailor": ("white", dict(lapels=False, buttons=False, legs="navy"), True, lambda f: sailor_collar()),
+    "worker": ("grey", dict(lapels=False, buttons=False, legs="#456a94", shoes="brown"), True,
+               lambda f: (apron("#456a94", 1.22), rivets([(-0.3, -0.53, 1.6), (0.3, -0.53, 1.6)], 0.11), neckcloth("red"))),
+    "printer": ("cream", dict(lapels=False, buttons=False, legs="charcoal"), False, lambda f: (apron("ink"), tie("wine"))),
+    "painter": ("sky", dict(lapels=False, buttons=False, legs="tan", shoes="brown"), False, lambda f: (paint_spots(), bowtie("red"))),
+    "smith": ("charcoal", dict(lapels=False, buttons=False, legs="grey"), True, lambda f: (apron("brown", 1.16), belt(1.02))),
+    "cobbler": ("mustard", dict(lapels=False, buttons=False, legs="brown"), False, lambda f: (braces("brown"), apron("tan", 1.08))),
 }
 
 
@@ -322,6 +341,51 @@ def hat_seer():
         blob((x, -0.99 + zz * 0.55, z + zz), (s, 0.1, s), clay("yellow", "glow"), seg=24)
 
 
+def hat_sailor():
+    z = Z + 0.86
+    cyl((0, 0.02, z), 1.0, 0.3, "white", bevel=0.08)
+    blob((0, 0.02, z + 0.16), (1.7, 1.6, 0.34), "white", p=2.6)
+    cyl((0, 0.02, z - 0.13), 1.02, 0.13, "navy")
+    for k in (0, 1):
+        tube([(0.9, 0.3, z - 0.12), (1.16, 0.2, z - 0.3 - k * 0.1), (1.24 + k * 0.08, 0.1, z - 0.66)], 0.055, "navy")
+
+
+def hat_worker():
+    blob((0, 0.04, Z + 0.84), (2.3, 2.1, 0.62), "charcoal", p=2.4, rot=(-7, 0, 0))
+    blob((0, -1.0, Z + 0.62), (1.5, 0.72, 0.15), "ink", p=2.5, rot=(14, 0, 0))
+
+
+def hat_printer():
+    """The folded newspaper hat of the pressmen."""
+    z = Z + 1.0
+    blob((0, 0.02, z), (1.94, 1.36, 0.62), "white", p=6)
+    blob((0, 0.0, z - 0.18), (2.06, 1.48, 0.26), "cream", p=6)
+    for k, w in enumerate((1.3, 1.5, 1.4)):
+        tube([(-w / 2, -0.67, z + 0.2 - k * 0.11), (w / 2, -0.67, z + 0.2 - k * 0.11)], 0.02, "charcoal")
+    text((0, -0.75, z - 0.18), "1926", 0.22, "ink")
+
+
+def hat_painter():
+    blob((-0.16, 0.04, Z + 0.86), (2.55, 2.15, 0.62), "ink", p=2.2, rot=(0, -9, 0))
+    ring((0, 0.02, Z + 0.66), 1.04, 0.09, "ink")
+    tube([(-0.12, 0.02, Z + 1.12), (-0.14, 0.02, Z + 1.32)], 0.06, "ink")
+
+
+def hat_smith():
+    blob((0, 0.06, Z + 0.68), (2.26, 1.96, 0.9), "red", p=2.7)
+    ring((0, 0.04, Z + 0.5), 1.08, 0.1, "wine")
+    for dz, dx, turn in ((0.1, 0.22, -30), (-0.18, 0.12, 40)):
+        blob((1.12 + dx, 0.1, Z + 0.42 + dz), (0.42, 0.16, 0.24), "red", rot=(0, turn, 0))
+
+
+def hat_cobbler():
+    blob((0, 0.06, Z + 0.78), (1.96, 1.8, 0.66), "brown", p=2.7)
+    ring((0, 0.05, Z + 0.62), 0.99, 0.09, "tan")
+    for s in (-1, 1):
+        ring((s * 0.27, -0.93, Z + 0.72), 0.2, 0.045, brass(), (72, 0, 0))
+        cyl((s * 0.27, -0.92, Z + 0.72), 0.19, 0.04, clay("glass", "glass"), rot=(72, 0, 0), bevel=0.01)
+
+
 HATS = {k[4:]: v for k, v in globals().items() if k.startswith("hat_") and k != "hat_brimmed"}
 
 
@@ -450,21 +514,67 @@ def _star():
     blob((0, 0, 0.86), (0.42, 0.2, 0.42), clay("yellow", "glow"))
 
 
+def _anchor():
+    ring((0, 0, 0.84), 0.13, 0.045, brass(), (90, 0, 0))
+    tube([(0, 0, 0.72), (0, 0, -0.3)], 0.075, steel())
+    tube([(-0.26, 0, 0.5), (0.26, 0, 0.5)], 0.06, steel())
+    tube([(-0.44, 0, 0.02), (-0.34, 0, -0.26), (0, 0, -0.42), (0.34, 0, -0.26), (0.44, 0, 0.02)], 0.075, steel())
+    for s in (-1, 1):
+        blob((s * 0.45, 0, 0.06), (0.26, 0.12, 0.2), steel(), rot=(0, s * -40, 0))
+
+
+def _wrench():
+    tube([(0, 0, -0.5), (0, 0, 0.66)], 0.095, steel())
+    for s in (-1, 1):
+        blob((s * 0.17, 0, 0.88), (0.18, 0.17, 0.42), steel(), p=3, rot=(0, s * 10, 0))
+    blob((0, 0, 0.7), (0.46, 0.17, 0.22), steel(), p=3)
+    ring((0, 0, -0.56), 0.13, 0.07, steel(), (90, 0, 0))
+
+
+def _newspaper():
+    blob((0.05, 0.05, 0.42), (0.86, 0.06, 1.14), "cream", p=9, rot=(0, 14, 0))
+    blob((0, -0.02, 0.42), (0.86, 0.06, 1.14), "white", p=9, rot=(0, 8, 0))
+    def page():
+        text((0, 0, 0.42), "1926", 0.25, "ink")
+        blob((0.17, 0, 0.1), (0.3, 0.03, 0.3), "grey", p=6)
+        for k in range(3):
+            tube([(-0.32, 0, 0.2 - k * 0.1), (-0.06, 0, 0.2 - k * 0.1)], 0.016, "charcoal")
+            tube([(-0.32, 0, -0.16 - k * 0.1), (0.32, 0, -0.16 - k * 0.1)], 0.016, "charcoal")
+    group_transform(page, (0, -0.06, 0.42), 1, (0, 8, 0))
+
+
+def _palette():
+    blob((0.14, 0, 0.42), (1.06, 0.1, 0.86), "tan", p=2.3, rot=(0, -12, 0))
+    blob((-0.08, -0.05, 0.2), (0.2, 0.06, 0.17), "brown", seg=24)
+    for x, z, c in ((-0.18, 0.56, "red"), (0.02, 0.7, "yellow"), (0.27, 0.72, "green"), (0.48, 0.56, "navy"), (0.5, 0.32, "white"), (0.3, 0.2, "orange")):
+        blob((x, -0.07, z), (0.2, 0.12, 0.17), c, seg=30, lump=0.05)
+    tube([(-0.12, -0.1, -0.2), (-0.32, -0.1, 0.94)], 0.035, "brown")
+    blob((-0.34, -0.1, 1.06), (0.12, 0.1, 0.26), "red", rot=(0, -10, 0))
+
+
+def _hammer():
+    tube([(0, 0, -0.55), (0, 0, 0.72)], 0.075, "tan")
+    blob((0.02, 0, 0.84), (0.84, 0.36, 0.38), steel(), p=5)
+    blob((-0.4, 0, 0.84), (0.14, 0.42, 0.44), steel(), p=4)
+
+
+def _boot():
+    blob((0.02, 0, 0.6), (0.42, 0.4, 0.86), "brown", p=2.8)
+    blob((-0.17, 0, 0.2), (0.8, 0.42, 0.36), "brown", p=2.6)
+    blob((-0.16, 0, 0.03), (0.86, 0.46, 0.1), "ink", p=3)
+    blob((0.12, 0, -0.04), (0.26, 0.42, 0.14), "ink", p=4)
+    ring((0.02, 0, 1.0), 0.19, 0.045, "tan")
+    for k in range(3):
+        tube([(-0.17, -0.12, 0.44 + k * 0.15), (-0.12, -0.21, 0.47 + k * 0.15), (0.04, -0.22, 0.44 + k * 0.15)], 0.022, "cream")
+
+
 SIGNATURE = {
     "guard": _up(_lantern, dz=-0.06), "pioneer": _up(_hoe), "grower": _up(_orange, dz=0.04), "digger": _up(_jug),
     "editor": _up(_pencil), "gazoz": _up(_siphon), "architect": _up(_plan), "poet": _up(_quill), "pilot": _up(_plane, dz=0.1),
     "diplomat": _up(_letter), "agent": _up(_magnifier), "explorer": _up(_flag, scale=0.9), "actor": _up(_mask),
     "dancer": _up(_gramophone, dz=0.1, scale=1.15), "scholar": _up(_book), "seer": _up(_star),
+    "sailor": _up(_anchor), "worker": _up(_wrench), "printer": _up(_newspaper), "painter": _up(_palette), "smith": _up(_hammer), "cobbler": _up(_boot, dz=0.06),
 }
-
-
-def suitcase():
-    x, y, z = hand_at(L_DOWN)
-    ring((x, y - 0.02, z - 0.1), 0.17, 0.05, "brown", (90, 0, 0))
-    blob((x, y - 0.02, z - 0.58), (1.05, 0.42, 0.78), "tan", p=6)
-    for s in (-1, 1):
-        blob((x + s * 0.3, y - 0.02, z - 0.58), (0.12, 0.46, 0.82), "brown", p=6)
-        blob((x + s * 0.3, y - 0.27, z - 0.36), (0.13, 0.06, 0.12), brass(), p=4)
 
 
 def basket():
@@ -474,22 +584,6 @@ def basket():
     ring((x, y - 0.05, z - 0.44), 0.45, 0.05, "brown")
     for dx, dy in ((-0.22, -0.12), (0.2, -0.14), (0.0, 0.16), (0.0, -0.22)):
         blob((x + dx, y - 0.05 + dy, z - 0.34), (0.36, 0.36, 0.36), "orange", lump=0.004, seg=40)
-
-
-def camera():
-    for s in (-1, 1):
-        tube([(s * 0.42, -0.34, 1.96), (s * 0.4, -0.58, 1.66), (s * 0.3, -0.62, 1.42)], 0.045, "brown")
-    blob((0, -0.68, 1.3), (0.74, 0.34, 0.5), "ink", p=5)
-    cyl((0, -0.9, 1.29), 0.19, 0.2, brass(), rot=(90, 0, 0))
-    cyl((0, -1.0, 1.29), 0.13, 0.05, clay("navy", "shiny"), rot=(90, 0, 0))
-    blob((0.24, -0.68, 1.58), (0.16, 0.16, 0.1), brass(), p=4)
-
-
-def scarf():
-    ring((0, -0.04, 1.98), 0.6, 0.19, "red", (6, 0, 0))
-    tube([(0.26, -0.62, 1.92), (0.36, -0.74, 1.5), (0.34, -0.7, 1.08)], 0.16, "red")
-    for z in (1.4, 1.2):
-        ring((0.355, -0.72, z), 0.15, 0.03, "cream")
 
 
 def medal():
@@ -518,26 +612,6 @@ def moustache():
 PET = (-2.08, -0.75, 0)
 
 
-def donkey():
-    def build():
-        for x in (-0.3, 0.32):
-            for y in (-0.16, 0.18):
-                blob((x, y, 0.28), (0.2, 0.2, 0.58), "grey", p=3)
-                blob((x, y, 0.05), (0.22, 0.22, 0.12), "ink", p=3)
-        blob((0, 0, 0.78), (1.12, 0.66, 0.66), "grey")
-        blob((-0.1, 0, 0.96), (0.56, 0.72, 0.42), "red", p=3)
-        blob((0.56, -0.1, 1.3), (0.5, 0.46, 0.78), "grey", rot=(0, 24, 0))
-        blob((0.74, -0.16, 1.1), (0.46, 0.44, 0.38), "cream")
-        for y in (-0.2, 0.06):
-            blob((0.42, y, 1.86), (0.17, 0.14, 0.62), "grey", rot=(0, -12, 0))
-        for x, y in ((0.6, -0.32), (0.86, -0.1)):
-            blob((x, y, 1.42), (0.13, 0.1, 0.15), clay("ink", "shiny"), seg=24)
-        tube([(0.24, 0, 1.66), (0.2, 0, 1.3), (0.16, 0, 1.08)], 0.1, "ink")
-        tube([(-0.52, 0, 0.9), (-0.7, 0, 0.7), (-0.68, 0, 0.5)], 0.045, "grey")
-        blob((-0.68, 0, 0.44), (0.14, 0.14, 0.22), "ink")
-    group_transform(build, PET, 0.92, (0, 0, -14))
-
-
 def train():
     def build():
         blob((0, 0, 0.26), (1.5, 0.62, 0.16), "ink", p=6)
@@ -564,14 +638,6 @@ def football():
     blob((x + 0.2, y, 0.46), (0.92, 0.92, 0.92), "tan", lump=0.004)
     for rot in ((90, 0, 0), (0, 0, 0), (0, 90, 0)):
         ring((x + 0.2, y, 0.46), 0.46, 0.018, "brown", rot)
-
-
-def sapling():
-    x, y, _ = PET
-    lathe((x + 0.1, y, 0), [(0, 0), (0.28, 0), (0.38, 0.46), (0.42, 0.46), (0.42, 0.56), (0, 0.52)], "#b9623a")
-    tube([(x + 0.1, y, 0.5), (x + 0.12, y, 1.1)], 0.06, "brown")
-    for dx, dz, s in ((0, 1.35, 0.7), (-0.28, 1.12, 0.5), (0.3, 1.16, 0.52), (0.02, 1.66, 0.44)):
-        blob((x + 0.1 + dx, y - 0.02, dz), (s, s * 0.9, s), "green", seg=48, lump=0.03)
 
 
 # ---- rare and legendary items, each from a real story ----
@@ -639,23 +705,6 @@ def menorah():
         for z in (0.5, 0.95):
             blob((0, 0, z), (0.24, 0.24, 0.16), g)
     group_transform(build, (PET[0] + 0.06, PET[1], 0), 0.86)
-
-
-def fish():
-    x, y, z = hand_at(L_DOWN)
-    def build():
-        blob((0, 0, 0), (0.56, 0.32, 1.02), "sky")
-        for s in (-1, 1):
-            blob((s * 0.16, 0, 0.6), (0.2, 0.09, 0.42), "teal", rot=(0, s * 34, 0))
-        blob((0.3, 0, 0.05), (0.2, 0.08, 0.36), "teal", rot=(0, 16, 0))
-        blob((-0.08, -0.15, -0.26), (0.16, 0.1, 0.16), "white")
-        _eyes([(-0.09, -0.2, -0.26)], 0.085)
-        for k in range(3):
-            blob((0.05, -0.16, 0.02 + k * 0.13), (0.07, 0.05, 0.07), brass(), seg=20)
-        for k in range(12):
-            a = 2 * math.pi * k / 12
-            blob((0.2 * math.cos(a), -0.1, -0.64 + 0.2 * math.sin(a)), (0.115, 0.115, 0.115), clay("gold", "metal") if k % 3 else clay("white", "shiny"), seg=20)
-    group_transform(build, (x, y - 0.06, z - 0.42), 0.76, (0, 6, 0))
 
 
 def zeppelin():
@@ -726,11 +775,20 @@ def mars():
     group_transform(build, SKY, 0.76)
 
 
+import finds  # noqa: E402  (both of these use the skeleton above)
+import rare  # noqa: E402
+
+OUTFITS.update(rare.OUTFITS)
+HATS.update(rare.HATS)
+SIGNATURE.update({"inventor": _up(rare.bulb), "baron": _up(rare.cane), "historian": _up(rare.hourglass, dz=0.12), "captain": _up(rare.spyglass)})
+
 ITEMS = {  # name -> (slot, builder)
-    "suitcase": ("hand", suitcase), "basket": ("hand", basket),
-    "camera": ("neck", camera), "scarf": ("neck", scarf), "medal": ("neck", medal),
+    "basket": ("hand", basket), "honey": ("hand", finds.honey), "violin": ("hand", finds.violin), "bottle": ("hand", finds.bottle),
+    "pizza": ("hand", finds.pizza), "tarbush": ("hand", finds.tarbush), "handcuffs": ("hand", finds.handcuffs),
+    "medal": ("neck", medal), "compass": ("neck", finds.compass),
     "monocle": ("face", monocle), "glasses": ("face", glasses), "moustache": ("face", moustache),
-    "donkey": ("side", donkey), "train": ("side", train), "football": ("side", football), "sapling": ("side", sapling),
-    "lion": ("side", lion), "sphinx": ("side", sphinx), "menorah": ("side", menorah), "monkey": ("side", monkey), "calf": ("side", calf),
-    "fish": ("hand", fish), "zeppelin": ("sky", zeppelin), "mars": ("sky", mars),
+    "train": ("side", train), "football": ("side", football), "camel": ("side", finds.camel), "radio": ("side", finds.radio),
+    "telegraph": ("side", finds.telegraph), "lion": ("side", lion), "sphinx": ("side", sphinx), "menorah": ("side", menorah),
+    "spinning": ("side", finds.spinning), "monet": ("side", finds.monet), "rocket": ("side", finds.rocket),
+    "monkey": ("side", monkey), "calf": ("side", calf), "zeppelin": ("sky", zeppelin), "mars": ("sky", mars),
 }

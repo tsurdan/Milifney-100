@@ -2,7 +2,7 @@
 layout: default
 ---
 <div class="g" id="shared" data-base="{{ '/' | relative_url }}">
-  <article class="card" data-place="{{ page.place }}">
+  <article class="card" data-place="{{ page.place }}" data-rank="{{ page.rank }}">
     <p class="card-score" id="shared-score" hidden><b></b><small>נקודות</small></p>
     <div class="card-site"><img src="{{ '/assets/images/branding/favicon-192.png' | relative_url }}" alt=""><span>{{ site.title | replace_first: " ", "<br>" }}</span></div>
     <div class="card-doll" id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>

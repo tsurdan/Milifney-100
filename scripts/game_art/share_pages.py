@@ -20,7 +20,7 @@ LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
 # Same colours as .card in assets/game/game.css.
 WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
-SUN, CREAM = "#f3d9a0", "#fff8e8"
+SUN, CREAM, BRASS = "#f3d9a0", "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתה חי את ההיסטוריה?"
 # Which face models each character on its share page.
 FACES = {"m": "ac", "f": "bd"}
@@ -39,7 +39,7 @@ def doll(face, outfit, items=()):
     """items: (slot, name) pairs, slot is one of side, neck, hand, face"""
     g = "f" if face in FACES["f"] else "m"
     by = dict(items)
-    names = [by.get("side"), f"body-{outfit}-{g}", f"hand-l-{face}", by.get("neck"), by.get("hand"), f"arm-{outfit}",
+    names = [by.get("sky"), f"scene-{outfit}" if (LAYERS / f"scene-{outfit}.webp").exists() else None, by.get("side"), f"body-{outfit}-{g}", f"hand-l-{face}", by.get("neck"), by.get("hand"), f"arm-{outfit}",
              f"hand-up-{face}", f"sign-{outfit}", f"head-{face}", by.get("face"), f"hat-{outfit}"]
     im = Image.new("RGBA", (900, 900), "#3a2618")
     d = Image.new("L", im.size)
@@ -50,8 +50,10 @@ def doll(face, outfit, items=()):
     return im
 
 
-def backdrop(wall, x, r):
+def backdrop(wall, x, r, rare=False):
     big = Image.new("RGB", (2400, 1260), wall)
+    for gap, width in ((26, 6), (12, 14)) if rare else ():
+        ImageDraw.Draw(big).ellipse(((x - r - gap) * 2, (315 - r - gap) * 2, (x + r + gap) * 2, (315 + r + gap) * 2), outline=BRASS, width=width)
     ImageDraw.Draw(big).ellipse(((x - r) * 2, (315 - r) * 2, (x + r) * 2, (315 + r) * 2), fill=SUN)
     return big.resize((1200, 630), Image.LANCZOS)
 
@@ -83,7 +85,7 @@ def main():
     for n, c in enumerate(cast):
         for g in "mf":
             slug, name, face = f"{c['id']}-{g}", c[g], FACES[g][n % 2]
-            im = backdrop(WALLS[c["place"]], 300, 285)
+            im = backdrop(WALLS[c["place"]], 300, 270 if c["rank"] == 3 else 285, c["rank"] == 3)
             put(im, doll(face, c["id"]), 660, -62, -12)
             d = ImageDraw.Draw(im)
             line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
@@ -91,8 +93,8 @@ def main():
             signature(im, 895, 405)
             im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
             front = {
-                "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"], "place": c["place"],
-                "face": face, "description": "12 שאלות על 1926 נגד השעון. בסוף מגלים מי הייתם אז.", "permalink": f"/game/{slug}/",
+                "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"], "place": c["place"], "rank": c["rank"],
+                "face": face, "description": "14 שאלות על 1926 נגד השעון. בסוף מגלים מי הייתם אז.", "permalink": f"/game/{slug}/",
                 "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
                 "body_class": "game-page", "robots": "noindex, follow", "ads": False,
             }
