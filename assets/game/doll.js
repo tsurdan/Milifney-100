@@ -2,7 +2,7 @@
  *
  *   var doll = GameDoll('/', 'a');      // faces: a, b, c, d
  *   doll.give('suitcase');              // it puts the thing on
- *   doll.dress('pilot');                // outfit, hat and what goes in the raised hand
+ *   doll.dress(character);              // from _data/game_characters.yml: becomes that person, head and all
  */
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
   var SEATED = { inventor: 1, baron: 1, historian: 1, captain: 1 };
 
   function GameDoll(base, face) {
-    var g = FEMALE[face] ? 'f' : 'm', parts = {}, worn = {}, outfit = 'plain';
+    var g = FEMALE[face] ? 'f' : 'm', parts = {}, worn = {};
 
     function div(cls) {
       var d = document.createElement('div');
@@ -40,7 +40,7 @@
     }
 
     var arm = div('d-arm', layer('arm', 'arm-plain'), layer('fist', 'hand-r-' + face), layer('sign'));
-    var head = div('d-head', layer('head', 'head-' + face), layer('lids', 'lids-' + face), layer('face'), layer('hat'));
+    var head = div('d-head', layer('head', 'head-' + face), layer('lids', 'lids-' + face), layer('face'));
     parts.lids.className = 'd-lids';
     var body = div('d-body', layer('body', 'body-plain-' + g), layer('palm', 'hand-l-' + face), layer('neck'), layer('hand'), arm, head);
     var move = div('d-move', layer('scene'), div('d-side', layer('side')), div('d-mirror', div('d-side', layer('right'))), body);
@@ -82,26 +82,28 @@
           play(move, 'is-hop');
         });
       },
-      dress: function (name) {
-        outfit = name;
-        var next = ['body-' + name + '-' + g, 'arm-' + name, 'hand-up-' + face, 'sign-' + name, 'hat-' + name].concat(SEATED[name] ? 'scene-' + name : '');
-        return Promise.all(next.map(function (n) { var im = new Image(); if (!n) return; im.src = src(n); return ready(im); })).then(function () {
-          el.classList.toggle('is-seated', !!SEATED[name]);
-          ['body', 'arm', 'fist', 'sign', 'hat', 'scene'].forEach(function (k, i) { set(k, next[i]); });
+      dress: function (c) {
+        var next = {
+          body: 'body-' + c.outfit + '-' + c.g, arm: 'arm-' + c.outfit, palm: 'hand-l-' + c.face, fist: 'hand-up-' + c.face, sign: 'sign-' + c.hold,
+          head: 'head-' + c.id, lids: 'lids-' + c.face, scene: SEATED[c.outfit] ? 'scene-' + c.outfit : ''
+        };
+        return Promise.all(Object.keys(next).map(function (k) { var im = new Image(); if (!next[k]) return; im.src = src(next[k]); return ready(im); })).then(function () {
+          el.classList.toggle('is-seated', !!SEATED[c.outfit]);
+          Object.keys(next).forEach(function (k) { set(k, next[k]); });
         });
       },
-      reveal: function (name) {
+      reveal: function (c) {
         var self = this;
         play(move, 'is-turn');
         return new Promise(function (done) {
           setTimeout(function () {
-            self.dress(name).then(function () { play(parts.hat, 'is-new'); play(parts.sign, 'is-new'); done(); });
+            self.dress(c).then(function () { play(parts.sign, 'is-new'); done(); });
           }, 330);
         });
       },
       /* Bottom to top, for drawing the same doll on a canvas. */
       stack: function () {
-        return ['sky', 'scene', 'side', 'right', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face', 'hat']
+        return ['sky', 'scene', 'side', 'right', 'body', 'palm', 'neck', 'hand', 'arm', 'fist', 'sign', 'head', 'face']
           .map(function (k) { return parts[k]; }).filter(function (im) { return !im.hidden; });
       }
     };
@@ -110,6 +112,9 @@
   GameDoll.SLOTS = SLOTS;
   GameDoll.SEATED = SEATED;
   GameDoll.TIERS = ['', 'נדיר', 'אגדי'];
+
+  /* Real names can be long: they shrink to stay on one line of the poster. */
+  GameDoll.fit = function (h1) { h1.style.setProperty('--fit', Math.min(1, 15 / h1.textContent.length)); };
 
   /* Shows a rare or legendary find on a poster: rays and its name. */
   GameDoll.honour = function (card, item) {

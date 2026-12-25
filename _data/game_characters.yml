@@ -1,34 +1,66 @@
-# דמויות המשחק (/game/).
+# דמויות המשחק (/game/): אנשים אמיתיים, ורק מי שחי ב-1926.
 #
-# rank:  1 עד 3. נקבע לפי הציון (RANKS ב-game.js), ולא מוצג לשחקן. דמויות 3 יושבות, על משהו שבנו בעצמן.
+# g:     m או f. השחקן מקבל דמות מהמין של הבובה שבחר.
+# rank:  1 עד 3. נקבע לפי הציון (RANKS ב-game.js), ולא מוצג לשחקן.
 # place, mood: מי מקבל אותה. place נקבע לפי הנושאים שבהם ענו נכון ולפי התמונה, mood לפי שאלת האישיות ודרך המשחק.
-# id הוא גם שם התלבושת, הכובע והחפץ ב-scripts/game_art/.
+# face:  גוון העור (a, c או d), לידיים ולעפעפיים. outfit, hold: התלבושת ומה שביד המורמת. הראש עצמו: scripts/game_art/looks.py.
+# line:  מי זה היה, במשפט או שניים. post: ידיעה מהאתר על האיש (לא חובה).
 
-- {id: smith, rank: 1, place: land, mood: bold, m: "הנפח", f: "הנפחית"}
-- {id: worker, rank: 1, place: land, mood: social, m: "הפועל", f: "הפועלת"}
-- {id: grower, rank: 1, place: land, mood: careful, m: "הפרדסן", f: "הפרדסנית"}
-- {id: gazoz, rank: 1, place: city, mood: social, m: "מלך הגזוז", f: "מלכת הגזוז"}
-- {id: cobbler, rank: 1, place: city, mood: careful, m: "הסנדלר", f: "הסנדלרית"}
-- {id: sailor, rank: 1, place: world, mood: dreamer, m: "המלח", f: "המלחית"}
-- {id: printer, rank: 1, place: spirit, mood: careful, m: "עובד הדפוס", f: "עובדת הדפוס"}
-- {id: painter, rank: 1, place: spirit, mood: dreamer, m: "הצייר", f: "הציירת"}
-- {id: dancer, rank: 1, place: spirit, mood: social, m: "הרקדן", f: "הרקדנית"}
+# ---- rank 1 ----
+- {id: golda, g: f, rank: 1, place: land, mood: social, face: c, outfit: pioneer, hold: hoe, name: "גולדה מאיר", line: "עלתה מאמריקה לקיבוץ מרחביה. לימים ראש ממשלת ישראל."}
+- {id: yanait, g: f, rank: 1, place: land, mood: careful, face: c, outfit: grower, hold: orange, name: "רחל ינאית", line: "הקימה בירושלים משק פועלות ומשתלה.", post: 2026-09-27-2104128912490221865}
+- {id: chanel, g: f, rank: 1, place: city, mood: bold, face: c, outfit: couture, hold: scissors, name: "קוקו שאנל", line: "ב-1926 הציגה לעולם את השמלה השחורה הקטנה."}
+- {id: montessori, g: f, rank: 1, place: city, mood: careful, face: c, outfit: architect, hold: blocks, name: "מריה מונטסורי", line: "רופאה ומחנכת. נתנה לילדים ללמוד בקצב שלהם."}
+- {id: elsa, g: f, rank: 1, place: world, mood: social, face: c, outfit: scholar, hold: letter, name: "אלזה איינשטיין", line: "ניהלה את הבית, את המכתבים ואת המעריצים של אלברט.", post: 2026-07-31-2083106821745652110}
+- {id: elena, g: f, rank: 1, place: world, mood: careful, face: c, outfit: gown, hold: flower, name: "הלנה מלכת איטליה", line: "נסיכה ממונטנגרו שנעשתה מלכה, ונודעה במעשי צדקה."}
+- {id: baker, g: f, rank: 1, place: spirit, mood: social, face: a, outfit: bananas, hold: gramophone, name: "ג'וזפין בייקר", line: "כוכבת פריז. ב-1926 רקדה בחצאית הבננות."}
+- {id: kahlo, g: f, rank: 1, place: spirit, mood: dreamer, face: d, outfit: tehuana, hold: palette, name: "פרידה קאלו", line: "ב-1926, בהחלמה מתאונה, ציירה את הדיוקן העצמי הראשון שלה."}
+- {id: devorah, g: f, rank: 1, place: spirit, mood: careful, face: c, outfit: poet, hold: quill, name: "דבורה בארון", line: "סופרת. כתבה בתל אביב על חיי הנשים בעיירה."}
 
-- {id: guard, rank: 2, place: land, mood: bold, m: "השומר מהעמק", f: "השומרת מהעמק"}
-- {id: pioneer, rank: 2, place: land, mood: social, m: "החלוץ", f: "החלוצה"}
-- {id: digger, rank: 2, place: land, mood: dreamer, m: "הארכאולוג", f: "הארכאולוגית"}
-- {id: editor, rank: 2, place: city, mood: bold, m: "העורך", f: "העורכת"}
-- {id: architect, rank: 2, place: city, mood: careful, m: "האדריכל", f: "האדריכלית"}
-- {id: poet, rank: 2, place: city, mood: dreamer, m: "המשורר", f: "המשוררת"}
-- {id: pilot, rank: 2, place: world, mood: bold, m: "הטייס", f: "הטייסת"}
-- {id: diplomat, rank: 2, place: world, mood: social, m: "הדיפלומט", f: "הדיפלומטית"}
-- {id: agent, rank: 2, place: world, mood: careful, m: "הסוכן החשאי", f: "הסוכנת החשאית"}
-- {id: explorer, rank: 2, place: world, mood: dreamer, m: "מגלה הארצות", f: "מגלת הארצות"}
-- {id: actor, rank: 2, place: spirit, mood: bold, m: "כוכב התיאטרון", f: "כוכבת התיאטרון"}
-- {id: scholar, rank: 2, place: spirit, mood: careful, m: "מגן השפה", f: "מגינת השפה"}
-- {id: seer, rank: 2, place: spirit, mood: dreamer, m: "החוזה בכוכבים", f: "החוזה בכוכבים"}
+- {id: bengurion, g: m, rank: 1, place: land, mood: bold, face: c, outfit: pioneer, hold: newspaper, name: "דוד בן־גוריון", line: "מזכיר הסתדרות העובדים. לימים ראש הממשלה הראשון.", post: 2026-10-27-2115001369895559468}
+- {id: benzvi, g: m, rank: 1, place: land, mood: careful, face: c, outfit: digger, hold: jug, name: "יצחק בן־צבי", line: "חוקר של קהילות עתיקות. לימים נשיא המדינה.", post: 2026-09-27-2104128912490221865}
+- {id: hankin, g: m, rank: 1, place: land, mood: dreamer, face: c, outfit: poet, hold: letter, name: "יהושע חנקין", line: "גואל האדמות. חלם על עמק יזרעאל, וקנה אותו.", post: 2025-12-02-1995728383997874466}
+- {id: dizengoff, g: m, rank: 1, place: city, mood: social, face: c, outfit: architect, hold: plan, name: "מאיר דיזנגוף", line: "ראש העיר הראשון של תל אביב.", post: 2026-09-28-2104429392491589811}
+- {id: ford, g: m, rank: 1, place: city, mood: careful, face: c, outfit: scholar, hold: car, name: "הנרי פורד", line: "ב-1926 קבע במפעלי המכוניות שלו שבוע עבודה של חמישה ימים.", post: 2026-02-21-2025272186244608321}
+- {id: mussolini, g: m, rank: 1, place: world, mood: bold, face: c, outfit: duce, hold: megaphone, name: "בניטו מוסוליני", line: "הדיקטטור של איטליה. ב-1926 ניצל משלושה ניסיונות התנקשות.", post: 2026-04-09-2042275390761115901}
+- {id: stalin, g: m, rank: 1, place: world, mood: careful, face: c, outfit: tunic, hold: pipe, name: "יוסיף סטלין", line: "הרודן הסובייטי. ב-1926 דחק את טרוצקי מההנהגה.", post: 2026-08-12-2087399991190925770}
+- {id: gandhi, g: m, rank: 1, place: world, mood: dreamer, face: a, outfit: robe, hold: staff, name: "מהטמה גנדי", line: "ב-1926 לקח שנת מנוחה מהפוליטיקה, ליד גלגל הטווייה.", post: 2026-01-05-2008108962781217151}
+- {id: chaplin, g: m, rank: 1, place: spirit, mood: social, face: c, outfit: diplomat, hold: cane, name: "צ'רלי צ'פלין", line: "הנווד של הקולנוע. ב-1926 צילם את \"הקרקס\"."}
+- {id: houdini, g: m, rank: 1, place: spirit, mood: bold, face: c, outfit: diplomat, hold: cuffs, name: "הארי הודיני", line: "מלך הקוסמים. ב-1926 הופיע עד ימיו האחרונים.", post: 2026-11-01-2116878491119435818}
+- {id: monet, g: m, rank: 1, place: spirit, mood: dreamer, face: c, outfit: painter, hold: palette, name: "קלוד מונה", line: "אבי האימפרסיוניזם. צייר חבצלות מים עד סוף ימיו, ב-1926.", post: 2026-12-05-2129240630400630924}
+- {id: buber, g: m, rank: 1, place: spirit, mood: careful, face: c, outfit: poet, hold: book, name: "מרטין בובר", line: "פילוסוף. תרגם את התנ\"ך לגרמנית עם פרנץ רוזנצווייג.", post: 2026-01-08-2009159887679348764}
 
-- {id: baron, rank: 3, place: land, mood: social, m: "הברון", f: "הברונית"}
-- {id: inventor, rank: 3, place: city, mood: dreamer, m: "הממציא", f: "הממציאה"}
-- {id: captain, rank: 3, place: world, mood: bold, m: "הקברניט", f: "הקברניטה"}
-- {id: historian, rank: 3, place: spirit, mood: careful, m: "ההיסטוריון", f: "ההיסטוריונית"}
+# ---- rank 2 ----
+- {id: shochat, g: f, rank: 2, place: land, mood: bold, face: c, outfit: guard, hold: lantern, name: "מניה שוחט", line: "מהפכנית מרוסיה, וממייסדי ארגון \"השומר\"."}
+- {id: szold, g: f, rank: 2, place: land, mood: social, face: c, outfit: tweed, hold: milk, name: "הנרייטה סולד", line: "מייסדת \"הדסה\". הביאה לארץ אחיות, מרפאות וטיפת חלב.", post: 2025-09-03-1963302896474153320}
+- {id: ticho, g: f, rank: 2, place: land, mood: dreamer, face: c, outfit: painter, hold: pencil, name: "אנה טיכו", line: "הציירת של הרי ירושלים."}
+- {id: montagu, g: f, rank: 2, place: city, mood: bold, face: c, outfit: rabbi, hold: book, name: "לילי מונטגיו", line: "ממייסדי היהדות הליברלית באנגליה. עלתה לדרוש בבית הכנסת.", post: 2026-09-29-2104894533234205168}
+- {id: woolf, g: f, rank: 2, place: city, mood: dreamer, face: c, outfit: cardigan, hold: lighthouse, name: "וירג'יניה וולף", line: "ב-1926 ישבה בלונדון וכתבה את \"אל המגדלור\"."}
+- {id: ederle, g: f, rank: 2, place: world, mood: bold, face: c, outfit: swim, hold: cup, name: "גרטרוד אדרלי", line: "ב-1926 חצתה את תעלת למאנש בשחייה, הראשונה מבין הנשים."}
+- {id: keller, g: f, rank: 2, place: world, mood: social, face: c, outfit: dancer, hold: flower, name: "הלן קלר", line: "עיוורת וחירשת מינקות. סופרת, נואמת ולוחמת זכויות."}
+- {id: rovina, g: f, rank: 2, place: spirit, mood: bold, face: c, outfit: leah, hold: mask, name: "חנה רובינא", line: "לאה מ\"הדיבוק\". ב-1926 יצאה עם \"הבימה\" ממוסקבה אל העולם."}
+
+- {id: jabotinsky, g: m, rank: 2, place: land, mood: bold, face: c, outfit: guard, hold: banner, name: "זאב ז'בוטינסקי", line: "ראש התנועה הרוויזיוניסטית, סופר ונואם מלהיב.", post: 2026-07-10-2075491183388704835}
+- {id: plumer, g: m, rank: 2, place: land, mood: careful, face: c, outfit: marshal, hold: ball, name: "הלורד פלומר", line: "הנציב העליון. פילדמרשל שבא גם למשחק כדורגל.", post: 2026-11-20-2123733545545879828}
+- {id: abdullah, g: m, rank: 2, place: land, mood: social, face: d, outfit: emir, hold: pawn, name: "האמיר עבדאללה", line: "שליט עבר הירדן, חובב שירה ושחמט.", post: 2026-10-13-2109864057905844311}
+- {id: rutenberg, g: m, rank: 2, place: city, mood: bold, face: c, outfit: agent, hold: bulb, name: "פנחס רוטנברג", line: "המהנדס שהביא לארץ את החשמל.", post: 2026-03-09-2030912420990882251}
+- {id: bialik, g: m, rank: 2, place: city, mood: social, face: c, outfit: editor, hold: quill, name: "חיים נחמן ביאליק", line: "המשורר הלאומי. ביתו בתל אביב היה פתוח לכולם.", post: 2026-12-20-2134670156655964464}
+- {id: freud, g: m, rank: 2, place: city, mood: careful, face: c, outfit: tweed, hold: cigar, name: "זיגמונד פרויד", line: "אבי הפסיכואנליזה. ב-1926 חגג שבעים בווינה.", post: 2026-05-24-2058571207008510224}
+- {id: marconi, g: m, rank: 2, place: city, mood: dreamer, face: c, outfit: scholar, hold: mast, name: "גוליילמו מרקוני", line: "חלוץ הרדיו. ב-1926 חיבר יבשות בגלים קצרים.", post: 2026-02-12-2021883224830722145}
+- {id: weizmann, g: m, rank: 2, place: world, mood: social, face: c, outfit: diplomat, hold: letter, name: "חיים ויצמן", line: "נשיא ההסתדרות הציונית. ב-1926 נפגש עם מוסוליני.", post: 2026-10-03-2106465187754578026}
+- {id: byrd, g: m, rank: 2, place: world, mood: bold, face: c, outfit: explorer, hold: plane, name: "ריצ'רד בירד", line: "ב-1926 הודיע שטס ראשון מעל הקוטב הצפוני.", post: 2026-06-25-2070165724329308180}
+- {id: trotsky, g: m, rank: 2, place: world, mood: dreamer, face: c, outfit: poet, hold: newspaper, name: "לאון טרוצקי", line: "חלם על מהפכה עולמית. ב-1926 הודח מהפוליטבירו.", post: 2026-10-15-2110759522834723203}
+- {id: ataturk, g: m, rank: 2, place: world, mood: careful, face: c, outfit: diplomat, hold: book, name: "אטאטורק", line: "נשיא טורקיה. ב-1926 החליף את חוקי הדת בחוק אזרחי."}
+- {id: kook, g: m, rank: 2, place: spirit, mood: careful, face: c, outfit: rabbi, hold: book, name: "הרב קוק", line: "הרב הראשי האשכנזי, הוגה ומשורר.", post: 2026-10-09-2108534934411321773}
+- {id: tchernichovsky, g: m, rank: 2, place: spirit, mood: dreamer, face: c, outfit: architect, hold: quill, name: "שאול טשרניחובסקי", line: "משורר ורופא. תרגם את הומרוס לעברית.", post: 2025-08-01-1951176070373286330}
+
+# ---- rank 3 ----
+- {id: rachel, g: f, rank: 3, place: land, mood: dreamer, face: c, outfit: blouse, hold: quill, name: "רחל המשוררת", line: "כתבה על הכינרת מחדר קטן בתל אביב.", post: 2026-12-25-2136422287037362610}
+- {id: curie, g: f, rank: 3, place: city, mood: careful, face: c, outfit: inventor, hold: flask, name: "מארי קירי", line: "גילתה את הרדיום. הראשונה בעולם עם שני פרסי נובל."}
+- {id: marie, g: f, rank: 3, place: world, mood: social, face: c, outfit: baron, hold: cane, name: "מריה מלכת רומניה", line: "ב-1926 כבשה את אמריקה במסע מלכותי."}
+- {id: christie, g: f, rank: 3, place: spirit, mood: bold, face: c, outfit: historian, hold: magnifier, name: "אגאתה כריסטי", line: "מלכת המתח. בדצמבר 1926 נעלמה בעצמה ל-11 ימים.", post: 2026-12-23-2135664961498030248}
+
+- {id: rothschild, g: m, rank: 3, place: land, mood: social, face: c, outfit: baron, hold: cane, name: "הברון רוטשילד", line: "הנדיב הידוע. מימן מושבות, כרמים ויקבים.", post: 2025-08-18-1957510532694478899}
+- {id: edison, g: m, rank: 3, place: city, mood: dreamer, face: c, outfit: inventor, hold: bulb, name: "תומס אדיסון", line: "הממציא של הפטיפון, עם יותר מאלף פטנטים.", post: 2026-01-19-2013326168724754891}
+- {id: churchill, g: m, rank: 3, place: world, mood: bold, face: c, outfit: captain, hold: spyglass, name: "וינסטון צ'רצ'יל", line: "לשעבר שר הצי. ב-1926 שר האוצר, ועורך עיתון בשביתה הכללית.", post: 2026-03-17-2033924257659408813}
+- {id: einstein, g: m, rank: 3, place: spirit, mood: dreamer, face: c, outfit: historian, hold: hourglass, name: "אלברט איינשטיין", line: "הפיזיקאי שהגמיש את הזמן. ניגן בכינור ושנא גרביים.", post: 2026-11-27-2126257494133510196}

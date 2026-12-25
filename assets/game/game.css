@@ -138,7 +138,7 @@
 .card-site img { width: 8.9cqw; height: 8.9cqw; }
 .card-foot { position: absolute; inset: 77% 0 0; color: var(--c-soft); font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; }
 .card-foot small { font-size: 3.9cqw; }
-.card-foot h1 { font-size: 11.4cqw; font-weight: 900; line-height: 1.08; color: var(--c-ink); white-space: nowrap; margin: .3cqw 0 1.6cqw; }
+.card-foot h1 { font-size: calc(11.4cqw * var(--fit, 1)); font-weight: 900; line-height: 1.08; color: var(--c-ink); white-space: nowrap; margin: .3cqw 0 1.6cqw; }
 .card-foot span { font-size: 3.15cqw; direction: ltr; }
 .is-end .card-foot, .is-end .card-score { opacity: 0; }
 .is-end .card.is-in .card-foot, .is-end .card.is-in .card-score { opacity: 1; animation: g-in .45s both; }
@@ -148,7 +148,7 @@
 .card[data-tier="2"], .find[data-tier="2"] { --c-wall: #1d1714; --c-sun: #e8b33f; --c-ray: rgba(232, 179, 63, .2); --c-floor: #fdf3d8; --c-find: #b3261e; --c-on: #f6cf72; }
 .card[data-tier] { background: repeating-conic-gradient(from 0deg at 50% 42.59%, var(--c-ray) 0 7.5deg, transparent 0 15deg) var(--c-wall); }
 .card[data-tier] .card-foot { inset: 76.8% 0 0; }
-.card[data-tier] .card-foot h1 { font-size: 10cqw; margin: 0; }
+.card[data-tier] .card-foot h1 { font-size: calc(10cqw * var(--fit, 1)); margin: 0; }
 .card-foot strong { font-size: 5cqw; font-weight: 900; color: var(--c-find); line-height: 1.2; margin-bottom: .8cqw; }
 
 .find {
@@ -185,6 +185,10 @@
 .g-acts { display: flex; justify-content: center; align-items: center; gap: .6rem; margin: .9rem 0 1.2rem; animation: g-in .45s .15s both; }
 .g-acts .g-btn { min-width: 170px; }
 .g-acts .g-plain { min-height: 48px; }
+.g-who { max-width: 400px; margin: 0 auto 1.1rem; text-align: center; text-wrap: balance; }
+.g-who p { font: 700 1.2rem/1.4 var(--news); }
+.g-who .g-common { font: 400 1rem/1.5 'Open Sans', sans-serif; color: var(--g-soft); margin-top: .3rem; }
+.g-who .g-link { display: inline-block; }
 #shared { justify-content: center; gap: 1rem; }
 #shared .g-btn { min-width: 200px; }
 .g-marks { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem 1.5rem; margin-bottom: .4rem; }

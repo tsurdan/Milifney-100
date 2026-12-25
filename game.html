@@ -2,7 +2,7 @@
 layout: default
 title: "עד כמה אתה חי את ההיסטוריה?"
 seo_title: "עד כמה אתה חי את ההיסטוריה? משחק על 1926"
-description: "14 שאלות על 1926 נגד השעון, מתוך הידיעות של חדשות מלפני מאה. בסוף מקבלים ציון ומגלים מי הייתם אז."
+description: "14 שאלות על 1926 נגד השעון, מתוך הידיעות של חדשות מלפני מאה. בסוף מקבלים ציון ומגלים איזו דמות היסטורית הייתם אז."
 permalink: /game/
 image: /assets/game/share/game.jpg
 image_w: 1200
@@ -11,7 +11,7 @@ body_class: game-page
 ads: false
 ---
 {% assign q = site.data.game_questions %}
-{% capture wanted %}|{% for kind in q %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% for x in site.data.game_items %}{{ x.post }}|{% endfor %}{% endcapture %}
+{% capture wanted %}|{% for kind in q %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% for x in site.data.game_items %}{{ x.post }}|{% endfor %}{% for x in site.data.game_characters %}{{ x.post }}|{% endfor %}{% endcapture %}
 <div class="g" id="game" data-base="{{ '/' | relative_url }}" data-site="{{ '/' | absolute_url }}">
   <div id="g-screen">
     <h1 class="g-title">{{ page.title }}</h1>

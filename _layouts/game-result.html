@@ -1,21 +1,24 @@
 ---
 layout: default
 ---
+{% assign c = site.data.game_characters | where: "id", page.character_id | first %}
 <div class="g" id="shared" data-base="{{ '/' | relative_url }}">
-  <article class="card" data-place="{{ page.place }}" data-rank="{{ page.rank }}">
+  <article class="card" data-place="{{ c.place }}" data-rank="{{ c.rank }}">
     <p class="card-score" id="shared-score" hidden><b></b><small>נקודות</small></p>
     <div class="card-site"><img src="{{ '/assets/images/branding/favicon-192.png' | relative_url }}" alt=""><span>{{ site.title | replace_first: " ", "<br>" }}</span></div>
-    <div class="card-doll" id="shared-doll" data-face="{{ page.face }}" data-outfit="{{ page.character_id }}"></div>
-    <div class="card-foot"><small>ב-1926 הייתי</small><h1>{{ page.character }}</h1><span>milifney100.com/game</span></div>
+    <div class="card-doll" id="shared-doll"></div>
+    <div class="card-foot"><small>ב-1926 הייתי</small><h1>{{ c.name }}</h1><span>milifney100.com/game</span></div>
   </article>
+  <section class="g-who"><p>{{ c.line }}</p></section>
   <a class="g-btn" href="{{ '/game/' | relative_url }}">ומי אני?</a>
 </div>
 <script src="{{ '/assets/game/doll.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script>
   (function () {
     var at = document.getElementById('shared-doll');
-    var doll = GameDoll(document.getElementById('shared').dataset.base, at.dataset.face);
-    doll.dress(at.dataset.outfit);
+    var c = {{ c | jsonify }}, doll = GameDoll(document.getElementById('shared').dataset.base, c.face);
+    doll.dress(c);
+    GameDoll.fit(document.querySelector('.card-foot h1'));
     at.append(doll.el);
     var query = new URLSearchParams(location.search), s = query.get('s'), p = document.getElementById('shared-score');
     if (/^\d{1,4}$/.test(s || '') && +s <= 1000) { p.firstChild.textContent = +s; if (+s > 999) p.dataset.full = ''; p.hidden = false; }

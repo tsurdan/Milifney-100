@@ -22,8 +22,6 @@ FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllib
 WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
 SUN, CREAM, BRASS = "#f3d9a0", "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתה חי את ההיסטוריה?"
-# Which face models each character on its share page.
-FACES = {"m": "ac", "f": "bd"}
 
 
 def font(size, weight=900):
@@ -35,12 +33,11 @@ def font(size, weight=900):
     return f
 
 
-def doll(face, outfit, items=()):
-    """items: (slot, name) pairs, slot is one of side, neck, hand, face"""
-    g = "f" if face in FACES["f"] else "m"
-    by = dict(items)
-    names = [by.get("sky"), f"scene-{outfit}" if (LAYERS / f"scene-{outfit}.webp").exists() else None, by.get("side"), f"body-{outfit}-{g}", f"hand-l-{face}", by.get("neck"), by.get("hand"), f"arm-{outfit}",
-             f"hand-up-{face}", f"sign-{outfit}", f"head-{face}", by.get("face"), f"hat-{outfit}"]
+def doll(c, items=()):
+    """c: a character. items: (slot, name) pairs, slot is one of side, neck, hand, face"""
+    face, outfit, by = c["face"], c["outfit"], dict(items)
+    names = [by.get("sky"), f"scene-{outfit}" if (LAYERS / f"scene-{outfit}.webp").exists() else None, by.get("side"), f"body-{outfit}-{c['g']}", f"hand-l-{face}", by.get("neck"), by.get("hand"), f"arm-{outfit}",
+             f"hand-up-{face}", f"sign-{c['hold']}", f"head-{c['id']}", by.get("face")]
     im = Image.new("RGBA", (900, 900), "#3a2618")
     d = Image.new("L", im.size)
     ImageDraw.Draw(d).ellipse((306, 824, 630, 856), fill=42)
@@ -82,34 +79,36 @@ def main():
     cast = yaml.safe_load((ROOT / "_data" / "game_characters.yml").read_text(encoding="utf-8"))
     SHARE.mkdir(parents=True, exist_ok=True)
     PAGES.mkdir(exist_ok=True)
-    for n, c in enumerate(cast):
-        for g in "mf":
-            slug, name, face = f"{c['id']}-{g}", c[g], FACES[g][n % 2]
-            im = backdrop(WALLS[c["place"]], 300, 270 if c["rank"] == 3 else 285, c["rank"] == 3)
-            put(im, doll(face, c["id"]), 660, -62, -12)
-            d = ImageDraw.Draw(im)
-            line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
-            line(d, name, 895, 300, 112, CREAM, width=520)
-            signature(im, 895, 405)
-            im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
-            front = {
-                "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character": name, "character_id": c["id"], "place": c["place"], "rank": c["rank"],
-                "face": face, "description": "14 שאלות על 1926 נגד השעון. בסוף מגלים מי הייתם אז.", "permalink": f"/game/{slug}/",
-                "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
-                "body_class": "game-page", "robots": "noindex, follow", "ads": False,
-            }
-            (PAGES / f"{slug}.html").write_text(
-                "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=1000) + "---\n", encoding="utf-8", newline="\n")
+    for old in [*PAGES.glob("*.html"), *SHARE.glob("*.jpg")]:
+        old.unlink()
+    for c in cast:
+        slug, name = c["id"], c["name"]
+        im = backdrop(WALLS[c["place"]], 300, 270 if c["rank"] == 3 else 285, c["rank"] == 3)
+        put(im, doll(c), 660, -62, -12)
+        d = ImageDraw.Draw(im)
+        line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
+        line(d, name, 895, 300, 112, CREAM, width=520)
+        signature(im, 895, 405)
+        im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
+        front = {
+            "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character_id": slug,
+            "description": "14 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
+            "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
+            "body_class": "game-page", "robots": "noindex, follow", "ads": False,
+        }
+        (PAGES / f"{slug}.html").write_text(
+            "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=1000) + "---\n", encoding="utf-8", newline="\n")
+    by = {c["id"]: c for c in cast}
     im = backdrop(WALLS["world"], 330, 300)
-    put(im, doll("c", "diplomat", [("face", "item-monocle")]), 540, -88, 80)
-    put(im, doll("b", "pioneer", [("hand", "item-basket")]), 540, 168, 80)
+    put(im, doll(by["chaplin"]), 540, -88, 80)
+    put(im, doll(by["kahlo"]), 540, 168, 80)
     d = ImageDraw.Draw(im)
     line(d, "עד כמה אתה חי", 920, 255, 80, CREAM, width=450)
     line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)
     signature(im, 920, 440)
     im.save(SHARE / "game.jpg", quality=86, optimize=True)
     # the doll on the home page strip
-    doll("b", "pioneer", [("hand", "item-basket")]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)
+    doll(by["chaplin"]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)
     print("done")
 
 

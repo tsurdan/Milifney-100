@@ -4,6 +4,7 @@
     -> game/all/index.html  (published at /game/all/ for the site managers: not linked from anywhere, not indexed)
 """
 import html
+import json
 import pathlib
 import re
 
@@ -71,12 +72,12 @@ def main():
         f'<li><img src="../../assets/game/photos/{p["id"]}.webp" alt="" loading="lazy"><h3>{e(p["alt"])}<em>{PLACE[p["place"]]}, {LOOK[p["look"]]}</em></h3><footer>{post_link(p)}</footer></li>'
         for p in bank["photos"]])
 
-    def figure(n, c):
-        a, b = "ac"[n % 2], "bd"[n % 2]
-        return (f'<figure><div class="pair"><div data-face="{a}" data-outfit="{c["id"]}"></div><div data-face="{b}" data-outfit="{c["id"]}"></div></div>'
-                f'<figcaption>{e(c["m"])} / {e(c["f"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small></figcaption></figure>')
+    def figure(c):
+        story = f'<small>{post_link(c)}</small>' if c.get("post") else ""
+        return (f'<figure><div data-face="{c["face"]}" data-character="{c["id"]}"></div>'
+                f'<figcaption>{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
 
-    dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(n, c) for n, c in enumerate(cast) if c["rank"] == r)}</div>' for r, name in RANK.items())
+    dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(c) for c in cast if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(
         f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
     total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "why"))
@@ -95,10 +96,9 @@ h2 {{ font-size: 1.7rem; font-weight: 900; margin: 2.6rem 0 .9rem; }}
 h2 span {{ color: #8b1a1a; font-size: 1.2rem; }}
 nav {{ display: flex; gap: 1.2rem; margin-top: .4rem; }} a {{ color: #8b1a1a; }}
 #cast ~ h3 {{ font-size: 1.3rem; margin: 1.2rem 0 .6rem; }}
-.cast {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }}
+.cast {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }}
 .cast.small {{ grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }}
 figure {{ background: #fbf7ee; border-radius: 14px; padding: 0 .5rem .9rem; text-align: center; overflow: hidden; }}
-.pair {{ display: flex; }} .pair > div {{ width: 50%; }} .pair .doll {{ width: 124%; margin: 0 -12%; }}
 figcaption {{ font-weight: 900; font-size: 1.2rem; line-height: 1.3; }}
 small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594a; }}
 .qs {{ list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .8rem; }}
@@ -117,9 +117,10 @@ small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594
 <div id="questions">{"".join(parts)}</div>
 <script src="../../assets/game/doll.js"></script>
 <script>
+var CAST = {json.dumps({c['id']: c for c in cast}, ensure_ascii=False)};
 document.querySelectorAll('[data-face]').forEach(function (at) {{
   var d = GameDoll('../../', at.dataset.face);
-  if (at.dataset.outfit) d.dress(at.dataset.outfit);
+  if (at.dataset.character) d.dress(CAST[at.dataset.character]);
   if (at.dataset.item) d.give(at.dataset.item);
   at.append(d.el);
 }});

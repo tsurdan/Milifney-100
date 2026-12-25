@@ -1,6 +1,6 @@
 """Render the doll layers used by /game/.
 
-The page stacks these transparent pictures (body, hands, sleeve, head, eyelids, hat, items), so the
+The page stacks these transparent pictures (body, hands, sleeve, head, eyelids, items), so the
 doll can breathe and blink, and anything it finds lands exactly where it is worn.
 
 Needs Blender as a Python module, which is not a dependency of the site itself:
@@ -22,6 +22,7 @@ from PIL import Image  # noqa: E402
 
 import cast  # noqa: E402
 import clay  # noqa: E402
+import looks  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "assets" / "game" / "layers"
 THUMBS = OUT.parent / "items"
@@ -47,14 +48,15 @@ def jobs():
         yield f"lids-{b}", lambda b=b: cast.lids(b), None, None
         for tag, pose in (("l", cast.L_DOWN), ("r", cast.R_DOWN), ("up", cast.R_UP)):
             yield f"hand-{tag}-{b}", lambda s=v["skin"], p=pose: cast.hand(p, s), None, None
-    for name, (coat, *_rest) in cast.OUTFITS.items():
-        for g in ("m", "f"):
-            yield f"body-{name}-{g}", lambda n=name, g=g: (cast.outfit(n, g == "f"), cast.sleeve(cast.L_DOWN, cast.OUTFITS[n][0])), skull, None
-        yield f"arm-{name}", lambda c=coat, n=name: cast.sleeve(cast.R_DOWN if n == "plain" else cast.R_UP, c), skull, None
-    for name, fn in cast.HATS.items():
-        yield f"hat-{name}", fn, None, skull
-    for name, fn in cast.SIGNATURE.items():
-        yield f"sign-{name}", fn, None, None
+    for who in looks.CAST:
+        yield f"head-{who['id']}", lambda n=who["id"]: looks.head(n), None, None
+    worn = {("plain", "m"), ("plain", "f")} | {(who["outfit"], who["g"]) for who in looks.CAST}
+    for name, g in sorted(worn):
+        yield f"body-{name}-{g}", lambda n=name, g=g: (cast.outfit(n, g == "f"), cast.sleeve(cast.L_DOWN, cast.OUTFITS[n][0])), skull, None
+    for name in sorted({n for n, _ in worn}):
+        yield f"arm-{name}", lambda n=name: cast.sleeve(cast.R_DOWN if n == "plain" else cast.R_UP, cast.OUTFITS[n][0]), skull, None
+    for name in sorted({who["hold"] for who in looks.CAST}):
+        yield f"sign-{name}", looks.HOLD[name], None, None
     for name in cast.rare.OUTFITS:
         yield f"scene-{name}", lambda n=name: cast.rare.scene(n), None, None
     for name, (slot, fn) in cast.ITEMS.items():

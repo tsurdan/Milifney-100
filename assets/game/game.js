@@ -1,4 +1,5 @@
-/* /game/: fourteen history questions against the clock, two about you, and one doll. */
+/* /game/: fourteen history questions against the clock, two about you, and one doll
+   that turns into a real person of 1926. */
 (function () {
   'use strict';
 
@@ -9,6 +10,10 @@
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
   var SUBJECTS = [['world', 'עולם'], ['land', 'ארץ ישראל'], ['culture', 'תרבות'], ['sense', 'חוש היסטורי']];
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'];
+  var TRAITS = {
+    bold: 'ביטחון עצמי', social: 'חיבה לאנשים', careful: 'יסודיות', dreamer: 'נטייה לחלום',
+    land: 'קשר לארץ', city: 'משיכה לחיי העיר', world: 'עניין בעולם הגדול', spirit: 'אהבה לתרבות'
+  };
 
   // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
   // 15% more for a streak. STAGES are the scores at which the questions get harder. A perfect, instant
@@ -144,8 +149,9 @@
   function total(t) { return Math.round(1000 * t.raw / MAX); }
 
   /* The score decides how rare the character is. Which one: what the player knows, the picture,
-     the personal question, and how they played (quick, slow and careful, or easy to fool). */
-  function pickCharacter(cast, t) {
+     the personal question, and how they played (quick, slow and careful, or easy to fool).
+     gender: of the doll the player chose. */
+  function pickCharacter(cast, t, gender) {
     var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
     function fit(c) {
       var f = 1.3 * fondness(t, c.place) + (t.photo && t.photo.place === c.place ? 0.45 : 0) + Math.random() * 0.25;
@@ -157,11 +163,18 @@
       if (c.mood === 'social' && t.longest > 4) f += 0.15;
       return f;
     }
-    return cast.filter(function (c) { return c.rank === rank; }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
+    return cast.filter(function (c) { return c.rank === rank && c.g === gender; }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
+  }
+
+  /* What the player and the character really have in common, or ''. */
+  function inCommon(c, t) {
+    var top = Math.max.apply(null, PLACES.map(function (p) { return fondness(t, p); }));
+    var likes = t.photo && t.photo.place === c.place || t.right && fondness(t, c.place) === top;
+    return [c.mood === t.mood && TRAITS[c.mood], likes && TRAITS[c.place]].filter(Boolean).join(' ו');
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ROUTE: ROUTE, GRADED: GRADED, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter };
+    module.exports = { ROUTE: ROUTE, GRADED: GRADED, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, inCommon: inCommon };
     return;
   }
 
@@ -399,7 +412,7 @@
   // ---- the end ----
 
   /* The same poster as picture() below, so a screenshot is as good as the download. */
-  function poster(c, name, score) {
+  function poster(c, score) {
     ui.count = el('b', '', '0');
     logo = el('img');
     logo.src = base + 'assets/images/branding/favicon-192.png';
@@ -407,7 +420,8 @@
     var card = el('article', 'card', undefined,
       el('p', 'card-score', undefined, ui.count, el('small', '', 'נקודות')), el('div', 'card-site', undefined, logo, el('span', '', 'חדשות', el('br'), 'מלפני מאה')),
       el('div', 'card-doll', undefined, doll.el),
-      el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', name), el('span', '', 'milifney100.com/game')));
+      el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', c.name), el('span', '', 'milifney100.com/game')));
+    GameDoll.fit(card.querySelector('h1'));
     card.dataset.place = c.place;
     card.dataset.rank = c.rank;
     if (score > 999) card.querySelector('.card-score').dataset.full = '';
@@ -427,15 +441,15 @@
   }
 
   function finish() {
-    var c = pickCharacter(data.characters, tally), name = c[doll.gender], score = total(tally), card = poster(c, name, score);
+    var c = pickCharacter(data.characters, tally, doll.gender), score = total(tally), card = poster(c, score);
     root.className = 'g is-end';
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
     track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
-    doll.reveal(c.id).then(function () {
+    doll.reveal(c).then(function () {
       card.classList.add('is-in');
       countUp(ui.count, score);
-      var share = button('g-btn', 'שיתוף', function () { send(c, name, score, share); });
+      var share = button('g-btn', 'שיתוף', function () { send(c, score, share); });
       var save = button('g-plain', 'הורדה', function () { download(c); });
       var marks = el('dl', 'g-marks');
       SUBJECTS.forEach(function (s) {
@@ -444,12 +458,24 @@
         for (var i = 0; i < m[1]; i++) dots.append(el('i', i < n ? 'is-full' : ''));
         marks.append(el('div', '', undefined, el('dt', '', s[1]), dots));
       });
-      screen.append(el('div', 'g-acts', undefined, share, save), marks, button('g-link', 'עוד סיבוב', intro), album(), sources(), follow());
+      screen.append(el('div', 'g-acts', undefined, share, save), who(c), marks, button('g-link', 'עוד סיבוב', intro), album(), sources(), follow());
       var h = card.querySelector('h1');
       h.tabIndex = -1;
       h.focus({ preventScroll: true });
-      picture(c, name, score).then(function (f) { shot = f; });
+      picture(c, score).then(function (f) { shot = f; });
     });
+  }
+
+  /* Who this was, why them, and the story about them. */
+  function who(c) {
+    var common = inCommon(c, tally), box = el('section', 'g-who', undefined, el('p', '', c.line)), url = data.links[c.post];
+    if (common) box.append(el('p', 'g-common', 'המשותף לכם: ' + common + '.'));
+    if (url) {
+      var a = anchor('g-link', 'לידיעה על ' + c.name, url, true);
+      a.addEventListener('click', function () { track('game_source', { character: c.id }); });
+      box.append(a);
+    }
+    return box;
   }
 
   function album() {
@@ -498,7 +524,7 @@
   // ---- sharing: a clean picture and a link ----
 
   /* Every measure here is the CSS one (.card in game.css) times 10.8. */
-  function picture(c, name, score) {
+  function picture(c, score) {
     var W = 1080, H = 1350, FLOOR = 1000, cv = el('canvas'), x = cv.getContext('2d');
     var style = getComputedStyle(screen.querySelector('.card')), get = function (v) { return style.getPropertyValue(v).trim(); };
     cv.width = W; cv.height = H;
@@ -519,7 +545,7 @@
         x.lineWidth = 4; x.beginPath(); x.arc(540, 575, 444, 0, 7); x.stroke();
       }
       x.fillStyle = get('--c-floor'); x.fillRect(0, FLOOR, W, H - FLOOR);
-      x.fillStyle = 'rgba(58,38,24,.18)'; x.beginPath(); x.ellipse(558, 1012, c.rank === 3 ? 266 : 171, 17, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgba(58,38,24,.18)'; x.beginPath(); x.ellipse(558, 1012, GameDoll.SEATED[c.outfit] ? 266 : 171, 17, 0, 0, 7); x.fill();
       doll.stack().forEach(function (im) {
         x.save();
         if (im.mirrored) { x.translate(W, 0); x.scale(-1, 1); }
@@ -533,7 +559,7 @@
       write('חדשות', 38, 700, get('--c-on'), 906, 78, 'right');
       write('מלפני מאה', 38, 700, get('--c-on'), 906, 118, 'right');
       write('ב-1926 הייתי', 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
-      write(name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
+      write(c.name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
       if (prize) write('עם ' + prize.name, 54, 900, get('--c-find'), W / 2, 1250, 'center', 980);
       write('milifney100.com/game', 34, 700, get('--c-soft'), W / 2, prize ? 1314 : 1296, 'center');
       return new Promise(function (ok) { cv.toBlob(function (b) { ok(b && new File([b], 'milifney100-' + c.id + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.93); });
@@ -551,10 +577,8 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
   }
 
-  function send(c, name, score, b) {
-    // "האדריכל" is "אדריכל" in a sentence, but "מלך הגזוז" stays as it is.
-    var plain = name[0] === 'ה' ? name.replace(/(^| )ה/g, '$1') : name;
-    var msg = { text: 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ב-1926 הייתי ' + plain + ', מה אתם הייתם?\nmilifney100.com/game' };
+  function send(c, score, b) {
+    var msg = { text: 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ב-1926 הייתי ' + c.name + ', מה אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
     function copy() {
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
