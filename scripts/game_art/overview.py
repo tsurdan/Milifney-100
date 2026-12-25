@@ -1,7 +1,7 @@
-"""Write a private overview of the game: every character, item and question, with the answers.
+"""Write an overview of the game: every character, item and question, with the answers.
 
     python scripts/game_art/overview.py
-    -> scripts/_preview/game.html  (git-ignored; open it in a browser)
+    -> game/all/index.html  (published at /game/all/ for the site managers: not linked from anywhere, not indexed)
 """
 import html
 import pathlib
@@ -10,7 +10,7 @@ import re
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "scripts" / "_preview" / "game.html"
+OUT = ROOT / "game" / "all" / "index.html"
 SITE = "https://milifney100.com"
 PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
 MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
@@ -80,9 +80,9 @@ def main():
     items = "".join(
         f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
     total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "why"))
-    OUT.parent.mkdir(exist_ok=True)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(f"""<!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>כל הדמויות והשאלות</title>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/game/game.css">
@@ -124,7 +124,7 @@ document.querySelectorAll('[data-face]').forEach(function (at) {{
   at.append(d.el);
 }});
 </script></body></html>
-""", encoding="utf-8")
+""", encoding="utf-8", newline="\n")
     print(OUT)
 
 

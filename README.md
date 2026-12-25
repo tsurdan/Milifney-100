@@ -85,7 +85,7 @@ Each fetch run also notifies Bing and other IndexNow search engines (`scripts/pi
 - **Showing or hiding it**: `game_public` in `_config.yml`. While it is `false` the game works by direct link only: no home page strip, footer link, sitemap entry or search indexing.
 - **Code**: `game.html`, `assets/game/game.js` (rules, screens, share picture), `assets/game/doll.js` (the living doll), `assets/game/game.css`.
 - **Check after any change**: `jekyll build`, then `node scripts/check_game.js`.
-- **See everything at once**: `python scripts/game_art/overview.py` writes `scripts/_preview/game.html` (git-ignored) with all characters, items, questions and answers.
+- **See everything at once**: `python scripts/game_art/overview.py` writes `/game/all/`, a page for the site managers with all characters, items, questions and answers. It is published but not linked or indexed. Run it again after changing the questions.
 - **Art**: `scripts/game_art/cast.py` models the dolls, hats and items in clay, with the seated characters in `rare.py` and most items in `finds.py`. `python scripts/game_art/render.py [name ...]` renders them as stackable layers (needs `pip install bpy pillow`), and `python scripts/game_art/share_pages.py` rebuilds the share pages in `game/` and their previews.
 
 Google Analytics receives `game_start`, `game_complete` (character and score), `game_share`, `game_source`, `game_find` and `game_follow`.
