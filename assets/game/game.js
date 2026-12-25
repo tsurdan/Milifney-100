@@ -268,8 +268,8 @@
     ui.found.setAttribute('role', 'status');
     ui.next = button('g-btn g-next', 'הלאה', next);
     screen.replaceChildren(
-      el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score),
-      el('div', 'g-stage', undefined, doll.el, ui.streak, ui.found),
+      el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score, ui.found),
+      el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
     track('game_start');
     window.scrollTo(0, 0);
@@ -410,6 +410,7 @@
       el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', name), el('span', '', 'milifney100.com/game')));
     card.dataset.place = c.place;
     card.dataset.rank = c.rank;
+    if (score > 999) card.querySelector('.card-score').dataset.full = '';
     ui.count.setAttribute('aria-label', score);
     GameDoll.honour(card, prize);
     return card;
@@ -510,38 +511,30 @@
       x.fillStyle = get('--c-wall'); x.fillRect(0, 0, W, H);
       if (prize) {
         x.fillStyle = get('--c-ray');
-        for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 560); x.arc(540, 560, 1300, a, a + Math.PI / 24); x.fill(); }
+        for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 575); x.arc(540, 575, 1300, a, a + Math.PI / 24); x.fill(); }
       }
-      x.fillStyle = get('--c-sun'); x.beginPath(); x.arc(540, 560, 430, 0, 7); x.fill();
+      x.fillStyle = get('--c-sun'); x.beginPath(); x.arc(540, 575, 400, 0, 7); x.fill();
       if (c.rank === 3) {
-        x.strokeStyle = get('--c-brass'); x.lineWidth = 14; x.beginPath(); x.arc(540, 560, 452, 0, 7); x.stroke();
-        x.lineWidth = 4; x.beginPath(); x.arc(540, 560, 474, 0, 7); x.stroke();
+        x.strokeStyle = get('--c-brass'); x.lineWidth = 14; x.beginPath(); x.arc(540, 575, 422, 0, 7); x.stroke();
+        x.lineWidth = 4; x.beginPath(); x.arc(540, 575, 444, 0, 7); x.stroke();
       }
       x.fillStyle = get('--c-floor'); x.fillRect(0, FLOOR, W, H - FLOOR);
-      x.fillStyle = 'rgba(58,38,24,.18)'; x.beginPath(); x.ellipse(561, 1012, 194, 18, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgba(58,38,24,.18)'; x.beginPath(); x.ellipse(558, 1012, c.rank === 3 ? 266 : 171, 17, 0, 0, 7); x.fill();
       doll.stack().forEach(function (im) {
         x.save();
         if (im.mirrored) { x.translate(W, 0); x.scale(-1, 1); }
-        x.drawImage(im, 0, 12, W, W);
+        x.drawImage(im, 65, 132, 950, 950);
         x.restore();
       });
       x.direction = 'rtl';
-      write(String(score), 150, 900, get('--c-on'), 60, 168, 'left');
+      write(String(score), score > 999 ? 128 : 150, 900, get('--c-on'), 60, 168, 'left');
       write('נקודות', 40, 700, get('--c-on'), 64, 220, 'left');
       if (logo.naturalWidth) x.drawImage(logo, 924, 36, 96, 96);
       write('חדשות', 38, 700, get('--c-on'), 906, 78, 'right');
       write('מלפני מאה', 38, 700, get('--c-on'), 906, 118, 'right');
       write('ב-1926 הייתי', 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
       write(name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
-      if (prize) {
-        write('עם ' + prize.name, 54, 900, get('--c-seal'), W / 2, 1250, 'center', 980);
-        x.save(); x.translate(158, 352); x.rotate(-0.2);
-        x.fillStyle = get('--c-seal'); x.beginPath(); x.arc(0, 0, 100, 0, 7); x.fill();
-        x.strokeStyle = get('--c-seal-ink'); x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 86, 0, 7); x.stroke();
-        write('פריט', 38, 700, get('--c-seal-ink'), 0, -14, 'center');
-        write(GameDoll.TIERS[prize.tier], 60, 900, get('--c-seal-ink'), 0, 42, 'center');
-        x.restore();
-      }
+      if (prize) write('עם ' + prize.name, 54, 900, get('--c-find'), W / 2, 1250, 'center', 980);
       write('milifney100.com/game', 34, 700, get('--c-soft'), W / 2, prize ? 1314 : 1296, 'center');
       return new Promise(function (ok) { cv.toBlob(function (b) { ok(b && new File([b], 'milifney100-' + c.id + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.93); });
     });

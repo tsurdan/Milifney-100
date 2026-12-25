@@ -35,15 +35,15 @@
 /* ---- play: one fixed frame, only the contents change ---- */
 
 .g.is-play { height: calc(100vh - var(--nav, 62px)); height: calc(100dvh - var(--nav, 62px)); min-height: 530px; }
-.g-top { width: 100%; display: flex; align-items: center; gap: 1rem; }
+.g-top { width: 100%; display: flex; align-items: center; gap: 1rem; position: relative; z-index: 2; }
 .g-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--g-line); overflow: hidden; }
 .g-bar i { display: block; height: 100%; background: var(--g-wine); transform: scaleX(0); transform-origin: right; transition: transform .4s; }
 .g-points { font: 900 1.5rem/1 var(--news); color: var(--g-wine); min-width: 2.2em; text-align: end; font-variant-numeric: tabular-nums; }
 .g-points.is-pop { animation: g-pop .45s; }
 @keyframes g-pop { 40% { transform: scale(1.3); } }
 
-.is-play .g-stage { flex: 1; min-height: 0; width: 100%; position: relative; margin: -.6rem 0 -.3rem; }
-.is-play .g-stage .doll { position: absolute; bottom: -4%; left: 50%; height: min(118%, 520px, 100vw); transform: translateX(-50%); }
+.is-play .g-stage { flex: 1; min-height: 0; width: 100%; position: relative; margin: 0 0 -.3rem; }
+.is-play .g-stage .doll { position: absolute; bottom: -4%; left: 50%; height: min(112%, 520px, 100vw); transform: translateX(-50%); }
 
 .g-sheet { width: 100%; background: var(--g-paper); border-radius: 18px; padding: 0 1.1rem 1rem; overflow: hidden; flex: none; position: relative; transition: background .3s; }
 .g-fuse { height: 4px; margin: 0 -1.1rem; }
@@ -64,10 +64,11 @@
 .g-sheet[data-tier] .g-q { padding-top: 1.5rem; font-size: 1.28rem; line-height: 1.2; }
 .g-sheet[data-tier] .g-tag { color: #fff; background: var(--prize); width: fit-content; margin: 0 auto; padding: .4rem 1rem .5rem; border-radius: 0 0 12px 12px; top: 0; }
 
-.g-found { position: absolute; top: .7rem; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--g-green); color: #fff; font: 700 1rem/1.2 'Open Sans', sans-serif; padding: .5rem 1rem; border-radius: 99px; }
+/* over the progress bar, so it never covers the doll */
+.g-found { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--g-green); color: #fff; font: 700 clamp(.78rem, 3.8vw, 1rem)/1.2 'Open Sans', sans-serif; padding: .42rem .85rem; border-radius: 99px; }
 .g-found:empty { display: none; }
 .g-found.is-pop { animation: g-found .4s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes g-found { from { opacity: 0; transform: translate(-50%, 14px) scale(.8); } }
+@keyframes g-found { from { opacity: 0; transform: translateY(-50%) scale(.7); } }
 .is-you .g-fuse, .is-you .g-streak { visibility: hidden; }
 .is-you .g-points { opacity: .35; }
 .is-you .g-q { padding-top: 1.6rem; }
@@ -122,13 +123,16 @@
 .card[data-place="land"] { --c-wall: #55734a; }
 .card[data-place="city"] { --c-wall: #cf7c2a; }
 .card[data-place="spirit"] { --c-wall: #8b2d38; }
-.card::before { content: ''; position: absolute; left: 10.2%; top: 9.63%; width: 79.6%; aspect-ratio: 1; border-radius: 50%; background: var(--c-sun); }
+.card::before { content: ''; position: absolute; left: 12.96%; top: 12.96%; width: 74.07%; aspect-ratio: 1; border-radius: 50%; background: var(--c-sun); }
 .card::after { content: ''; position: absolute; inset: 74.07% 0 0; background: var(--c-floor); }
 .card[data-rank="3"]::before { box-shadow: 0 0 0 .4cqw var(--c-wall), 0 0 0 0 transparent, 0 0 0 1.4cqw var(--c-brass), 0 0 0 3.7cqw var(--c-wall), 0 0 0 4.1cqw var(--c-brass); }
-.card > * { z-index: 1; }
-.card-doll { position: absolute; left: 0; top: .9%; width: 100%; }
+.card > * { z-index: 2; }
+.card > .card-doll { z-index: 1; }
+/* small enough that no hat or item reaches the texts; scripts/check_card.py measures it */
+.card-doll { position: absolute; left: 6.02%; top: 9.78%; width: 87.96%; }
 .card-score { position: absolute; left: 5.6cqw; top: 4.4cqw; text-align: left; line-height: 1; }
 .card-score b { display: block; font-size: 13.9cqw; font-weight: 900; line-height: .95; font-variant-numeric: lining-nums; }
+.card-score[data-full] b { font-size: 11.85cqw; line-height: 1.11; }
 .card-score small { font-size: 3.7cqw; font-weight: 700; display: block; margin-top: .5cqw; }
 .card-site { position: absolute; right: 5.55cqw; top: 3.33cqw; font-size: 3.52cqw; font-weight: 700; line-height: 1.06; text-align: right; display: flex; align-items: center; gap: 1.67cqw; }
 .card-site img { width: 8.9cqw; height: 8.9cqw; }
@@ -140,18 +144,12 @@
 .is-end .card.is-in .card-foot, .is-end .card.is-in .card-score { opacity: 1; animation: g-in .45s both; }
 
 /* a rare or legendary find */
-.card, .find { --c-ray: rgba(255, 248, 232, .13); --c-seal: #6b3fa0; --c-seal-ink: #fff; }
-.card[data-tier="2"], .find[data-tier="2"] { --c-wall: #1d1714; --c-sun: #e8b33f; --c-ray: rgba(232, 179, 63, .2); --c-floor: #fdf3d8; --c-seal: #b3261e; --c-on: #f6cf72; }
-.card[data-tier] { background: repeating-conic-gradient(from 0deg at 50% 41.48%, var(--c-ray) 0 7.5deg, transparent 0 15deg) var(--c-wall); }
-.card-seal {
-  position: absolute; left: 5.37cqw; top: 23.33cqw; width: 18.52cqw; aspect-ratio: 1; border-radius: 50%; transform: rotate(-11.5deg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  background: var(--c-seal); color: var(--c-seal-ink); font-size: 5.5cqw; font-weight: 900; line-height: 1; box-shadow: inset 0 0 0 1.1cqw var(--c-seal), inset 0 0 0 1.5cqw var(--c-seal-ink);
-}
-.card-seal::first-line { font-size: 3.5cqw; font-weight: 700; line-height: 1.3; }
+.card, .find { --c-ray: rgba(255, 248, 232, .13); --c-find: #6b3fa0; }
+.card[data-tier="2"], .find[data-tier="2"] { --c-wall: #1d1714; --c-sun: #e8b33f; --c-ray: rgba(232, 179, 63, .2); --c-floor: #fdf3d8; --c-find: #b3261e; --c-on: #f6cf72; }
+.card[data-tier] { background: repeating-conic-gradient(from 0deg at 50% 42.59%, var(--c-ray) 0 7.5deg, transparent 0 15deg) var(--c-wall); }
 .card[data-tier] .card-foot { inset: 76.8% 0 0; }
 .card[data-tier] .card-foot h1 { font-size: 10cqw; margin: 0; }
-.card-foot strong { font-size: 5cqw; font-weight: 900; color: var(--c-seal); line-height: 1.2; margin-bottom: .8cqw; }
+.card-foot strong { font-size: 5cqw; font-weight: 900; color: var(--c-find); line-height: 1.2; margin-bottom: .8cqw; }
 
 .find {
   --c-wall: #4a2c74; --c-sun: #f3d9a0; --c-on: #fff8e8; --news: 'Frank Ruhl Libre', 'David', serif;

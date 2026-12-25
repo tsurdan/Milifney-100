@@ -18,7 +18,7 @@ layout: default
     doll.dress(at.dataset.outfit);
     at.append(doll.el);
     var query = new URLSearchParams(location.search), s = query.get('s'), p = document.getElementById('shared-score');
-    if (/^\d{1,4}$/.test(s || '') && +s <= 1000) { p.firstChild.textContent = +s; p.hidden = false; }
+    if (/^\d{1,4}$/.test(s || '') && +s <= 1000) { p.firstChild.textContent = +s; if (+s > 999) p.dataset.full = ''; p.hidden = false; }
     var items = {{ site.data.game_items | jsonify }}, found = items.filter(function (i) { return i.tier && i.id === query.get('i'); })[0];
     if (found) { doll.give(found.id); GameDoll.honour(document.querySelector('.card'), found); }
   })();

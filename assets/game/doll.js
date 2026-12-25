@@ -111,15 +111,12 @@
   GameDoll.SEATED = SEATED;
   GameDoll.TIERS = ['', 'נדיר', 'אגדי'];
 
-  /* Shows a rare or legendary find on a poster: rays, a seal and its name. */
+  /* Shows a rare or legendary find on a poster: rays and its name. */
   GameDoll.honour = function (card, item) {
     if (!item || !item.tier) return;
     card.dataset.tier = item.tier;
-    var seal = document.createElement('span'), line = document.createElement('strong');
-    seal.className = 'card-seal';
-    seal.append('פריט', document.createElement('br'), GameDoll.TIERS[item.tier]);
+    var line = document.createElement('strong');
     line.textContent = 'עם ' + item.name;
-    card.append(seal);
     card.querySelector('.card-foot h1').after(line);
   };
   window.GameDoll = GameDoll;
