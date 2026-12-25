@@ -3,6 +3,7 @@
    ======================================== */
 
 :root {
+  color-scheme: only light; /* the site has its own dark mode; keep phone browsers from adding theirs */
   --bg: #f5f0e8;
   --card-bg: #ffffff;
   --dark-bg: #1a1714;

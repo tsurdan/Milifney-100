@@ -21,9 +21,9 @@
     // Applied synchronously, before first paint, to avoid a flash of the wrong theme.
     (function() {
       try {
-        var stored = localStorage.getItem('theme');
-        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        // Light unless this visitor chose dark with the button. 'theme' is the old key: it kept phones dark for good.
+        localStorage.removeItem('theme');
+        if (localStorage.getItem('theme-choice') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
       } catch (e) {}
     })();
   </script>
@@ -296,7 +296,7 @@
         } else {
           document.documentElement.removeAttribute('data-theme');
         }
-        try { localStorage.setItem('theme', theme); } catch (e) {}
+        try { localStorage.setItem('theme-choice', theme); } catch (e) {}
       }
       function toggleTheme() {
         setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
