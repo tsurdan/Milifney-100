@@ -64,8 +64,11 @@
     return kind === 'words' ? 'culture' : { world: 'world', spirit: 'culture' }[q.topic] || 'land';
   }
 
-  /* How much this player knows about each place. */
-  function fondness(t, place) { return (t.places[place][0] + 1) / (t.places[place][1] + 2); }
+  /* How much this player knows about each place. With few questions about it, their general level counts. */
+  function fondness(t, place) {
+    var level = (t.right + 1) / (t.asked + 2);
+    return (t.places[place][0] + 2 * level) / (t.places[place][1] + 2);
+  }
 
   /* "Which picture do you like?": one of two, from the places this player knows best. */
   function makeGallery(photos, t) {
