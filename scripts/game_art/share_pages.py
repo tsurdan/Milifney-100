@@ -22,7 +22,7 @@ FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllib
 WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
 LEGEND = "#1c2347"
 SUN, CREAM, BRASS = "#f3d9a0", "#fff8e8", "#d8a748"
-TITLE = "עד כמה אתה חי את ההיסטוריה?"
+TITLE = "עד כמה אתם חיים את ההיסטוריה?"
 
 
 def font(size, weight=900):
@@ -104,7 +104,7 @@ def main():
     put(im, doll(by["chaplin"]), 540, -88, 80)
     put(im, doll(by["kahlo"]), 540, 168, 80)
     d = ImageDraw.Draw(im)
-    line(d, "עד כמה אתה חי", 920, 255, 80, CREAM, width=450)
+    line(d, "עד כמה אתם חיים", 920, 255, 80, CREAM, width=450)
     line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)
     signature(im, 920, 440)
     im.save(SHARE / "game.jpg", quality=86, optimize=True)

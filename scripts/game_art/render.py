@@ -45,10 +45,12 @@ def jobs():
         cast.torso("sky", lapels=False, buttons=False)
 
     for b, v in cast.BASES.items():
-        yield f"head-{b}", lambda b=b: cast.head(b), None, None
+        if b in "bc":
+            yield f"head-{b}", lambda b=b: cast.head(b), None, None
         yield f"lids-{b}", lambda b=b: cast.lids(b), None, None
         for tag, pose in (("l", cast.L_DOWN), ("r", cast.R_DOWN), ("up", cast.R_UP)):
-            yield f"hand-{tag}-{b}", lambda s=v["skin"], p=pose: cast.hand(p, s), None, None
+            if tag != "r" or b in "bc":
+                yield f"hand-{tag}-{b}", lambda s=v["skin"], p=pose: cast.hand(p, s), None, None
     for who in looks.CAST:
         yield f"head-{who['id']}", lambda n=who["id"]: looks.head(n), None, None
     worn = {("plain", "m"), ("plain", "f")} | {(who["outfit"], who["g"]) for who in looks.CAST}

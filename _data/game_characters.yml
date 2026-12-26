@@ -70,7 +70,7 @@
 - {id: byrd, g: m, rank: 2, place: world, mood: bold, face: c, outfit: explorer, hold: plane, name: "ריצ'רד בירד", line: "ב-1926 הודיע שטס ראשון מעל הקוטב הצפוני.", post: 2026-06-25-2070165724329308180}
 - {id: trotsky, g: m, rank: 2, place: world, mood: dreamer, face: c, outfit: poet, hold: newspaper, name: "לאון טרוצקי", line: "חלם על מהפכה עולמית. ב-1926 הודח מהפוליטבירו.", post: 2026-10-15-2110759522834723203}
 - {id: ataturk, g: m, rank: 2, place: world, mood: careful, face: c, outfit: diplomat, hold: book, name: "אטאטורק", line: "נשיא טורקיה. ב-1926 החליף את חוקי הדת בחוק אזרחי."}
-- {id: kook, g: m, rank: 2, place: spirit, mood: careful, face: c, outfit: rabbi, hold: book, name: "הרב קוק", line: "הרב הראשי האשכנזי, הוגה ומשורר.", post: 2026-10-09-2108534934411321773}
+- {id: scholem, g: m, rank: 2, place: spirit, mood: careful, face: c, outfit: scholar, hold: book, name: "גרשום שלום", line: "חוקר הקבלה. ב-1926 כבר לימד באוניברסיטה העברית הצעירה."}
 - {id: tchernichovsky, g: m, rank: 2, place: spirit, mood: dreamer, face: c, outfit: architect, hold: quill, name: "שאול טשרניחובסקי", line: "משורר ורופא. תרגם את הומרוס לעברית.", post: 2025-08-01-1951176070373286330}
 - {id: gutman, g: m, rank: 2, place: land, mood: dreamer, face: c, outfit: painter, hold: pencil, name: "נחום גוטמן", line: "צייר החולות של תל אביב. ב-1926 חזר מלימודים באירופה."}
 - {id: uzg, g: m, rank: 2, place: spirit, mood: bold, face: c, outfit: agent, hold: quill, name: "אורי צבי גרינברג", line: "משורר סוער. ב-1926 פרסם דברים לערב תשעה באב.", post: 2026-07-22-2079944568376848506}
@@ -112,8 +112,8 @@
 - {id: anastasia, g: f, rank: 4, place: spirit, mood: dreamer, face: c, outfit: gown, hold: egg, name: "אנסטסיה (אולי)", line: "אישה מסתורית שטענה שהיא בת הצאר שניצלה. היא לא הייתה."}
 
 - {id: herzl, g: m, rank: 4, ghost: true, place: land, mood: dreamer, face: c, outfit: diplomat, hold: banner, name: "הרצל", line: "חוזה המדינה, שמת ב-1904. ב-1925 החליטו להעלות את עצמותיו לארץ.", post: 2025-09-03-1963157265109618702}
-- {id: benyehuda, g: m, rank: 4, ghost: true, place: land, mood: careful, face: c, outfit: scholar, hold: book, name: "אליעזר בן־יהודה", line: "מחייה העברית, שמת ב-1922. המילון שלו עוד המשיך לצאת."}
+- {id: benavi, g: m, rank: 4, place: city, mood: social, face: c, outfit: editor, hold: newspaper, name: "איתמר בן־אב\"י", line: "העורך של \"דאר היום\", ובנו של אליעזר בן־יהודה. הילד העברי הראשון.", post: 2026-12-23-2135751843649085859}
+- {id: kook, g: m, rank: 4, place: spirit, mood: careful, face: c, outfit: rabbi, hold: book, name: "הרב קוק", line: "הרב הראשי האשכנזי, הוגה ומשורר.", post: 2026-10-09-2108534934411321773}
 - {id: tutankhamun, g: m, rank: 4, ghost: true, place: world, mood: dreamer, face: d, outfit: pharaoh, hold: ankh, name: "תות ענח' אמון", line: "הפרעה הצעיר. מסכת הזהב שלו נחשפה ב-1925, אחרי 3,000 שנה.", post: 2026-02-17-2023657415397478855}
 - {id: lenin, g: m, rank: 4, ghost: true, place: world, mood: bold, face: c, outfit: tweed, hold: flagred, name: "ולדימיר לנין", line: "אבי המהפכה, שמת ב-1924. ב-1926 תכננו לו פסל ענק בוולדיווסטוק.", post: 2026-04-22-2047014222643802340}
-- {id: kafka, g: m, rank: 4, ghost: true, place: spirit, mood: careful, face: c, outfit: diplomat, hold: beetle, name: "פרנץ קפקא", line: "ביקש שישרפו את כתביו. מת ב-1924, וב-1926 הם ראו אור.", post: 2026-06-14-2066214191984210301}
-- {id: twain, g: m, rank: 4, ghost: true, place: spirit, mood: social, face: c, outfit: lounge, hold: pipe, name: "מארק טוויין", line: "מת ב-1910. ב-1926 מלאו 50 שנה ל\"תום סויר\" שלו."}
+- {id: kafka, g: m, rank: 4, ghost: true, place: spirit, mood: dreamer, face: c, outfit: diplomat, hold: beetle, name: "פרנץ קפקא", line: "ביקש שישרפו את כתביו. מת ב-1924, וב-1926 הם ראו אור.", post: 2026-06-14-2066214191984210301}

@@ -189,7 +189,6 @@
 .g-who { max-width: 400px; margin: 0 auto 1.1rem; text-align: center; text-wrap: balance; }
 .g-who strong { display: block; font: 900 1.25rem/1.4 var(--news); color: var(--g-wine); }
 .g-who p { font: 700 1.2rem/1.4 var(--news); }
-.g-who .g-common { font: 400 1rem/1.5 'Open Sans', sans-serif; color: var(--g-soft); margin-top: .3rem; }
 .g-who .g-link { display: inline-block; }
 #shared { justify-content: center; gap: 1rem; }
 #shared .g-btn { min-width: 200px; }

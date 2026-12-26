@@ -35,6 +35,8 @@ for (const kind of ['facts', 'claims', 'years', 'words', 'quotes', 'why']) {
     (q.answers || []).forEach((a) => check(a.length <= 27, `answer too long for its button: ${a}`));
     if (q.item) check(q.item in tiers, `unknown item ${q.item}: ${q.text}`);
     if (tiers[q.item]) check(kind === 'facts', `only a facts question can offer a special item: ${q.text}`);
+    check(kind === 'words' || ['world', 'yishuv', 'city', 'spirit'].includes(q.topic), `needs a topic: ${q.text}`);
+    (q.about || []).forEach((id) => check(data.characters.some((c) => c.id === id), `about nobody we know, ${id}: ${q.text}`));
     check(q.text.length <= 62, `too long: ${q.text}`);
     check(!texts.has(q.text), `appears twice: ${q.text}`);
     texts.add(q.text);
@@ -60,7 +62,8 @@ for (const i of data.items) {
   check(data.links[i.post], `${i.id}: post not found`);
   check(bank.facts.concat(bank.why, bank.words, bank.claims).some((q) => q.item === i.id), `no question gives ${i.id}`);
 }
-for (const f of ['a', 'b', 'c', 'd']) ['head', 'lids', 'hand-l', 'hand-r', 'hand-up'].forEach((p) => layer(`${p}-${f}`));
+for (const f of ['b', 'c']) ['head', 'hand-r'].forEach((p) => layer(`${p}-${f}`));
+for (const f of ['a', 'b', 'c', 'd']) ['lids', 'hand-l', 'hand-up'].forEach((p) => layer(`${p}-${f}`));
 ['body-plain-m', 'body-plain-f', 'arm-plain'].forEach(layer);
 for (const c of data.characters) {
   [`head-${c.id}`, `body-${c.outfit}-${c.g}`, `arm-${c.outfit}`, `sign-${c.hold}`].forEach(layer);
@@ -102,7 +105,7 @@ const PLAYERS = [['guessing', knows(0, 0, 0)], ['casual', knows(0.5, 0.25, 0.1)]
 const pct = (n, all) => `${(100 * n / all).toFixed(1).padStart(4)}%`;
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const all = {};
-let met = 0, shared = 0;
+const near = {};
 for (const [who, know] of PLAYERS) {
   const games = Array.from({ length: 6000 }, () => play(know, () => 3 + Math.random() * 10));
   const s = games.map(rules.total).sort((a, b) => a - b);
@@ -110,9 +113,8 @@ for (const [who, know] of PLAYERS) {
   for (const g of games) for (const gender of ['m', 'f']) {
     const c = rules.pickCharacter(data.characters, g, gender), key = c.rank + gender;
     if (gender === 'm') ranks[c.rank]++;
+    if (data.characters.some((x) => x.rank === c.rank && x.g === gender && g.met[x.id])) { near.all = (near.all || 0) + 1; near.yes = (near.yes || 0) + (g.met[c.id] ? 1 : 0); }
     (all[key] = all[key] || {})[c.id] = (all[key][c.id] || 0) + 1;
-    met++;
-    if (rules.inCommon(c, g)) shared++;
   }
   console.log(`${who.padEnd(9)} right ${mean(games.map((g) => g.right)).toFixed(1)}/14   score ${s[3000]} (${s[600]} to ${s[5400]})   level 3 questions ${mean(games.map((g) => g.levels[3] || 0)).toFixed(1)}   characters ${ranks.slice(1).map((r) => pct(r, 6000)).join(' ')}   items ${mean(games.map((g) => g.finds)).toFixed(1)}   rare ${pct(games.filter((g) => g.best === 1).length, 6000)}   legendary ${pct(games.filter((g) => g.best === 2).length, 6000)}`);
 }
@@ -122,7 +124,7 @@ for (const rank of [1, 2, 3, 4]) for (const g of ['m', 'f']) {
   console.log(`rank ${rank} ${g}: ` + group.map((c) => `${c.id} ${pct(count[c.id] || 0, sum)}`).join('  '));
   for (const c of group) check((count[c.id] || 0) / sum > 0.3 / n && (count[c.id] || 0) / sum < 2.4 / n, `${c.id} is out of balance`);
 }
-console.log(`something in common with the character: ${pct(shared, met)}`);
+console.log(`players with a right answer about someone of their rank who then became that person: ${pct(near.yes, near.all)}`);
 if (problems.length) {
   console.error('\nProblems:\n - ' + [...new Set(problems)].join('\n - '));
   process.exit(1);

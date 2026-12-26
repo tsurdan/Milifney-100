@@ -1,16 +1,16 @@
 /* A living clay doll, stacked from the transparent layers in assets/game/layers.
  *
- *   var doll = GameDoll('/', 'a');      // faces: a, b, c, d
+ *   var doll = GameDoll('/', 'a');      // b a girl, c a boy
  *   doll.give('suitcase');              // it puts the thing on
  *   doll.dress(character);              // from _data/game_characters.yml: becomes that person, head and all
  */
 (function () {
   'use strict';
 
-  var FEMALE = { b: 1, d: 1 };
+  var FEMALE = { b: 1 };
   var SLOTS = {
     basket: 'hand', honey: 'hand', violin: 'hand', bottle: 'hand', pizza: 'hand', tarbush: 'hand', handcuffs: 'hand',
-    medal: 'neck', compass: 'neck', monocle: 'face', glasses: 'face', moustache: 'face',
+    medal: 'neck', compass: 'neck', monocle: 'face', glasses: 'face',
     train: 'floor', football: 'floor', camel: 'floor', radio: 'floor', telegraph: 'floor', lion: 'side', sphinx: 'side', menorah: 'side',
     spinning: 'side', monet: 'side', rocket: 'side', monkey: 'side', calf: 'side', zeppelin: 'sky', mars: 'sky'
   };
@@ -82,7 +82,9 @@
           play(move, 'is-hop');
         });
       },
+      /* Glasses and a monocle come off here: real people have their own face. */
       dress: function (c) {
+        delete worn.face;
         var next = {
           body: 'body-' + c.outfit + '-' + c.g, arm: 'arm-' + c.outfit, palm: 'hand-l-' + c.face, fist: 'hand-up-' + c.face, sign: 'sign-' + c.hold,
           head: 'head-' + c.id, lids: 'lids-' + c.face, scene: SEATED[c.outfit] ? 'scene-' + c.outfit : ''
@@ -90,6 +92,7 @@
         return Promise.all(Object.keys(next).map(function (k) { var im = new Image(); if (!next[k]) return; im.src = src(next[k]); return ready(im); })).then(function () {
           el.classList.toggle('is-seated', !!SEATED[c.outfit]);
           Object.keys(next).forEach(function (k) { set(k, next[k]); });
+          set('face', '');
         });
       },
       reveal: function (c) {

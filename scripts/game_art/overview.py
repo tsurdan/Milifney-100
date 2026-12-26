@@ -79,7 +79,7 @@ def main():
 
     dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(c) for c in cast if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(
-        f'<figure><div data-face="{"abcd"[n % 4]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
+        f'<figure><div data-face="{"cb"[n % 2]}" data-item="{i["id"]}"></div><figcaption>{i["name"]}<small>{TIER[i["tier"]]}</small></figcaption></figure>' for n, i in enumerate(ITEMS))
     total = sum(len(bank[k]) for k in ("facts", "claims", "years", "words", "quotes", "why"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(f"""<!DOCTYPE html>

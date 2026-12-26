@@ -390,12 +390,12 @@ LOOKS = {
     "monroe": ("brown", lambda: (bonnet("pink", "red"), baby_curl("#efd080"), blob((-0.52, -0.9, Z - 0.42), (0.07, 0.05, 0.07), "ink", seg=20))),
     "anastasia": ("brown", lambda: (ringlets("#a8683a"), tiara("red", 9, 0.95), blob((0, 0.5, Z - 0.1), (2.5, 0.8, 1.9), "white", p=2.8))),
     "herzl": ("ink", lambda: (part(DARK, 1, 1.05), brows("ink", 0.07), beard(DARK, 0.8, 0.98), stache(DARK, 0.42, 0.1))),
-    "benyehuda": ("brown", lambda: (part("#6b4a38", 1, 0.8), specs(), stache("#6b4a38", 0.42, 0.1), goatee("#6b4a38", 0.42))),
+    "benavi": ("ink", lambda: (part(DARK, 1, 1.1), brows("ink", 0.06), stache(DARK, 0.4, 0.08, 0.05), specs(r=0.31))),
+    "scholem": ("ink", lambda: (part(DARK, -1, 0.8), brows("ink", 0.065), [blob((s * 1.17, -0.08, Z - 0.06), (0.26, 0.46, 0.6), "skin1") for s in (-1, 1)])),
     "tutankhamun": ("ink", lambda: (nemes(brass(), "navy"), brows("ink", 0.05), goatee(clay("navy", "shiny"), 0.4),
                                     [tube([(s * 0.7, -0.86, Z - 0.1), (s * 0.98, -0.72, Z - 0.06)], 0.035, "ink") for s in (-1, 1)])),
     "lenin": ("brown", lambda: (bald("#8a5a38", 0.24), brows("#8a5a38", 0.06), stache("#8a5a38", 0.38, 0.09), goatee("#8a5a38", 0.14), blob((0, 0.08, Z + 0.86), (2.3, 2.08, 0.54), "charcoal", p=2.5, rot=(-7, 0, 0)), blob((0, -1.0, Z + 0.66), (1.4, 0.66, 0.14), "ink", p=2.5, rot=(14, 0, 0)))),
     "kafka": ("ink", lambda: (parted(DARK), brows("ink", 0.075), [blob((s * 1.16, -0.1, Z - 0.1), (0.24, 0.44, 0.56), "skin1") for s in (-1, 1)])),
-    "twain": ("brown", lambda: (wild(WHITE, 1.05), brows(WHITE, 0.09), stache(WHITE, 0.54, 0.15, -0.14))),
 }
 
 

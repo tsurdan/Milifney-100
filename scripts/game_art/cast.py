@@ -12,11 +12,11 @@ from steam import belt, brass, gauge, gear, rivets, steel, strap
 HEAD_Z = 2.75
 Z = HEAD_Z
 
-# ---- faces: the four dolls to choose from ----
+# ---- faces: b and c are the dolls to choose from, a and d only lend their skin to real people ----
 
 BASES = {
     "a": dict(skin="skin3", hair="curls", color="ink", female=False),
-    "b": dict(skin="skin1", hair="long", color="orange", female=True),
+    "b": dict(skin="skin1", hair="bob", color="brown", female=True),
     "c": dict(skin="skin1", hair="wave", color="brown", female=False),
     "d": dict(skin="skin4", hair="bob", color="ink", female=True),
 }
@@ -604,11 +604,6 @@ def glasses():
     tube([(-0.2, -0.98, Z - 0.06), (0, -1.02, Z), (0.2, -0.98, Z - 0.06)], 0.035, brass())
 
 
-def moustache():
-    for s in (-1, 1):
-        tube([(s * 0.03, -0.97, Z - 0.38), (s * 0.25, -1.0, Z - 0.43), (s * 0.5, -0.93, Z - 0.38), (s * 0.62, -0.88, Z - 0.22)], 0.1, "ink", taper=[0.9, 1.1, 0.7, 0.25])
-
-
 PET = (-2.08, -0.75, 0)
 
 
@@ -786,7 +781,7 @@ ITEMS = {  # name -> (slot, builder)
     "basket": ("hand", basket), "honey": ("hand", finds.honey), "violin": ("hand", finds.violin), "bottle": ("hand", finds.bottle),
     "pizza": ("hand", finds.pizza), "tarbush": ("hand", finds.tarbush), "handcuffs": ("hand", finds.handcuffs),
     "medal": ("neck", medal), "compass": ("neck", finds.compass),
-    "monocle": ("face", monocle), "glasses": ("face", glasses), "moustache": ("face", moustache),
+    "monocle": ("face", monocle), "glasses": ("face", glasses),
     "train": ("side", train), "football": ("side", football), "camel": ("side", finds.camel), "radio": ("side", finds.radio),
     "telegraph": ("side", finds.telegraph), "lion": ("side", lion), "sphinx": ("side", sphinx), "menorah": ("side", menorah),
     "spinning": ("side", finds.spinning), "monet": ("side", finds.monet), "rocket": ("side", finds.rocket),

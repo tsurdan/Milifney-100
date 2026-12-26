@@ -10,10 +10,6 @@
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
   var SUBJECTS = [['world', 'עולם'], ['land', 'ארץ ישראל'], ['culture', 'תרבות'], ['sense', 'חוש היסטורי']];
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'];
-  var TRAITS = {
-    bold: 'ביטחון עצמי', social: 'חיבה לאנשים', careful: 'יסודיות', dreamer: 'נטייה לחלום',
-    land: 'קשר לארץ', city: 'משיכה לחיי העיר', world: 'עניין בעולם הגדול', spirit: 'אהבה לתרבות'
-  };
 
   // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
   // 15% more for a streak. STAGES are the scores at which the questions get harder. A perfect, instant
@@ -54,18 +50,18 @@
   })();
 
   function newTally() {
-    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, marks: {}, places: {}, mood: '', photo: null };
+    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', photo: null };
     PLACES.forEach(function (p) { t.places[p] = [0, 0]; });
     return t;
   }
 
   function placeOf(kind, q) {
     if (q.topic) return q.topic === 'yishuv' ? 'land' : q.topic;
-    return { words: 'spirit', quotes: 'world' }[kind] || 'city';
+    return 'spirit'; // the old words
   }
   function subjectOf(kind, q) {
-    if (q.topic) return { world: 'world', spirit: 'culture' }[q.topic] || 'land';
-    return { words: 'culture', quotes: 'world' }[kind] || 'sense';
+    if (kind === 'claims' || kind === 'years' || kind === 'why') return 'sense';
+    return kind === 'words' ? 'culture' : { world: 'world', spirit: 'culture' }[q.topic] || 'land';
   }
 
   /* How much this player knows about each place. */
@@ -145,19 +141,21 @@
     t.right++;
     t.raw += points(stop.level, seconds, t.streak);
     if (stop.q.item) { t.found[stop.q.item] = true; t.worn[stop.slot] = stop.q.item; }
+    (stop.q.about || []).forEach(function (id) { t.met[id] = true; });
     t.best = Math.max(t.best, stop.tier);
   }
 
   function total(t) { return Math.round(1000 * t.raw / MAX); }
 
-  /* The score decides how rare the character is. Which one: what the player knows, the picture,
-     the personal question, and how they played (quick, slow and careful, or easy to fool).
-     gender: m, f, or any. */
+  /* The score decides how rare the character is. Which one: what the player knows, right answers
+     about that very person, the picture, the personal question, and how they played (quick, slow and
+     careful, or easy to fool). gender: of the doll the player chose. */
   function pickCharacter(cast, t, gender) {
     var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
     if (Math.random() < LEGEND.filter(function (l) { return score >= l[0]; })[0][1]) rank = 4;
     function fit(c) {
       var f = 1.3 * fondness(t, c.place) + (t.photo && t.photo.place === c.place ? 0.45 : 0) + Math.random() * 0.25;
+      if (t.met[c.id]) f += 0.7;
       if (c.mood === t.mood) f += 0.9;
       if (c.mood === 'bold' && pace < 5) f += 0.2;
       if (c.mood === 'careful' && pace > 9) f += 0.2;
@@ -165,18 +163,11 @@
       if (c.mood === 'social' && t.longest > 4) f += 0.15;
       return f;
     }
-    return cast.filter(function (c) { return c.rank === rank && (gender === 'any' || c.g === gender); }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
-  }
-
-  /* What the player and the character really have in common, or ''. */
-  function inCommon(c, t) {
-    var top = Math.max.apply(null, PLACES.map(function (p) { return fondness(t, p); }));
-    var likes = t.photo && t.photo.place === c.place || t.right && fondness(t, c.place) === top;
-    return [c.mood === t.mood && TRAITS[c.mood], likes && TRAITS[c.place]].filter(Boolean).join(' ו');
+    return cast.filter(function (c) { return c.rank === rank && c.g === gender; }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ROUTE: ROUTE, GRADED: GRADED, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, inCommon: inCommon };
+    module.exports = { ROUTE: ROUTE, GRADED: GRADED, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter };
     return;
   }
 
@@ -186,7 +177,7 @@
   if (!root) return;
   var data = JSON.parse(document.getElementById('game-data').textContent);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, stop, at, tally, log, prize, player, clock = null, shot = null, logo;
+  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
@@ -254,17 +245,15 @@
     halt();
     root.className = 'g';
     var row = el('div', 'g-pick');
-    [['m', 'בן', 'ac'], ['f', 'בת', 'bd']].forEach(function (f) {
-      var face = shuffle(f[2].split(''))[0], b = button('g-face', undefined, function () { start(face, f[0]); });
-      b.append(GameDoll(base, face).el, el('b', '', f[1]));
+    [['c', 'בן'], ['b', 'בת']].forEach(function (f) {
+      var b = button('g-face', undefined, function () { start(f[0]); });
+      b.append(GameDoll(base, f[0]).el, el('b', '', f[1]));
       row.append(b);
     });
-    screen.replaceChildren(el('h1', 'g-title', 'עד כמה אתה חי את ההיסטוריה?'), row, button('g-plain', 'לא משנה לי', function () { start(shuffle(['a', 'b', 'c', 'd'])[0], 'any'); }));
+    screen.replaceChildren(el('h1', 'g-title', 'עד כמה אתם חיים את ההיסטוריה?'), row);
   }
 
-  /* who: m, f, or any. It decides who the player can turn out to be. */
-  function start(face, who) {
-    player = who;
+  function start(face) {
     doll = GameDoll(base, face);
     tally = newTally();
     at = 0; log = []; shot = null; prize = null;
@@ -287,7 +276,7 @@
       el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score, ui.found),
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
-    track('game_start', { player: player });
+    track('game_start', { player: doll.gender });
     window.scrollTo(0, 0);
     ask();
   }
@@ -446,7 +435,7 @@
   }
 
   function finish() {
-    var c = pickCharacter(data.characters, tally, player), score = total(tally), card = poster(c, score);
+    var c = pickCharacter(data.characters, tally, doll.gender), score = total(tally), card = poster(c, score);
     root.className = 'g is-end';
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
@@ -471,10 +460,9 @@
     });
   }
 
-  /* Who this was, why them, and the story about them. */
+  /* Who this was, and the story about them. */
   function who(c) {
-    var common = inCommon(c, tally), box = el('section', 'g-who', undefined, c.rank === 4 && el('strong', '', 'דמות אגדית! נדיר מאוד לקבל אותה.'), el('p', '', c.line)), url = data.links[c.post];
-    if (common) box.append(el('p', 'g-common', 'המשותף לכם: ' + common + '.'));
+    var box = el('section', 'g-who', undefined, c.rank === 4 && el('strong', '', 'דמות אגדית! נדיר מאוד לקבל אותה.'), el('p', '', c.line)), url = data.links[c.post];
     if (url) {
       var a = anchor('g-link', 'לידיעה על ' + c.name, url, true);
       a.addEventListener('click', function () { track('game_source', { character: c.id }); });
@@ -514,7 +502,7 @@
   /* Reuses the navbar's own social links and newsletter window. */
   function follow() {
     var icons = el('div', 'g-icons');
-    var words = { m: ['רוצה', 'מעודכן', 'מוזמן'], f: ['רוצה', 'מעודכנת', 'מוזמנת'], any: ['רוצים', 'מעודכנים', 'מוזמנים'] }[player];
+    var words = doll.gender === 'f' ? ['מעודכנת', 'מוזמנת'] : ['מעודכן', 'מוזמן'];
     [].forEach.call(document.querySelectorAll('.navbar-social-links a'), function (a) {
       var copy = a.cloneNode(true);
       copy.className = '';
@@ -524,7 +512,7 @@
     var mail = button('g-plain', 'ניוזלטר', function () { track('game_follow', { where: 'newsletter' }); document.getElementById('btn-newsletter').click(); });
     var give = anchor('g-plain', 'תמיכה במיזם', base + 'support/');
     give.addEventListener('click', function () { track('game_follow', { where: 'support' }); });
-    return el('section', 'g-follow', undefined, el('h2', '', words[0] + ' להישאר ' + words[1] + ' בכל מה שקורה ב-1927?'), el('p', '', words[2] + ' לעקוב אחרינו:'), icons, el('div', 'g-pair', undefined, mail, give));
+    return el('section', 'g-follow', undefined, el('h2', '', 'רוצה להישאר ' + words[0] + ' בכל מה שקורה ב-1927?'), el('p', '', words[1] + ' לעקוב אחרינו:'), icons, el('div', 'g-pair', undefined, mail, give));
   }
 
   // ---- sharing: a clean picture and a link ----
@@ -591,7 +579,7 @@
   }
 
   function send(c, score, b) {
-    var msg = { text: (c.ghost || player === 'any' ? '' : 'אם הייתי ' + (player === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מה אתם הייתם?\nmilifney100.com/game' };
+    var msg = { text: (c.ghost ? '' : 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מה אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
     function copy() {
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
