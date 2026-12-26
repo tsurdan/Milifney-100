@@ -7,7 +7,7 @@ united-states:
 jerusalem:
   name: ירושלים
   type: place
-  count: 94
+  count: 95
   page: true
 germany:
   name: גרמניה
@@ -32,7 +32,7 @@ france:
 italy:
   name: איטליה
   type: place
-  count: 48
+  count: 49
   page: true
 benito-mussolini:
   name: בניטו מוסוליני

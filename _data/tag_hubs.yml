@@ -4,8 +4,8 @@ world-politics:
   - germany
   - united-states
   - france
-  - benito-mussolini
   - italy
+  - benito-mussolini
   - berlin
   - adolf-hitler
   - lebanon
@@ -57,8 +57,8 @@ crime-justice:
 culture-arts:
   entities:
   - tel-aviv
-  - berlin
   - jerusalem
+  - berlin
   - vienna
   - united-states
   - land-of-israel
