@@ -26,11 +26,11 @@
 /* ---- start ---- */
 
 .g-title { font: 900 2.3rem/1.15 var(--news); text-wrap: balance; margin: 1rem 0 1.1rem; max-width: 9em; }
-.g-hint { color: var(--g-soft); font-size: 1.05rem; }
 .g-pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 420px; margin-bottom: .8rem; }
 .g-face { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 24px; overflow: hidden; transition: background .15s; }
 .g-face:hover, .g-face:focus-visible { background: rgba(255, 255, 255, .3); }
 .g-face .doll { width: 128%; margin: -14% -14% 0; pointer-events: none; }
+.g-face b { display: block; font: 900 1.5rem/1.2 var(--news); color: var(--g-ink); padding-bottom: .5rem; }
 
 /* ---- play: one fixed frame, only the contents change ---- */
 
@@ -125,7 +125,8 @@
 .card[data-place="spirit"] { --c-wall: #8b2d38; }
 .card::before { content: ''; position: absolute; left: 12.96%; top: 12.96%; width: 74.07%; aspect-ratio: 1; border-radius: 50%; background: var(--c-sun); }
 .card::after { content: ''; position: absolute; inset: 74.07% 0 0; background: var(--c-floor); }
-.card[data-rank="3"]::before { box-shadow: 0 0 0 .4cqw var(--c-wall), 0 0 0 0 transparent, 0 0 0 1.4cqw var(--c-brass), 0 0 0 3.7cqw var(--c-wall), 0 0 0 4.1cqw var(--c-brass); }
+.card[data-rank="4"] { --c-wall: #1c2347; --c-sun: #e6ebf7; background: radial-gradient(circle at 8% 27%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 5% 60%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 18% 19%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 50% 5%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 42% 6%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 66% 9%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 82% 19%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 94% 30%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 95% 62%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 4% 42%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 96% 46%, var(--c-on) .46cqw, transparent .5cqw), var(--c-wall); }
+.card:is([data-rank="3"], [data-rank="4"])::before { box-shadow: 0 0 0 .4cqw var(--c-wall), 0 0 0 0 transparent, 0 0 0 1.4cqw var(--c-brass), 0 0 0 3.7cqw var(--c-wall), 0 0 0 4.1cqw var(--c-brass); }
 .card > * { z-index: 2; }
 .card > .card-doll { z-index: 1; }
 /* small enough that no hat or item reaches the texts; scripts/check_card.py measures it */
@@ -186,6 +187,7 @@
 .g-acts .g-btn { min-width: 170px; }
 .g-acts .g-plain { min-height: 48px; }
 .g-who { max-width: 400px; margin: 0 auto 1.1rem; text-align: center; text-wrap: balance; }
+.g-who strong { display: block; font: 900 1.25rem/1.4 var(--news); color: var(--g-wine); }
 .g-who p { font: 700 1.2rem/1.4 var(--news); }
 .g-who .g-common { font: 400 1rem/1.5 'Open Sans', sans-serif; color: var(--g-soft); margin-top: .3rem; }
 .g-who .g-link { display: inline-block; }

@@ -20,6 +20,7 @@ LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
 # Same colours as .card in assets/game/game.css.
 WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
+LEGEND = "#1c2347"
 SUN, CREAM, BRASS = "#f3d9a0", "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתה חי את ההיסטוריה?"
 
@@ -82,16 +83,16 @@ def main():
     for old in [*PAGES.glob("*.html"), *SHARE.glob("*.jpg")]:
         old.unlink()
     for c in cast:
-        slug, name = c["id"], c["name"]
-        im = backdrop(WALLS[c["place"]], 300, 270 if c["rank"] == 3 else 285, c["rank"] == 3)
+        slug, name, was = c["id"], c["name"], "ב-1926 הייתי הרוח של" if c.get("ghost") else "ב-1926 הייתי"
+        im = backdrop(LEGEND if c["rank"] == 4 else WALLS[c["place"]], 300, 270 if c["rank"] > 2 else 285, c["rank"] > 2)
         put(im, doll(c), 660, -62, -12)
         d = ImageDraw.Draw(im)
-        line(d, "ב-1926 הייתי", 895, 205, 44, CREAM, 700)
+        line(d, was, 895, 205, 44, CREAM, 700)
         line(d, name, 895, 300, 112, CREAM, width=520)
         signature(im, 895, 405)
         im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
         front = {
-            "layout": "game-result", "title": f"ב-1926 הייתי {name}. ומי אתם?", "character_id": slug,
+            "layout": "game-result", "title": f"{was} {name}. ומי אתם?", "character_id": slug,
             "description": "14 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
             "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
             "body_class": "game-page", "robots": "noindex, follow", "ads": False,

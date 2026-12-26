@@ -7,6 +7,7 @@ Needs Blender as a Python module, which is not a dependency of the site itself:
     pip install bpy pillow
     python scripts/game_art/render.py                 # everything
     python scripts/game_art/render.py head-a item-    # only layers whose name starts with these
+    python scripts/game_art/render.py --missing       # only layers that have no picture yet
 
 Writes WebP files to assets/game/layers, and small portraits of the items to assets/game/items.
 """
@@ -96,9 +97,13 @@ def render(name, show, shadow, cut, samples):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    missing = "--missing" in args
+    args = [a for a in args if a != "--missing"]
     samples = int(args.pop(0)) if args and args[0].isdigit() else 40
     for name, *spec in jobs():
         if args and not any(name.startswith(a) for a in args):
+            continue
+        if missing and (OUT / f"{name}.webp").exists():
             continue
         t = time.time()
         render(name, *spec, samples)

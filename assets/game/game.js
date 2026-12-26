@@ -19,8 +19,10 @@
   // 15% more for a streak. STAGES are the scores at which the questions get harder. A perfect, instant
   // round (4 easy, 5 medium, 5 hard) is exactly 1,000.
   var WORTH = { 1: 50, 2: 75, 3: 100 }, STAGES = [175, 520], LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
-  // From these scores the character is one of the middle ones, or one of the four rare ones.
+  // From these scores the character is one of the middle ones, or one of the rare ones.
   var RANKS = [390, 860];
+  // Chance of a legendary character instead, by the score. Rare for everyone, but playing well helps.
+  var LEGEND = [[860, 0.12], [390, 0.04], [0, 0.01]];
 
   // Chance that the next question is about something the doll can wear, as long as it has room for more.
   var ITEMS = 0.85;
@@ -150,12 +152,12 @@
 
   /* The score decides how rare the character is. Which one: what the player knows, the picture,
      the personal question, and how they played (quick, slow and careful, or easy to fool).
-     gender: of the doll the player chose. */
+     gender: m, f, or any. */
   function pickCharacter(cast, t, gender) {
     var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
+    if (Math.random() < LEGEND.filter(function (l) { return score >= l[0]; })[0][1]) rank = 4;
     function fit(c) {
       var f = 1.3 * fondness(t, c.place) + (t.photo && t.photo.place === c.place ? 0.45 : 0) + Math.random() * 0.25;
-      if (rank === 3) return f;
       if (c.mood === t.mood) f += 0.9;
       if (c.mood === 'bold' && pace < 5) f += 0.2;
       if (c.mood === 'careful' && pace > 9) f += 0.2;
@@ -163,7 +165,7 @@
       if (c.mood === 'social' && t.longest > 4) f += 0.15;
       return f;
     }
-    return cast.filter(function (c) { return c.rank === rank && c.g === gender; }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
+    return cast.filter(function (c) { return c.rank === rank && (gender === 'any' || c.g === gender); }).map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
   /* What the player and the character really have in common, or ''. */
@@ -184,7 +186,7 @@
   if (!root) return;
   var data = JSON.parse(document.getElementById('game-data').textContent);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo;
+  var ui = {}, doll, stop, at, tally, log, prize, player, clock = null, shot = null, logo;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
@@ -252,16 +254,17 @@
     halt();
     root.className = 'g';
     var row = el('div', 'g-pick');
-    [['a', 'בן עם תלתלים'], ['b', 'בת עם צמות'], ['c', 'בן עם שיער חום'], ['d', 'בת עם שיער קצר']].forEach(function (f) {
-      var d = GameDoll(base, f[0]), b = button('g-face', undefined, function () { start(f[0]); });
-      b.setAttribute('aria-label', f[1]);
-      b.append(d.el);
+    [['m', 'בן', 'ac'], ['f', 'בת', 'bd']].forEach(function (f) {
+      var face = shuffle(f[2].split(''))[0], b = button('g-face', undefined, function () { start(face, f[0]); });
+      b.append(GameDoll(base, face).el, el('b', '', f[1]));
       row.append(b);
     });
-    screen.replaceChildren(el('h1', 'g-title', 'עד כמה אתה חי את ההיסטוריה?'), row, el('p', 'g-hint', 'בחרו דמות'));
+    screen.replaceChildren(el('h1', 'g-title', 'עד כמה אתה חי את ההיסטוריה?'), row, button('g-plain', 'לא משנה לי', function () { start(shuffle(['a', 'b', 'c', 'd'])[0], 'any'); }));
   }
 
-  function start(face) {
+  /* who: m, f, or any. It decides who the player can turn out to be. */
+  function start(face, who) {
+    player = who;
     doll = GameDoll(base, face);
     tally = newTally();
     at = 0; log = []; shot = null; prize = null;
@@ -284,7 +287,7 @@
       el('div', 'g-top', undefined, el('div', 'g-bar', undefined, ui.bar), ui.score, ui.found),
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
-    track('game_start');
+    track('game_start', { player: player });
     window.scrollTo(0, 0);
     ask();
   }
@@ -412,6 +415,8 @@
   // ---- the end ----
 
   /* The same poster as picture() below, so a screenshot is as good as the download. */
+  function was(c) { return c.ghost ? 'ב-1926 הייתי הרוח של' : 'ב-1926 הייתי'; }
+
   function poster(c, score) {
     ui.count = el('b', '', '0');
     logo = el('img');
@@ -420,7 +425,7 @@
     var card = el('article', 'card', undefined,
       el('p', 'card-score', undefined, ui.count, el('small', '', 'נקודות')), el('div', 'card-site', undefined, logo, el('span', '', 'חדשות', el('br'), 'מלפני מאה')),
       el('div', 'card-doll', undefined, doll.el),
-      el('div', 'card-foot', undefined, el('small', '', 'ב-1926 הייתי'), el('h1', '', c.name), el('span', '', 'milifney100.com/game')));
+      el('div', 'card-foot', undefined, el('small', '', was(c)), el('h1', '', c.name), el('span', '', 'milifney100.com/game')));
     GameDoll.fit(card.querySelector('h1'));
     card.dataset.place = c.place;
     card.dataset.rank = c.rank;
@@ -441,7 +446,7 @@
   }
 
   function finish() {
-    var c = pickCharacter(data.characters, tally, doll.gender), score = total(tally), card = poster(c, score);
+    var c = pickCharacter(data.characters, tally, player), score = total(tally), card = poster(c, score);
     root.className = 'g is-end';
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
@@ -468,7 +473,7 @@
 
   /* Who this was, why them, and the story about them. */
   function who(c) {
-    var common = inCommon(c, tally), box = el('section', 'g-who', undefined, el('p', '', c.line)), url = data.links[c.post];
+    var common = inCommon(c, tally), box = el('section', 'g-who', undefined, c.rank === 4 && el('strong', '', 'דמות אגדית! נדיר מאוד לקבל אותה.'), el('p', '', c.line)), url = data.links[c.post];
     if (common) box.append(el('p', 'g-common', 'המשותף לכם: ' + common + '.'));
     if (url) {
       var a = anchor('g-link', 'לידיעה על ' + c.name, url, true);
@@ -508,7 +513,8 @@
 
   /* Reuses the navbar's own social links and newsletter window. */
   function follow() {
-    var icons = el('div', 'g-icons'), her = doll.gender === 'f';
+    var icons = el('div', 'g-icons');
+    var words = { m: ['רוצה', 'מעודכן', 'מוזמן'], f: ['רוצה', 'מעודכנת', 'מוזמנת'], any: ['רוצים', 'מעודכנים', 'מוזמנים'] }[player];
     [].forEach.call(document.querySelectorAll('.navbar-social-links a'), function (a) {
       var copy = a.cloneNode(true);
       copy.className = '';
@@ -518,10 +524,13 @@
     var mail = button('g-plain', 'ניוזלטר', function () { track('game_follow', { where: 'newsletter' }); document.getElementById('btn-newsletter').click(); });
     var give = anchor('g-plain', 'תמיכה במיזם', base + 'support/');
     give.addEventListener('click', function () { track('game_follow', { where: 'support' }); });
-    return el('section', 'g-follow', undefined, el('h2', '', her ? 'רוצה להישאר מעודכנת בכל מה שקורה ב-1927?' : 'רוצה להישאר מעודכן בכל מה שקורה ב-1927?'), el('p', '', her ? 'מוזמנת לעקוב אחרינו:' : 'מוזמן לעקוב אחרינו:'), icons, el('div', 'g-pair', undefined, mail, give));
+    return el('section', 'g-follow', undefined, el('h2', '', words[0] + ' להישאר ' + words[1] + ' בכל מה שקורה ב-1927?'), el('p', '', words[2] + ' לעקוב אחרינו:'), icons, el('div', 'g-pair', undefined, mail, give));
   }
 
   // ---- sharing: a clean picture and a link ----
+
+  // Where the stars behind a legendary character are, in percents. The same ones are in game.css.
+  var STARS = [[8, 27], [5, 60], [18, 19], [50, 5], [42, 6], [66, 9], [82, 19], [94, 30], [95, 62], [4, 42], [96, 46]];
 
   /* Every measure here is the CSS one (.card in game.css) times 10.8. */
   function picture(c, score) {
@@ -540,7 +549,11 @@
         for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 575); x.arc(540, 575, 1300, a, a + Math.PI / 24); x.fill(); }
       }
       x.fillStyle = get('--c-sun'); x.beginPath(); x.arc(540, 575, 400, 0, 7); x.fill();
-      if (c.rank === 3) {
+      if (c.rank === 4 && !prize) {
+        x.fillStyle = get('--c-on');
+        STARS.forEach(function (s) { x.beginPath(); x.arc(s[0] * 10.8, s[1] * 13.5, 5, 0, 7); x.fill(); });
+      }
+      if (c.rank > 2) {
         x.strokeStyle = get('--c-brass'); x.lineWidth = 14; x.beginPath(); x.arc(540, 575, 422, 0, 7); x.stroke();
         x.lineWidth = 4; x.beginPath(); x.arc(540, 575, 444, 0, 7); x.stroke();
       }
@@ -558,7 +571,7 @@
       if (logo.naturalWidth) x.drawImage(logo, 924, 36, 96, 96);
       write('חדשות', 38, 700, get('--c-on'), 906, 78, 'right');
       write('מלפני מאה', 38, 700, get('--c-on'), 906, 118, 'right');
-      write('ב-1926 הייתי', 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
+      write(was(c), 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
       write(c.name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
       if (prize) write('עם ' + prize.name, 54, 900, get('--c-find'), W / 2, 1250, 'center', 980);
       write('milifney100.com/game', 34, 700, get('--c-soft'), W / 2, prize ? 1314 : 1296, 'center');
@@ -578,7 +591,7 @@
   }
 
   function send(c, score, b) {
-    var msg = { text: 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ב-1926 הייתי ' + c.name + ', מה אתם הייתם?\nmilifney100.com/game' };
+    var msg = { text: (c.ghost || player === 'any' ? '' : 'אם הייתי ' + (player === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מה אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
     function copy() {
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });

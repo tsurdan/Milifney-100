@@ -16,7 +16,7 @@ SITE = "https://milifney100.com"
 PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
 MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
 TOPIC = {"world": "עולם", "yishuv": "יישוב", "city": "תל אביב", "spirit": "תרבות ורוח"}
-RANK = {1: "ציון נמוך", 2: "ציון בינוני", 3: "ציון גבוה: דמויות נדירות"}
+RANK = {1: "ציון נמוך", 2: "ציון בינוני", 3: "ציון גבוה: דמויות נדירות", 4: "אגדיות: נדירות מאוד, בהגרלה"}
 TIER = ["", "נדיר", "אגדי"]
 LOOK = {"color": "צבע", "bw": "שחור לבן"}
 e = html.escape
@@ -75,7 +75,7 @@ def main():
     def figure(c):
         story = f'<small>{post_link(c)}</small>' if c.get("post") else ""
         return (f'<figure><div data-face="{c["face"]}" data-character="{c["id"]}"></div>'
-                f'<figcaption>{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
+                f'<figcaption>{"הרוח של " if c.get("ghost") else ""}{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
 
     dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(c) for c in cast if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(
