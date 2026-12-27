@@ -200,7 +200,8 @@ curiosities:
   - adolf-hitler
   - tel-aviv
   - benito-mussolini
-  stories: []
+  stories:
+  - fascist-italy
 jerusalem:
   entities:
   - jerusalem
