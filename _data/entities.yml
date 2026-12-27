@@ -134,6 +134,11 @@ david:
   type: person
   count: 2
   page: false
+hirohito:
+  name: הירוהיטו
+  type: person
+  count: 2
+  page: false
 samaria:
   name: השומרון
   type: place
@@ -211,11 +216,6 @@ donoghue:
   page: false
 dan:
   name: דן
-  type: person
-  count: 1
-  page: false
-hirohito:
-  name: הירוהיטו
   type: person
   count: 1
   page: false
