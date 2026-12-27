@@ -186,6 +186,24 @@ def skullcap(col):
     blob((0, 0.12, Z + 0.76), (1.66, 1.5, 0.5), col, p=2.6)
 
 
+def beret(col):
+    blob((0.14, 0.06, Z + 0.86), (2.4, 2.1, 0.6), col, p=2.2, rot=(0, 9, 0))
+    tube([(0.12, 0.04, Z + 1.12), (0.15, 0.04, Z + 1.28)], 0.05, col)
+
+
+def turban(cap_col, wrap):
+    """The hat of a Sephardi chief rabbi."""
+    blob((0, 0.08, Z + 0.9), (1.9, 1.75, 0.74), cap_col, p=2.8)
+    for k in range(3):
+        ring((0, 0.05, Z + 0.54 + 0.13 * k), 1.12 - 0.03 * k, 0.12, wrap, (4 - 4 * k, 0, 0))
+
+
+def bow(x, z, col, size=1.0):
+    for s in (-1, 1):
+        blob((x + s * 0.17 * size, -0.66, z), (0.32 * size, 0.18, 0.26 * size), col, rot=(0, s * -16, 0))
+    blob((x, -0.72, z), (0.14 * size, 0.14, 0.14 * size), col, seg=24)
+
+
 def keffiyeh():
     blob((0, 0.24, Z + 0.22), (2.44, 1.8, 1.72), "white", p=2.9)
     for s in (-1, 1):
@@ -291,13 +309,6 @@ def cigar():
 LOOKS = {
     "golda": ("brown", lambda: bun(BROWN, top=False)),
     "yanait": ("ink", lambda: (bob(DARK, waves=True, top=False), cast.hat_grower())),
-    "chanel": ("ink", lambda: (bob(DARK, top=False), cloche("cream", "ink"))),
-    "montessori": ("brown", lambda: updo(GREY, 0.95)),
-    "elsa": ("brown", lambda: updo("#a08d7c", 1.12)),
-    "elena": ("ink", lambda: (updo(DARK), tiara("sky", 7))),
-    "baker": ("ink", lambda: (blob((0, 0.12, Z + 0.24), (2.14, 1.8, 1.5), clay("ink", "shiny"), p=3), fringe_curl(clay("ink", "shiny")),
-                              [blob((s * 1.06, -0.42, Z - 0.46), (0.2, 0.2, 0.3), brass()) for s in (-1, 1)])),
-    "kahlo": ("ink", lambda: (parted(DARK), flowers("red", "pink", "red", "orange", "red"), brows("ink", 0.06), tube([(-0.26, -0.94, Z + 0.28), (0, -0.95, Z + 0.24), (0.26, -0.94, Z + 0.28)], 0.045, "ink"))),
     "devorah": ("ink", lambda: bob(DARK)),
     "bengurion": ("ink", lambda: (bald("#6b625b", 0.62), brows("#4d4540"))),
     "benzvi": ("brown", lambda: (part(BROWN), specs("ink"), stache(BROWN, 0.42, 0.1), goatee(BROWN))),
@@ -309,7 +320,6 @@ LOOKS = {
                                   blob((0, 0.05, Z + 0.86), (2.3, 1.94, 0.6), "ink", p=3), ring((0, 0.04, Z + 0.64), 1.07, 0.1, "ink"), gear((0, -1.03, Z + 0.86), 0.2, rot=(86, 0, 0)))),
     "stalin": ("ink", lambda: (swept(DARK, 1.15), brows("ink"), stache(DARK, 0.52, 0.13, -0.1))),
     "gandhi": ("brown", lambda: (specs("ink", 0.34), stache(SILVER, 0.36, 0.08), [blob((s * 1.12, 0.02, Z - 0.1), (0.2, 0.42, 0.5), "skin3") for s in (-1, 1)])),
-    "chaplin": ("ink", lambda: (cast.hair("curls", DARK), toothbrush("ink"), brows("ink", 0.06), bowler("ink", "charcoal"))),
     "houdini": ("ink", lambda: (cap(DARK), brows("ink"), [blob((s * 0.54, -0.5, Z + 0.78), (1.1, 0.86, 0.56), DARK, rot=(0, s * 16, 0), lump=0.04) for s in (-1, 1)],
                                 [blob((s * 1.06, -0.2, Z + 0.26), (0.36, 0.5, 0.7), DARK, lump=0.04) for s in (-1, 1)])),
     "monet": ("brown", lambda: (bald(WHITE), beard(WHITE, 0.72, 1.06), stache(WHITE, 0.5, 0.12), cast.hat_brimmed("cream", "tan", 1.4))),
@@ -317,10 +327,6 @@ LOOKS = {
     "shochat": ("brown", lambda: (braids(BROWN), cast.hat_guard())),
     "szold": ("brown", lambda: bun(WHITE)),
     "ticho": ("brown", lambda: (bun(AUBURN, top=False), ring((0, 0.03, Z + 0.52), 1.13, 0.11, "teal", (6, 0, 0)))),
-    "montagu": ("brown", lambda: (part("#6b5a4c", 1, 1.1), specs())),
-    "woolf": ("brown", lambda: (parted("#6b4a38"), blob((0, 0.75, Z - 0.35), (1.5, 0.7, 0.8), "#6b4a38"), [blob((s * 1.1, 0.1, Z - 0.34), (0.42, 0.7, 0.6), "#6b4a38") for s in (-1, 1)])),
-    "ederle": ("brown", swim_cap),
-    "keller": ("brown", lambda: updo("#7a4b30", 0.92)),
     "rovina": ("ink", lambda: (braids(DARK), blob((0, 0.24, Z + 0.4), (2.4, 1.76, 1.5), "white", p=2.8))),
     "jabotinsky": ("brown", lambda: (part(DARK, -1, 0.9), specs(r=0.32))),
     "plumer": ("brown", lambda: (part(WHITE, top=False), stache(WHITE, 0.56, 0.15, -0.12), plumes())),
@@ -328,74 +334,69 @@ LOOKS = {
     "rutenberg": ("brown", lambda: (part("#6b625b", 1, 0.9), specs("ink", 0.35), stache("#6b625b", 0.34, 0.09))),
     "bialik": ("brown", lambda: (bald("#7a5c48", 0.24), brows("brown", 0.06), stache("#7a5c48", 0.34, 0.08))),
     "freud": ("brown", lambda: (part(SILVER, 1, 0.85), specs("ink", 0.34), beard(WHITE, 0.16, 0.98), stache(WHITE, 0.42, 0.1))),
-    "marconi": ("brown", lambda: part(BROWN, -1, 0.75)),
     "weizmann": ("brown", lambda: (bald("#3a2c25", 0.22), stache("#3a2c25", 0.4, 0.09, 0.03), goatee("#3a2c25", 0.18))),
-    "byrd": ("brown", lambda: (cast.hat_explorer(), blob((-0.1, -0.72, Z + 0.7), (1.3, 0.42, 0.3), "#9a6a3c", p=2.4, rot=(0, -8, 0)))),
     "trotsky": ("ink", lambda: (wild(DARK, 0.85), specs(steel(), 0.32), stache(DARK, 0.44, 0.09, 0.05), goatee(DARK, 0.2))),
     "ataturk": ("#c0935a", lambda: (part("#c0935a", top=False), brows("#a87c46", 0.07), kalpak("charcoal"))),
     "kook": ("brown", lambda: (beard(SILVER, 0.6, 1.02), stache(SILVER, 0.44, 0.1), fur_hat("#5a3a28"), [blob((s * 1.08, -0.3, Z - 0.05), (0.26, 0.4, 0.8), SILVER) for s in (-1, 1)])),
     "tchernichovsky": ("ink", lambda: (cast.hair("curls", "#33241d"), stache("#33241d", 0.54, 0.11, 0.05, -0.03))),
     "rachel": ("brown", lambda: (bob("#5b3b29", waves=True), ring((0, 0.03, Z + 0.5), 1.13, 0.09, "sky", (6, 0, 0)))),
-    "curie": ("brown", lambda: (updo("#a49a90", 0.95), blob((0.1, 0.0, Z + 1.24), (0.8, 0.7, 0.5), "#a49a90", lump=0.05))),
-    "marie": ("brown", lambda: (parted("#b98a4e"), blob((0, 0.42, Z - 0.1), (2.6, 1.0, 2.2), "white", p=2.7), tiara("teal", 9, 1.25),
-                                [blob((s * 1.12, -0.5, Z - 0.42 - 0.2 * k), (0.2, 0.2, 0.2), clay("white", "shiny"), seg=24) for s in (-1, 1) for k in (0, 1)])),
     "christie": ("brown", lambda: (bob("#8a5a38", waves=True, top=False), cloche("wine", "mustard"))),
     "rothschild": ("brown", lambda: (bald(WHITE), beard(WHITE, 0.22), stache(WHITE, 0.46, 0.11, 0.04), topper("ink", "charcoal"))),
     "edison": ("brown", lambda: (part(WHITE, 1, 1.15), brows(SILVER, 0.085))),
     "churchill": ("brown", lambda: (bald("#b0785a", 0.24), brows("#b0785a", 0.05), bowler("ink", "charcoal"), cigar())),
     "einstein": ("brown", lambda: (wild(WHITE, 1.1), brows("#6b625b", 0.07), stache("#a39c93", 0.44, 0.12))),
     # ---- the second fifty ----
-    "maimon": ("brown", lambda: bun("#5c4030", top=False)),
     "raab": ("ink", lambda: (swept(DARK, 0.9), [blob((s * 1.1, 0.0, Z - 0.3), (0.5, 0.8, 0.8), DARK, lump=0.05) for s in (-1, 1)])),
     "haskina": ("brown", lambda: (bun("#7a4b30"), blob((0.7, -0.62, Z + 0.78), (0.4, 0.24, 0.3), "red"), blob((0.98, -0.5, Z + 0.66), (0.4, 0.24, 0.3), "red"))),
     "kipnis": ("ink", lambda: (bob("#3a2620", waves=True), tube([(-1.0, -0.5, Z + 0.5), (0, -1.0, Z + 0.56), (1.0, -0.5, Z + 0.5)], 0.05, brass()))),
-    "lenglen": ("ink", lambda: (bob(DARK), headband("orange"), blob((0, -1.12, Z + 0.54), (0.26, 0.1, 0.26), clay("white", "shiny")))),
-    "earhart": ("brown", lambda: cast.hat_pilot()),
-    "duncan": ("brown", lambda: (bob(AUBURN, waves=True), headband("cream"))),
     "katznelson": ("ink", lambda: (wild(DARK, 0.75), stache(DARK, 0.46, 0.12, -0.08))),
-    "capone": ("ink", lambda: (part(DARK, top=False), brows("ink", 0.085), cast.hat_brimmed("cream", "ink", 1.38), tube([(-0.78, -0.84, Z - 0.2), (-0.7, -0.86, Z - 0.5)], 0.022, "wine"))),
-    "disney": ("ink", lambda: (part(DARK, -1, 1.0), stache(DARK, 0.3, 0.05))),
-    "wales": ("brown", lambda: part("#d0a65a", 1, 0.9)),
-    "maisel": ("brown", lambda: (bun(BROWN), specs())),
-    "parker": ("ink", lambda: (bob("#33241d", top=False), cloche("teal", "ink"))),
-    "rubinstein": ("ink", lambda: (parted(clay("ink", "shiny")), blob((0, 0.6, Z - 0.3), (1.3, 0.9, 0.9), DARK), [blob((s * 1.08, -0.44, Z - 0.46), (0.26, 0.24, 0.34), clay("red", "shiny")) for s in (-1, 1)])),
-    "meitner": ("brown", lambda: updo("#4a3a30", 0.88)),
-    "bell": ("brown", lambda: (updo("#b06a3a", 0.85), cast.hat_digger())),
-    "pickford": ("brown", lambda: (ringlets("#e0b25a"), blob((0.72, -0.5, Z + 0.88), (0.5, 0.24, 0.36), "pink", rot=(0, 24, 0)), blob((0.3, -0.56, Z + 0.98), (0.46, 0.24, 0.34), "pink", rot=(0, -14, 0)))),
-    "pavlova": ("ink", lambda: (parted(DARK), blob((0, 0.7, Z - 0.1), (1.2, 0.8, 0.8), DARK), tiara("sky", 5, 0.7))),
-    "garbo": ("brown", lambda: (bob("#c79a5c", waves=True, top=False), cast.hat_brimmed("#6b625b", "ink", 1.38))),
     "gutman": ("brown", lambda: (part("#5b3b29", top=False), cast.hat_brimmed("yellow", "tan", 1.45))),
     "uzg": ("ink", lambda: (wild("#a8502a", 1.05), brows("#7c3a1e", 0.07))),
-    "armstrong": ("ink", lambda: (blob((0, 0.14, Z + 0.26), (2.12, 1.76, 1.48), "ink", p=3), brows("ink", 0.05))),
     "rosacohen": ("brown", lambda: (bun("#3f2b22", top=False), blob((0, 0.08, Z + 0.84), (2.3, 2.1, 0.5), "red", p=2.4, rot=(-6, 0, 0)))),
     "kagan": ("brown", lambda: (bun("#5b3b29"), specs(steel(), 0.32), blob((0, -0.06, Z + 0.86), (1.4, 1.1, 0.34), "white", p=3), blob((0, -0.66, Z + 0.86), (0.24, 0.08, 0.08), "red", p=4), blob((0, -0.66, Z + 0.86), (0.08, 0.08, 0.24), "red", p=4))),
-    "pankhurst": ("brown", lambda: (updo(GREY, 0.92), cast.hat_brimmed("#5a3f78", "green", 1.42), blob((-0.82, -0.7, Z + 1.0), (0.42, 0.24, 0.42), "white", lump=0.05))),
-    "lempicka": ("brown", lambda: (bob("#d9a94a", waves=True, top=False), blob((0, 0.16, Z + 0.36), (2.36, 1.9, 1.5), "tan", p=2.9), [blob((s * 1.12, -0.12, Z - 0.3), (0.32, 0.7, 0.7), "tan", p=2.8) for s in (-1, 1)])),
-    "roosevelt": ("brown", lambda: (updo("#8a6a4c", 0.82), headband("navy"))),
-    "davidneel": ("ink", lambda: (braids("#2f2622"), fur_hat("#7a4a2c"))),
-    "mead": ("brown", lambda: (bob("#6b4a38"), specs())),
-    "okeeffe": ("ink", lambda: (swept("#332a26", 0.7), blob((0, 0.8, Z - 0.1), (1.0, 0.7, 0.8), "#332a26"), cast.hat_brimmed("ink", "charcoal", 1.46))),
     "allenby": ("brown", lambda: (part(SILVER, top=False), brows(SILVER, 0.075), stache(SILVER, 0.44, 0.11, -0.04), peaked(KHAKI, "wine"))),
     "balfour": ("brown", lambda: (bald(WHITE, 0.36), stache(WHITE, 0.52, 0.13, -0.12), specs(r=0.31))),
-    "gershwin": ("ink", lambda: (part(clay("ink", "shiny"), 1, 0.7), brows("ink", 0.065))),
-    "gaudi": ("brown", lambda: (bald(WHITE, 0.4), beard(WHITE, 0.24), stache(WHITE, 0.42, 0.1), cast.hat_brimmed("ink", "charcoal", 1.36))),
-    "hirohito": ("ink", lambda: (part(DARK, -1, 0.7), specs(r=0.32), stache(DARK, 0.28, 0.06))),
-    "amundsen": ("brown", lambda: (cast.hat_explorer(), brows(SILVER, 0.07), stache(SILVER, 0.5, 0.11, 0.05), tube([(0.12, -0.88, Z - 0.1), (0, -1.12, Z - 0.26), (-0.1, -0.92, Z - 0.3)], 0.08, "skin1"))),
-    "picasso": ("ink", lambda: (tube([(-0.4, -0.8, Z + 0.86), (0.2, -0.95, Z + 0.7), (0.72, -0.86, Z + 0.62)], 0.14, DARK), cap(DARK), part(DARK, -1, 0.9), brows("ink", 0.08))),
-    "milne": ("brown", lambda: (part("#b58a52", 1, 0.85), tube([(0.18, -0.92, Z - 0.5), (0.4, -1.2, Z - 0.6)], 0.05, "brown"), blob((0.44, -1.24, Z - 0.52), (0.2, 0.2, 0.26), "brown"))),
     "aaronsohn": ("brown", lambda: updo("#a8683a", 0.98)),
-    "hatshepsut": ("ink", lambda: (nemes("white", "wine"), brows("ink", 0.05), goatee(clay("navy", "shiny"), 0.2))),
-    "luxemburg": ("ink", lambda: (updo("#2f2622", 0.95), cast.hat_brimmed("wine", "ink", 1.36))),
-    "elizabeth": ("brown", lambda: (bonnet("white", "sky"), baby_curl("#d9b060"), tiara("sky", 5, 0.6))),
-    "monroe": ("brown", lambda: (bonnet("pink", "red"), baby_curl("#efd080"), blob((-0.52, -0.9, Z - 0.42), (0.07, 0.05, 0.07), "ink", seg=20))),
-    "anastasia": ("brown", lambda: (ringlets("#a8683a"), tiara("red", 9, 0.95), blob((0, 0.5, Z - 0.1), (2.5, 0.8, 1.9), "white", p=2.8))),
     "herzl": ("ink", lambda: (part(DARK, 1, 1.05), brows("ink", 0.07), beard(DARK, 0.8, 0.98), stache(DARK, 0.42, 0.1))),
     "benavi": ("ink", lambda: (part(DARK, 1, 1.1), brows("ink", 0.06), stache(DARK, 0.4, 0.08, 0.05), specs(r=0.31))),
     "scholem": ("ink", lambda: (part(DARK, -1, 0.8), brows("ink", 0.065), [blob((s * 1.17, -0.08, Z - 0.06), (0.26, 0.46, 0.6), "skin1") for s in (-1, 1)])),
     "tutankhamun": ("ink", lambda: (nemes(brass(), "navy"), brows("ink", 0.05), goatee(clay("navy", "shiny"), 0.4),
                                     [tube([(s * 0.7, -0.86, Z - 0.1), (s * 0.98, -0.72, Z - 0.06)], 0.035, "ink") for s in (-1, 1)])),
-    "lenin": ("brown", lambda: (bald("#8a5a38", 0.24), brows("#8a5a38", 0.06), stache("#8a5a38", 0.38, 0.09), goatee("#8a5a38", 0.14), blob((0, 0.08, Z + 0.86), (2.3, 2.08, 0.54), "charcoal", p=2.5, rot=(-7, 0, 0)), blob((0, -1.0, Z + 0.66), (1.4, 0.66, 0.14), "ink", p=2.5, rot=(14, 0, 0)))),
     "kafka": ("ink", lambda: (parted(DARK), brows("ink", 0.075), [blob((s * 1.16, -0.1, Z - 0.1), (0.24, 0.44, 0.56), "skin1") for s in (-1, 1)])),
+    # ---- the people of the yishuv ----
+    "goldberg": ("ink", lambda: (bob("#33241d", waves=True), beret("teal"))),
+    "zelda": ("brown", lambda: (braids("#5b3b29"), [bow(s * 1.0, Z - 1.5, "sky") for s in (-1, 1)])),
+    "senesh": ("brown", lambda: (bob("#6b4630"), bow(0.62, Z + 0.86, "red", 1.5))),
+    "damari": ("ink", lambda: (ringlets(DARK), ring((0, 0.03, Z + 0.5), 1.14, 0.1, "wine", (6, 0, 0)), [blob((0.24 * k, -1.08 + 0.05 * abs(k), Z + 0.46), (0.14, 0.08, 0.18), brass(), seg=20) for k in range(-3, 4)])),
+    "alterman": ("ink", lambda: (part(DARK, 1, 0.75), brows("ink", 0.06), [blob((s * 1.15, -0.06, Z - 0.08), (0.24, 0.42, 0.54), "skin1") for s in (-1, 1)])),
+    "shlonsky": ("ink", lambda: (swept("#3a2c25", 1.35), [blob((s * 1.1, -0.1, Z + 0.5), (0.5, 0.7, 0.7), "#3a2c25", lump=0.05) for s in (-1, 1)], brows("ink", 0.08))),
+    "agnon": ("brown", lambda: (bald("#6b5a4c", 0.28), blob((0, 0.1, Z + 0.8), (2.0, 1.8, 0.66), "ink", p=2.8), brows("#6b5a4c", 0.06))),
+    "rubin": ("ink", lambda: (cast.hair("curls", "#2a201b"), brows("ink", 0.085))),
+    "agadati": ("ink", lambda: (part(clay("ink", "shiny"), -1, 0.8), brows("ink", 0.07), ring((-1.08, -0.2, Z - 0.42), 0.12, 0.035, brass(), (0, 90, 0)))),
+    "dayan": ("brown", lambda: (part("#7a4b30", 1, 0.9, top=False), cast.hat_pioneer(), blob((0.3, -0.92, Z + 0.4), (0.5, 0.24, 0.24), "#7a4b30", rot=(0, 14, 0)))),
+    "rabin": ("brown", lambda: cast.hair("wave", "#c8854a")),
+    "eshkol": ("ink", lambda: (part("#2f2622", 1, 0.8), brows("ink", 0.08), specs("ink", 0.36))),
+    "zaid": ("ink", lambda: (keffiyeh(), stache("#4a3326", 0.56, 0.13, -0.12), brows("#4a3326", 0.075))),
+    "sadeh": ("brown", lambda: (bald("#4a3a30", 0.36), beard("#4a3a30", 0.02), stache("#4a3a30", 0.42, 0.1), specs(steel(), 0.33))),
+    "ussishkin": ("brown", lambda: (bald(SILVER, 0.36), beard(SILVER, 0.16, 1.04), stache(SILVER, 0.5, 0.13), brows(GREY, 0.095))),
+    "ahadhaam": ("brown", lambda: (bald(GREY, 0.3), stache(GREY, 0.44, 0.11), goatee(GREY, 0.3), specs(r=0.31))),
+    "klausner": ("brown", lambda: (swept(GREY, 0.85), stache(GREY, 0.5, 0.12, 0.05), goatee(GREY, 0.08), specs("ink", 0.33))),
+    "uziel": ("ink", lambda: (beard("#3a2c25", 0.36), stache("#3a2c25", 0.44, 0.1), turban("ink", "navy"))),
+    "chofetzchaim": ("brown", lambda: (beard(WHITE, 0.72, 1.0), stache(WHITE, 0.44, 0.11), [blob((s * 1.08, -0.3, Z - 0.05), (0.26, 0.4, 0.8), WHITE) for s in (-1, 1)],
+                                       blob((0, 0.08, Z + 0.86), (2.36, 2.1, 0.56), "ink", p=2.5), blob((0, -1.0, Z + 0.66), (1.5, 0.6, 0.13), clay("ink", "shiny"), p=2.5, rot=(14, 0, 0)))),
+    "barilan": ("ink", lambda: (part("#3a2c25", 1, 0.7), skullcap("navy"), specs(r=0.32), stache("#3a2c25", 0.38, 0.09), goatee("#3a2c25", 0.2))),
+    "samuel": ("ink", lambda: (part("#3a2c25", -1, 0.85), brows("ink", 0.08), stache("#3a2c25", 0.48, 0.13, -0.06), [blob((s * 1.07, -0.3, Z + 0.2), (0.2, 0.36, 0.4), GREY) for s in (-1, 1)])),
+    "storrs": ("brown", lambda: (part("#8a6a4c", 1, 0.7), stache("#8a6a4c", 0.4, 0.08, 0.06), peaked("#b7a37a", "red"))),
+    "sokolow": ("brown", lambda: (stache(SILVER, 0.5, 0.11, 0.08), goatee(SILVER, 0.22), bald(SILVER, 0.3), topper("ink", "navy"))),
+    "lamdan": ("ink", lambda: (part("#2f2622", -1, 1.05), specs("ink", 0.32), brows("ink", 0.06))),
+    "melnikov": ("ink", lambda: (part("#4a3226", top=False), [blob((s * 1.1, -0.1 + 0.2 * k, Z + 0.22 - 0.2 * k), (0.44, 0.5, 0.5), "#4a3226", lump=0.05) for s in (-1, 1) for k in (0, 1)], stache("#4a3226", 0.46, 0.11), beret("wine"))),
+    "schatz": ("brown", lambda: (swept(GREY, 1.1), [blob((s * 1.1, 0.0, Z - 0.3), (0.46, 0.8, 0.8), GREY, lump=0.05) for s in (-1, 1)], beard(GREY, 0.5, 1.02), stache(GREY, 0.46, 0.12))),
+    "arlosoroff": ("ink", lambda: (part("#2a201b", 1, 0.85), specs("ink", 0.37))),
+    "vilnai": ("brown", lambda: (part("#7a4b30", top=False), cast.hat_brimmed("tan", "brown", 1.44), specs(steel(), 0.31))),
+    "yellin": ("brown", lambda: (bald(SILVER, 0.34), beard(SILVER, 0.04), stache(SILVER, 0.46, 0.12), specs(r=0.32), cast.hat_brimmed("cream", "ink", 1.34))),
+    "levinkipnis": ("brown", lambda: (cast.hair("wave", "#4a2f22"), specs(brass(), 0.36))),
+    "benyehuda": ("brown", lambda: (part("#6b4a38", 1, 0.8), specs(), stache("#6b4a38", 0.42, 0.1), goatee("#6b4a38", 0.42))),
+    "trumpeldor": ("brown", lambda: (part("#5b3b29", -1, top=False), brows("#5b3b29", 0.07), peaked("#5b5f4d", "brown"))),
 }
 
 
@@ -792,11 +793,69 @@ def beetle():
             tube([(s * 0.26, 0, z), (s * 0.5, 0, z + 0.1), (s * 0.58, 0, z - 0.1)], 0.028, "ink")
 
 
+def slingshot():
+    tube([(0, 0, -0.35), (0, 0, 0.42)], 0.07, "brown")
+    for s in (-1, 1):
+        tube([(0, 0, 0.4), (s * 0.26, 0, 0.66), (s * 0.3, 0, 1.02)], 0.065, "brown")
+        tube([(s * 0.3, -0.03, 0.98), (s * 0.14, -0.26, 0.86), (0, -0.32, 0.82)], 0.025, "red")
+    blob((0, -0.34, 0.82), (0.17, 0.1, 0.14), "tan", seg=24)
+
+
+def blue_box():
+    """The collection box of the Jewish National Fund."""
+    blob((0, 0, 0.5), (0.74, 0.44, 0.86), "#2f62a8", p=8)
+    blob((0, 0, 0.95), (0.78, 0.48, 0.08), "white", p=8)
+    blob((0, -0.02, 1.0), (0.34, 0.08, 0.04), "ink", p=6, seg=24)
+    blob((0, -0.22, 0.5), (0.5, 0.03, 0.42), "white", p=8)
+    for turn in (90, -90):
+        p = [(0.15 * math.cos(math.radians(turn + 120 * k)), -0.25, 0.5 + 0.15 * math.sin(math.radians(turn + 120 * k))) for k in range(3)]
+        for k in range(3):
+            tube([p[k], p[(k + 1) % 3]], 0.018, "#2f62a8")
+
+
+def suitcase():
+    ring((0, 0, 0.04), 0.15, 0.04, "ink", (90, 0, 0))
+    blob((0, 0, -0.34), (1.0, 0.34, 0.66), "#8a5a38", p=7)
+    for x in (-0.28, 0.28):
+        blob((x, 0, -0.34), (0.1, 0.37, 0.69), "#4a2f22", p=7)
+        blob((x, -0.19, -0.16), (0.13, 0.05, 0.11), brass(), p=5, seg=24)
+
+
+def stone_lion():
+    """A small model of the roaring lion of Tel Hai: sitting up, head thrown back."""
+    stone, mane = "#cfc5b0", "#a89a80"
+    blob((0.04, 0, 0.06), (0.96, 0.5, 0.2), "#8f8a84", p=7)
+    blob((0.16, 0, 0.4), (0.5, 0.42, 0.62), stone, rot=(0, -18, 0))
+    for s in (-1, 1):
+        tube([(-0.06, s * 0.12, 0.56), (-0.16, s * 0.13, 0.2)], 0.085, stone)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        blob((0.1 + 0.05 * math.cos(a), 0.26 * math.sin(a), 0.9 + 0.3 * math.cos(a)), (0.36, 0.3, 0.32), mane, lump=0.05, seg=32)
+    blob((-0.08, 0, 0.94), (0.42, 0.42, 0.44), stone)
+    blob((-0.3, 0, 1.08), (0.34, 0.3, 0.16), stone, rot=(0, 26, 0))
+    blob((-0.24, 0, 0.78), (0.28, 0.26, 0.1), stone, rot=(0, -24, 0))
+    blob((-0.28, 0, 0.93), (0.22, 0.26, 0.2), "#7a2f2a", seg=24)
+    blob((-0.46, 0, 1.16), (0.1, 0.16, 0.09), "ink", seg=24)
+    blob((-0.2, -0.2, 1.12), (0.07, 0.05, 0.07), "ink", seg=20)
+    tube([(0.38, 0, 0.2), (0.56, 0, 0.42), (0.48, 0, 0.7)], 0.045, stone)
+    blob((0.47, 0, 0.76), (0.15, 0.14, 0.19), mane, seg=24)
+
+
+def dreidel():
+    tube([(0, 0, 0.92), (0, 0, 1.2)], 0.055, "tan")
+    blob((0, 0, 0.62), (0.62, 0.62, 0.62), "red", p=7, rot=(0, 0, 28))
+    lathe((0, 0, 0.0), [(0, 0), (0.08, 0.06), (0.36, 0.34), (0, 0.36)], "red")
+    for x, col in ((-0.13, "yellow"), (0.13, "yellow")):
+        tube([(x - 0.04, -0.4, 0.78), (x - 0.04, -0.41, 0.5)], 0.035, col)
+    tube([(-0.2, -0.39, 0.78), (0.13, -0.42, 0.78)], 0.035, "yellow")
+
+
 HOLD = {n: cast._up(fn, **k) for n, fn, k in (
     ("iris", lambda: bloom("#3b2450", "yellow", 5, 0.4), {}), ("chrysanthemum", lambda: bloom("yellow", "mustard", 12, 0.3), {}),
     ("drum", drum, {}), ("notes", notes, {}), ("racket", racket, {}), ("clapper", clapper, {}), ("swan", swan, {}), ("lipstick", lipstick, {}), ("atom", atom, {}), ("trumpet", trumpet, {}),
     ("flagred", flag_red, dict(scale=0.9)), ("placard", placard, dict(scale=0.9)), ("stetho", stetho, {}), ("wheel", wheel, {}), ("key", key, {}), ("tower", tower, {}), ("airship", airship, dict(scale=0.9)),
     ("bear", bear, dict(scale=0.95)), ("pigeon", pigeon, {}), ("ankh", ankh, {}), ("rattle", rattle, {}), ("egg", egg, {}), ("beetle", beetle, dict(scale=0.9)),
+    ("slingshot", slingshot, {}), ("bluebox", blue_box, {}), ("suitcase", suitcase, {}), ("stonelion", stone_lion, {}), ("dreidel", dreidel, {}), ("hammer", cast._hammer, {}),
     ("scissors", scissors, {}), ("blocks", blocks, {}), ("flower", flower, {}), ("car", car, {}), ("megaphone", megaphone, {}), ("pipe", pipe, {}), ("staff", staff, {}),
     ("cuffs", cuffs, {}), ("banner", banner, dict(scale=0.9)), ("ball", ball, dict(scale=0.95)), ("pawn", pawn, {}), ("cigar", cigar_up, {}), ("mast", mast, {}), ("cup", cup, {}),
     ("milk", milk, {}), ("lighthouse", lighthouse, {}), ("flask", flask, {}), ("bulb", rare.bulb, {}), ("cane", rare.cane, {}), ("hourglass", rare.hourglass, dict(dz=0.12)), ("spyglass", rare.spyglass, {}),

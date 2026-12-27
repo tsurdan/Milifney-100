@@ -1,13 +1,13 @@
 /* A living clay doll, stacked from the transparent layers in assets/game/layers.
  *
- *   var doll = GameDoll('/', 'a');      // b a girl, c a boy
+ *   var doll = GameDoll('/', 'a');      // faces: a, b, c, d
  *   doll.give('suitcase');              // it puts the thing on
  *   doll.dress(character);              // from _data/game_characters.yml: becomes that person, head and all
  */
 (function () {
   'use strict';
 
-  var FEMALE = { b: 1 };
+  var FEMALE = { b: 1, d: 1 };
   var SLOTS = {
     basket: 'hand', honey: 'hand', violin: 'hand', bottle: 'hand', pizza: 'hand', tarbush: 'hand', handcuffs: 'hand',
     medal: 'neck', compass: 'neck', monocle: 'face', glasses: 'face',

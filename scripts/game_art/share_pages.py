@@ -93,7 +93,7 @@ def main():
         im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
         front = {
             "layout": "game-result", "title": f"{was} {name}. ומי אתם?", "character_id": slug,
-            "description": "14 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
+            "description": "12 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
             "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
             "body_class": "game-page", "robots": "noindex, follow", "ads": False,
         }
@@ -101,15 +101,16 @@ def main():
             "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=1000) + "---\n", encoding="utf-8", newline="\n")
     by = {c["id"]: c for c in cast}
     im = backdrop(WALLS["world"], 330, 300)
-    put(im, doll(by["chaplin"]), 540, -88, 80)
-    put(im, doll(by["kahlo"]), 540, 168, 80)
+    # people of the yishuv: this is an Israeli game
+    put(im, doll(by["golda"]), 510, 196, 100)
+    put(im, doll(by["bialik"]), 510, -100, 100)
     d = ImageDraw.Draw(im)
     line(d, "עד כמה אתם חיים", 920, 255, 80, CREAM, width=450)
     line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)
     signature(im, 920, 440)
     im.save(SHARE / "game.jpg", quality=86, optimize=True)
     # the doll on the home page strip
-    doll(by["chaplin"]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)
+    doll(by["golda"]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)
     print("done")
 
 

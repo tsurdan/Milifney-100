@@ -12,11 +12,11 @@ from steam import belt, brass, gauge, gear, rivets, steel, strap
 HEAD_Z = 2.75
 Z = HEAD_Z
 
-# ---- faces: b and c are the dolls to choose from, a and d only lend their skin to real people ----
+# ---- faces: the four dolls to choose from ----
 
 BASES = {
     "a": dict(skin="skin3", hair="curls", color="ink", female=False),
-    "b": dict(skin="skin1", hair="bob", color="brown", female=True),
+    "b": dict(skin="skin1", hair="long", color="orange", female=True),
     "c": dict(skin="skin1", hair="wave", color="brown", female=False),
     "d": dict(skin="skin4", hair="bob", color="ink", female=True),
 }

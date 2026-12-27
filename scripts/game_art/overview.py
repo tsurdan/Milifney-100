@@ -15,6 +15,7 @@ OUT = ROOT / "game" / "all" / "index.html"
 SITE = "https://milifney100.com"
 PLACE = {"land": "ארץ", "city": "עיר", "world": "עולם", "spirit": "רוח"}
 MOOD = {"bold": "נועז", "social": "חברותי", "careful": "קפדן", "dreamer": "חולם"}
+DRIVE = {"lead": "להנהיג", "build": "לבנות", "create": "ליצור", "know": "לדעת"}
 TOPIC = {"world": "עולם", "yishuv": "יישוב", "city": "תל אביב", "spirit": "תרבות ורוח"}
 RANK = {1: "ציון נמוך", 2: "ציון בינוני", 3: "ציון גבוה: דמויות נדירות", 4: "אגדיות: נדירות מאוד, בהגרלה"}
 TIER = ["", "נדיר", "אגדי"]
@@ -65,17 +66,18 @@ def main():
         row(q, [(a, i == 0) for i, a in enumerate(q["answers"])], f'<em>{e(q["quote"])}</em>') for q in bank["words"]])
     section("מי אמר", [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["quotes"]])
     section("מדוע?", [row(q, [(a, i == 0) for i, a in enumerate(q["answers"])]) for q in bank["why"]])
-    section("עליך, בלי ניקוד: אופי", [
-        f'<li><h3>{e(q["text"])}</h3><p>' + "".join(f"<b>{e(o)}<small>{n}</small></b>" for o, n in zip(q["options"], MOOD.values())) + "</p></li>"
-        for q in bank["mood"]])
-    section("עליך, בלי ניקוד: איזו תמונה מוצאת חן בעיניך?", [
+    for title, kind, names in (("עליכם, בלי ניקוד: איך אתם פועלים", "mood", MOOD), ("עליכם, בלי ניקוד: מה מניע אתכם", "drive", DRIVE)):
+        section(title, [
+            f'<li><h3>{e(q["text"])}</h3><p>' + "".join(f"<b>{e(o)}<small>{n}</small></b>" for o, n in zip(q["options"], names.values())) + "</p></li>"
+            for q in bank[kind]])
+    section("עליכם, בלי ניקוד: איזו תמונה מוצאת חן בעיניכם?", [
         f'<li><img src="../../assets/game/photos/{p["id"]}.webp" alt="" loading="lazy"><h3>{e(p["alt"])}<em>{PLACE[p["place"]]}, {LOOK[p["look"]]}</em></h3><footer>{post_link(p)}</footer></li>'
         for p in bank["photos"]])
 
     def figure(c):
         story = f'<small>{post_link(c)}</small>' if c.get("post") else ""
         return (f'<figure><div data-face="{c["face"]}" data-character="{c["id"]}"></div>'
-                f'<figcaption>{"הרוח של " if c.get("ghost") else ""}{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
+                f'<figcaption>{"הרוח של " if c.get("ghost") else ""}{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]} + {DRIVE[c["drive"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
 
     dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(c) for c in cast if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(
