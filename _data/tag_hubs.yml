@@ -12,7 +12,7 @@ world-politics:
   - london
   - land-of-israel
   - iraq
-  - jerusalem
+  - vienna
   stories:
   - fascist-italy
   - druze-revolt
@@ -32,8 +32,8 @@ yishuv:
   - vienna
   - meir-berlin
   - yitzhak-ben-zvi
+  - united-states
   - france
-  - lebanon
   stories:
   - zionist-congress-14
   - western-wall-1925
@@ -59,8 +59,8 @@ culture-arts:
   - tel-aviv
   - jerusalem
   - berlin
-  - vienna
   - united-states
+  - vienna
   - land-of-israel
   - london
   - benito-mussolini
@@ -200,7 +200,8 @@ curiosities:
   - adolf-hitler
   - tel-aviv
   - benito-mussolini
-  stories: []
+  stories:
+  - fascist-italy
 jerusalem:
   entities:
   - jerusalem
@@ -213,6 +214,7 @@ jerusalem:
   - lebanon
   - yitzhak-ben-zvi
   - herbert-samuel
+  - united-states
   stories:
   - western-wall-1925
 transportation:

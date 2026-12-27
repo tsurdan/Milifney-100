@@ -2,7 +2,7 @@
 united-states:
   name: ארצות הברית
   type: place
-  count: 99
+  count: 100
   page: true
 jerusalem:
   name: ירושלים
@@ -134,6 +134,11 @@ david:
   type: person
   count: 2
   page: false
+hirohito:
+  name: הירוהיטו
+  type: person
+  count: 2
+  page: false
 samaria:
   name: השומרון
   type: place
@@ -211,11 +216,6 @@ donoghue:
   page: false
 dan:
   name: דן
-  type: person
-  count: 1
-  page: false
-hirohito:
-  name: הירוהיטו
   type: person
   count: 1
   page: false
