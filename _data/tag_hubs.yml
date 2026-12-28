@@ -323,11 +323,11 @@ health:
   entities:
   - tel-aviv
   - jerusalem
+  - united-states
   - berlin
   - london
   - land-of-israel
   - germany
-  - united-states
   - italy
   - france
   - none
