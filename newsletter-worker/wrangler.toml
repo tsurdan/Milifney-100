@@ -13,10 +13,10 @@ id = "36044a7d53de4fb6977a44f7a9612c4a"
 #   npx wrangler d1 create milifney100-game
 # then put the database_id it prints here, remove the # from the four lines, and `npx wrangler deploy`.
 # The table is created by itself (src/game.js).
-# [[d1_databases]]
-# binding = "GAME_DB"
-# database_name = "milifney100-game"
-# database_id = ""
+[[d1_databases]]
+binding = "DB"
+database_name = "milifney100-game"
+database_id = "55a5f5a6-4182-4586-b546-3ee3a8a84df6"
 
 [vars]
 CORS_ORIGIN = "https://milifney100.com"
