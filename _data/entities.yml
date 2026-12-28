@@ -2,7 +2,7 @@
 united-states:
   name: ארצות הברית
   type: place
-  count: 102
+  count: 101
   page: true
 jerusalem:
   name: ירושלים
@@ -124,11 +124,6 @@ rome:
   type: place
   count: 3
   page: true
-oxford:
-  name: אוקספורד
-  type: place
-  count: 2
-  page: false
 james-rothschild:
   name: ג'יימס רוטשילד
   type: person
@@ -168,6 +163,11 @@ radin:
   name: ראדין
   type: place
   count: 2
+  page: false
+oxford:
+  name: אוקספורד
+  type: place
+  count: 1
   page: false
 iran:
   name: איראן
