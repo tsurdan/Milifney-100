@@ -264,15 +264,13 @@
     <div class="footer-inner">
       <nav class="footer-links" aria-label="קישורים באתר">
         <a href="{{ '/about/' | relative_url }}">אודות המיזם</a>
-        <a href="{{ '/tags/' | relative_url }}">נושאים</a>
-        <a href="{{ '/topics/' | relative_url }}">אישים, מקומות ואירועים</a>
-        <a href="{{ '/stories/' | relative_url }}">סיפורים מתמשכים</a>
-        <a href="{{ '/1926/' | relative_url }}">ארכיון 1926</a>
-        <a href="{{ '/1925/' | relative_url }}">ארכיון 1925</a>
-        {% if site.articles.size > 0 %}<a href="{{ '/articles/' | relative_url }}">מאמרים</a>{% endif %}
-        <a href="{{ '/popular/' | relative_url }}">הנקראים ביותר</a>
+        <a class="footer-more" href="{{ '/tags/' | relative_url }}">נושאים</a>
+        <a class="footer-more" href="{{ '/topics/' | relative_url }}">אישים, מקומות ואירועים</a>
+        <a class="footer-more" href="{{ '/stories/' | relative_url }}">סיפורים מתמשכים</a>
+        {% if site.articles.size > 0 %}<a class="footer-more" href="{{ '/articles/' | relative_url }}">מאמרים</a>{% endif %}
+        <a class="footer-more" href="{{ '/popular/' | relative_url }}">הנקראים ביותר</a>
         {% if site.game_public %}<a href="{{ '/game/' | relative_url }}">המשחק</a>{% endif %}
-        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+        <a class="footer-more" href="{{ '/feed.xml' | relative_url }}">RSS</a>
         <a href="{{ '/support/' | relative_url }}">תמיכה ויצירת קשר</a>
         <a href="{{ '/privacy/' | relative_url }}">מדיניות פרטיות</a>
       </nav>

@@ -48,10 +48,13 @@ export async function findPostFile(env, slug) {
   return postsListing.names.find((name) => name.endsWith(`-${slug}.md`) && name.slice(11, -3) === slug) || null;
 }
 
-export async function readPostFile(env, filename) {
-  const resp = await github(env, `/contents/_posts/${encodeURIComponent(filename)}?ref=${BRANCH}`, {}, 'application/vnd.github.raw+json');
+/** The current text of a file in the repo. */
+export async function readFile(env, path) {
+  const resp = await github(env, `/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${BRANCH}`, {}, 'application/vnd.github.raw+json');
   return resp.text();
 }
+
+export const readPostFile = (env, filename) => readFile(env, `_posts/${filename}`);
 
 /**
  * Commits several files in one commit. Each file is { path, content } (text) or

@@ -974,6 +974,13 @@ time {
 }
 
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.1rem; margin-bottom: 0.8rem; }
+/* On a phone: only the essentials. */
+@media (max-width: 640px) {
+  .site-footer { padding: 0.9rem 1rem 1.1rem; margin-top: 1.2rem; }
+  .footer-inner { font-size: 0.8rem; }
+  .footer-links { margin-bottom: 0.4rem; }
+  .footer-more { display: none; }
+}
 
 .breadcrumbs {
   font-family: 'Open Sans', sans-serif; font-size: 0.78rem; color: var(--meta);

@@ -5,6 +5,7 @@
  * Public endpoints:
  *   POST /subscribe       - Add email to newsletter list
  *   POST /unsubscribe     - Remove email from list
+ *   POST /game/log        - anonymous statistics of the game (see game.js)
  *
  * Admin endpoints (require a Google ID token of an allowlisted admin, see auth.js):
  *   POST /send-newsletter - send newsletter to all subscribers
@@ -19,6 +20,7 @@
 import { adminRoute } from './admin.js';
 import { requireAdmin } from './auth.js';
 import { runDoctorateJob } from './doctorate.js';
+import { logRound } from './game.js';
 
 const GITHUB_REPO = 'tsurdan/Milifney-100';
 const GITHUB_WORKFLOW = 'fetch-tweets.yml';
@@ -45,6 +47,10 @@ export default {
     }
 
     try {
+      if (url.pathname === '/game/log') {
+        return new Response(null, { status: await logRound(request, env), headers: corsHeaders });
+      }
+
       // Authenticate before reading the body, so anonymous callers can't make us parse large payloads.
       const isAdminPath = url.pathname === '/send-newsletter' || url.pathname.startsWith('/admin/');
       const admin = isAdminPath ? await requireAdmin(request, env) : null;

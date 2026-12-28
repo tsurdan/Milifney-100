@@ -11,7 +11,7 @@ noindex: true
   .adm [hidden] { display: none !important; }
   .adm-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
   .adm-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--meta); }
-  .adm-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-bottom: 1.5rem; }
+  .adm-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.8rem; margin-bottom: 1.5rem; }
   .adm-menu button { padding: 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); font: inherit; font-weight: 600; cursor: pointer; color: inherit; }
   .adm-menu button:hover, .adm-menu button.active { border-color: var(--accent); color: var(--accent); }
   .adm-field { margin-bottom: 1rem; }
@@ -91,6 +91,7 @@ noindex: true
       <button data-view="edit">2. עריכת ידיעה</button>
       <button data-view="delete">3. מחיקת ידיעה</button>
       <button data-view="newsletter">4. שליחת ניוזלטר</button>
+      <button data-view="game">5. ניהול המשחק</button>
     </nav>
 
     <div id="adm-status"></div>
@@ -173,6 +174,9 @@ noindex: true
       <div id="delete-hidden"></div>
     </section>
 
+    <!-- 5. The game: assets/admin/game-admin.js fills it -->
+    <section class="adm-card" id="view-game" hidden></section>
+
     <!-- 4. Newsletter -->
     <section id="view-newsletter" hidden>
       <div class="adm-card">
@@ -206,6 +210,9 @@ noindex: true
 </div>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ '/assets/admin/game-admin.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script src="{{ '/assets/game/game.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script src="{{ '/assets/admin/game-admin.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js" integrity="sha384-OGauEFaI5hnS8jXK4qdSGShAUAObMBKoLXgcL1ORhRh7ulx5jPZH35qVpacIEA4Z" crossorigin="anonymous"></script>
@@ -213,7 +220,7 @@ noindex: true
 <script>
 (function() {
   // ── Config ──
-  var WORKER_URL = 'https://milifney100-newsletter.tzurda3.workers.dev';
+  var WORKER_URL = {{ site.worker_url | jsonify }};
   var GOOGLE_CLIENT_ID = {{ site.admin_google_client_id | jsonify }};
   var SEARCH_URL = '{{ "/search.json" | relative_url }}';
   var SITE_URL = '{{ site.url }}';
@@ -350,11 +357,12 @@ noindex: true
   var currentView = '';
   function showView(name) {
     currentView = name;
-    ['new', 'edit', 'delete', 'newsletter'].forEach(function(v) { $('view-' + v).hidden = v !== name; });
+    ['new', 'edit', 'delete', 'newsletter', 'game'].forEach(function(v) { $('view-' + v).hidden = v !== name; });
     document.querySelectorAll('.adm-menu button').forEach(function(b) { b.classList.toggle('active', b.dataset.view === name); });
     if (name === 'edit') pickers.edit.focus();
     if (name === 'delete') { pickers.del.focus(); loadHidden(); }
     if (name === 'newsletter') renderArticles();
+    if (name === 'game' && !$('view-game').firstChild) GameAdmin($('view-game'), api, showMsg);
   }
   document.querySelectorAll('.adm-menu button').forEach(function(b) {
     b.addEventListener('click', function() { showView(b.dataset.view); });

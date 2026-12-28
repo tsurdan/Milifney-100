@@ -1,0 +1,12 @@
+---
+layout: null
+permalink: /game/stories.json
+sitemap: false
+---
+{% comment %}The stories behind the questions of the game, for "more details" (tellMore in assets/game/game.js).
+t: title, d: date, x: the beginning of the text, i: picture.{% endcomment %}
+{% capture wanted %}|{% for kind in site.data.game_questions %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% endcapture %}
+{ {% assign first = true %}{% for p in site.posts %}{% assign key = p.path | remove: "_posts/" | remove: ".md" %}{% assign probe = "|" | append: key | append: "|" %}{% if wanted contains probe %}
+{% assign month = p.date | date: "%-m" | minus: 1 %}{% capture day %}{{ p.date | date: "%-d" }} ב{{ site.data.months[month] }} {{ p.date | date: "%Y" }}{% endcapture %}
+{% assign text = p.content | markdownify | strip_html | strip | replace: "&quot;", '"' | replace: "&#39;", "'" | replace: "&lt;", "<" | replace: "&gt;", ">" | replace: "&amp;", "&" | truncate: 900, "…" %}
+{% unless first %},{% endunless %}{{ key | jsonify }}: { "t": {{ p.title | strip | jsonify }}, "d": {{ day | jsonify }}, "x": {{ text | jsonify }}{% if p.image %}, "i": {{ p.image | relative_url | jsonify }}{% endif %} }{% assign first = false %}{% endif %}{% endfor %} }

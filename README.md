@@ -75,24 +75,28 @@ Each fetch run also notifies Bing and other IndexNow search engines (`scripts/pi
 
 ### 6. The game (`/game/`)
 
-"עד כמה אתם חיים את ההיסטוריה?" runs entirely in the browser: 14 timed history questions, then a personal question and a choice between two pictures, both ungraded. At the end the player turns into one of 100 real people.
+"עד כמה אתם חיים את ההיסטוריה?" runs entirely in the browser: 12 timed history questions, then a pause, and 3 ungraded questions about the player. At the end the player turns into one of 83 real people.
 
-- **A round** is 12 graded questions and 3 about the player (`ROUTE` in `assets/game/game.js`). Nothing moves on by itself: the player presses "הלאה".
-- **Difficulty** is a ladder: every round starts with easy questions, a right answer is a step up and a wrong one a step down (`STEPS`). Harder stages are worth more points (`WORTH`), so an easy round can't score like a hard one.
+- **A round** is 12 graded questions and 3 about the player (`ROUTE` in `assets/game/game.js`). The personal ones always come last, after a pause (`pause()`). Nothing moves on by itself: the player presses "הלאה".
+- **Difficulty** follows the place in the round: 4 easy questions, 4 medium, 4 hard (`STEPS`, `stage()`). Whoever has fewer than half right so far gets one level easier. An easy question also needs easy wrong answers. Harder stages are worth more points (`WORTH`), so an easy round can't score like a hard one.
 - **No repeats**: the browser remembers what was asked, and a question comes back only after all the others of its kind. The same goes for the characters. (`game-seen` and `game-cast` in `localStorage`.)
-- **Score**: up to 1,000. A right answer earns 65% of its worth, up to 20% more for speed and up to 15% more for a streak. A question closes after 20 seconds, and the next one comes by itself.
+- **Score**: up to 1,000. A right answer earns 65% of its worth, up to 20% more for speed and up to 15% more for a streak. A question closes after 20 seconds.
 - **Questions**: `_data/game_questions.yml`. In a good question the answer is the story itself (what happened, who, where, why), about something people cared about in 1926, and it can be worked out by reasoning. Don't use a story as an excuse for general trivia. Everything is seen from 1926: no question about what happened later, and no wrong answer that did not exist yet. The check script refuses "how many" questions. The first answer is the correct one, and `level` is 1 to 3. `post` is the file name in `_posts/` without `.md`; a `year: 2026` headline needs a real `source` link.
 - **Personal questions**: `mood` and `drive` in `_data/game_questions.yml`. The order of the options is what they mean, and the game shuffles them. Each one is a moment in the life of 1926 (a ship at Jaffa, a stormy meeting, a night guard in the orchard), never a general personality quiz about love, family or work: if it could be asked today, it does not belong here. No answer looks like the "right" one.
 - **Characters**: `_data/game_characters.yml`. This is an Israeli game: mostly people of the yishuv and the Zionist movement, and everyone is either very well known or has a story on the site (`post`). The score decides which `rank` is open (`RANKS`; the player is never told), together with the one below it. Most players get rank 1 or 2, so most characters are there. Rank 4 is legendary: a small chance in every round, a bit bigger for a high score (`LEGEND`), and the only place for people who were already dead in 1926 (`ghost`). Which one of them: first the two personal questions, `mood` (how you act) and `drive` (what moves you), then `place` (the subjects the player knows and the picture they like), and right answers to questions about that person (`about`). The character is always of the same gender as the doll chosen at the start (`g`). Try to spread the combinations of `mood`, `drive` and `place`; the check script prints how common each character is.
 - **Items**: `_data/game_items.yml`. An item is only given for a right answer to a question about it (`item` in the questions). Most questions are about items as long as the doll has room (`ITEMS` in `game.js`). `tier` is 0 (ordinary), 1 (rare) or 2 (legendary), and a round gives one special item at most. A streak brings more questions about special items (`LUCK` in `game.js`); those are framed, announced, and named on the shared card. `assets/game/items/` holds the portrait of each item.
+- **Card colours**: `color` of the character, from `_data/game_colors.yml` (wall and sun; the check script refuses a wall that is too light). The pattern behind it follows `place`: `assets/game/backs/`, drawn by `scripts/game_art/backs.py`.
+- **"פרטים נוספים"** opens the story in a box over the game (`tellMore`). The texts come from `/game/stories.json`, which loads after the round starts.
+- **Admin**: `/admin/` → "ניהול המשחק" (`assets/admin/game-admin.js`, `newsletter-worker/src/game.js`): statistics, editing and adding questions, editing characters, and removing either. Saving makes one commit to `_data/`. Removing sets `off: true`: the game skips it, it can be returned, and shared links keep working. When characters change, `game-share.yml` redraws their previews.
+- **Statistics**: one anonymous record per round goes to the Worker (`/game/log`) and into a D1 database. One-time setup: the comment in `newsletter-worker/wrangler.toml`. Without it the game works and nothing is recorded. Questions are identified by a hash of their text (`keyOf`), so rewording one starts its numbers again.
 - **Showing or hiding it**: `game_public` in `_config.yml`. While it is `false` the game works by direct link only: no home page strip, footer link, sitemap entry or search indexing.
 - **Code**: `game.html`, `assets/game/game.js` (rules, screens, share picture), `assets/game/doll.js` (the living doll), `assets/game/game.css`.
-- **Check after any change**: `jekyll build`, then `node scripts/check_game.js`.
+- **Check after any change**: `jekyll build`, then `node scripts/check_game.js`. For the Worker: `npm test` in `newsletter-worker/`.
 - **Check after new art**: `python scripts/check_card.py` makes sure no hat or item covers a text on the shared card.
 - **See everything at once**: `python scripts/game_art/overview.py` writes `/game/all/`, a page for the site managers with all characters, items, questions and answers. It is published but not linked or indexed. Run it again after changing the questions.
-- **Art**: `scripts/game_art/cast.py` models the dolls, hats and items in clay, with the heads and clothes of the real people in `looks.py`, the seated outfits in `rare.py` and most items in `finds.py`. `python scripts/game_art/render.py [name ...]` renders them as stackable layers (needs `pip install bpy pillow`), and `python scripts/game_art/share_pages.py` rebuilds the share pages in `game/` and their previews.
+- **Art**: `scripts/game_art/cast.py` models the dolls, hats and items in clay, with the heads and clothes of the real people in `looks.py`, the seated outfits in `rare.py` and most items in `finds.py`. `python scripts/game_art/render.py [name ...]` renders them as stackable layers (needs `pip install bpy pillow`), and `python scripts/game_art/share_pages.py` redraws the share pages in `game/` and their previews for characters that changed (`--all` after new art).
 
-Google Analytics receives `game_start`, `game_complete` (character and score), `game_share`, `game_source`, `game_find` and `game_follow`.
+Google Analytics receives `game_start`, `game_complete` (character and score), `game_share`, `game_details`, `game_source`, `game_find` and `game_follow`.
 
 ## Project Structure
 
@@ -113,7 +117,8 @@ Google Analytics receives `game_start`, `game_complete` (character and score), `
 │   └── requirements.txt         # Python deps
 ├── .github/workflows/
 │   ├── fetch-tweets.yml         # Cron + manual trigger workflow
-│   └── admin-post.yml           # Applies admin-panel requests, dispatched by the Worker
+│   ├── admin-post.yml           # Applies admin-panel requests, dispatched by the Worker
+│   └── game-share.yml           # Redraws game previews after characters change
 ├── admin.html                   # Admin panel (/admin/)
 └── index.html                   # Home page (article grid)
 ```

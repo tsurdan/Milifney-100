@@ -9,6 +9,15 @@ crons = ["*/10 * * * *"]
 binding = "DOCTORATE_KV"
 id = "36044a7d53de4fb6977a44f7a9612c4a"
 
+# The statistics of the game. Until this is filled in, the game works and nothing is recorded. Once:
+#   npx wrangler d1 create milifney100-game
+# then put the database_id it prints here, remove the # from the four lines, and `npx wrangler deploy`.
+# The table is created by itself (src/game.js).
+# [[d1_databases]]
+# binding = "GAME_DB"
+# database_name = "milifney100-game"
+# database_id = ""
+
 [vars]
 CORS_ORIGIN = "https://milifney100.com"
 BREVO_LIST_ID = "3"

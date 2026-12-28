@@ -8,6 +8,7 @@
  *   /admin/post/restore  un-hide a hidden post
  *   /admin/post/deleted  list hidden posts that can be restored
  *   /admin/status        latest runs of the admin-post workflow
+ *   /admin/game/...      the game: statistics and editing (see game.js)
  *
  * Everything that changes a post is queued as a request file in _admin_inbox/ and applied
  * by scripts/admin_apply.py in the admin-post workflow, so tags, SEO title, sources, URL,
@@ -17,6 +18,7 @@
 import { load as loadYaml } from 'js-yaml';
 import { createSession } from './auth.js';
 import { HttpError } from './errors.js';
+import { GAME_ROUTES } from './game.js';
 import { commitFiles, dispatchAdminWorkflow, findPostFile, latestAdminRuns, readPostFile } from './github.js';
 
 const MAX_TEXT = 20000;
@@ -262,6 +264,7 @@ const ROUTES = {
   '/admin/post/restore': restorePost,
   '/admin/post/deleted': listDeleted,
   '/admin/status': status,
+  ...GAME_ROUTES,
 };
 
 export function adminRoute(pathname) {

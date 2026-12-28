@@ -47,7 +47,7 @@ def post_link(q):
 def row(q, answers, extra=""):
     cells = "".join(f'<b class="{"ok" if right else ""}">{e(str(a))}</b>' for a, right in answers)
     item = f'<small>{ITEM[q["item"]]}</small>' if q.get("item") else ""
-    level = f'<small class="lv">{"●" * q["level"]}</small>' if q.get("level") else ""
+    level = f'<small class="lv">{"●" * q["level"]}{" הוסרה מהמשחק" if q.get("off") else ""}</small>' if q.get("level") else ""
     return f'<li>{level}<h3>{e(q["text"])}{extra}</h3><p>{cells}</p><footer>{post_link(q)}{item}</footer></li>'
 
 
@@ -77,7 +77,7 @@ def main():
     def figure(c):
         story = f'<small>{post_link(c)}</small>' if c.get("post") else ""
         return (f'<figure><div data-face="{c["face"]}" data-character="{c["id"]}"></div>'
-                f'<figcaption>{"הרוח של " if c.get("ghost") else ""}{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]} + {DRIVE[c["drive"]]}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
+                f'<figcaption>{"הרוח של " if c.get("ghost") else ""}{e(c["name"])}<small>{PLACE[c["place"]]} + {MOOD[c["mood"]]} + {DRIVE[c["drive"]]}{" (הוסרה מהמשחק)" if c.get("off") else ""}</small><small>{e(c["line"])}</small>{story}</figcaption></figure>')
 
     dolls = "".join(f'<h3>{name}</h3><div class="cast">{"".join(figure(c) for c in cast if c["rank"] == r)}</div>' for r, name in RANK.items())
     items = "".join(

@@ -12,7 +12,7 @@ ads: false
 ---
 {% assign q = site.data.game_questions %}
 {% capture wanted %}|{% for kind in q %}{% for x in kind[1] %}{{ x.post }}|{% endfor %}{% endfor %}{% for x in site.data.game_items %}{{ x.post }}|{% endfor %}{% for x in site.data.game_characters %}{{ x.post }}|{% endfor %}{% endcapture %}
-<div class="g" id="game" data-base="{{ '/' | relative_url }}" data-site="{{ '/' | absolute_url }}">
+<div class="g" id="game" data-base="{{ '/' | relative_url }}" data-site="{{ '/' | absolute_url }}" data-stories="{{ '/game/stories.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-log="{{ site.worker_url }}/game/log">
   <div id="g-screen">
     <h1 class="g-title">{{ page.title }}</h1>
   </div>
@@ -21,6 +21,7 @@ ads: false
 {
   "questions": {{ q | jsonify }},
   "characters": {{ site.data.game_characters | jsonify }},
+  "colors": {{ site.data.game_colors | jsonify }},
   "items": {{ site.data.game_items | jsonify }},
   "links": { {% assign first = true %}{% for p in site.posts %}{% assign key = p.path | remove: "_posts/" | remove: ".md" %}{% assign probe = "|" | append: key | append: "|" %}{% if wanted contains probe %}{% unless first %},{% endunless %}{{ key | jsonify }}: {{ p.url | relative_url | jsonify }}{% assign first = false %}{% endif %}{% endfor %} }
 }

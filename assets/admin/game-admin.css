@@ -1,0 +1,68 @@
+/* "ניהול המשחק" in /admin/. One data colour: a step of the same blue for light and for dark. */
+#view-game { --data: #257de0; --data-soft: rgba(37, 125, 224, .14); }
+[data-theme="dark"] #view-game { --data: #338ced; --data-soft: rgba(51, 140, 237, .2); }
+#view-game h3 { margin: 0; font-size: 1.02rem; }
+#view-game select, #view-game input, #view-game textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .45rem .55rem; width: 100%; min-height: 40px; }
+#view-game textarea { min-height: 76px; resize: vertical; }
+#view-game :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ga-tabs { display: flex; gap: .4rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+.ga-tabs button { font: inherit; font-weight: 600; color: var(--meta); background: none; border: 0; border-bottom: 3px solid transparent; padding: .6rem .9rem; cursor: pointer; }
+.ga-tabs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.ga-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-bottom: 1rem; }
+.ga-filters .ga-field { flex: 1 1 120px; }
+.ga-field { display: block; font-size: .9rem; }
+.ga-field[hidden] { display: none; }
+.ga-field > span { display: block; font-weight: 600; margin-bottom: .25rem; }
+.ga-field small, .ga-card small, .ga-table small, .ga-chart small { display: block; color: var(--meta); font-weight: 400; font-size: .8rem; }
+
+.ga-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+.ga-tiles span, .ga-tiles small { display: block; color: var(--meta); font-size: .82rem; }
+.ga-tiles b { display: block; font-size: 1.8rem; line-height: 1.25; }
+
+.ga-chart { margin: 0 0 1.8rem; }
+.ga-chart figcaption { font-weight: 700; margin-bottom: .6rem; }
+.ga-plot { position: relative; direction: ltr; display: flex; align-items: stretch; gap: 2px; height: 170px; padding-top: 22px; border-top: 1px solid var(--border); }
+.ga-max { position: absolute; top: 2px; left: 0; font-size: .75rem; font-weight: 400; color: var(--meta); }
+.ga-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; outline-offset: -2px; }
+.ga-col i { flex: none; width: 100%; max-width: 24px; background: var(--data); border-radius: 4px 4px 0 0; }
+.ga-col span { flex: none; width: 100%; height: 20px; padding-top: 3px; border-top: 1px solid var(--border); font-size: .72rem; line-height: 1.2; color: var(--meta); text-align: center; white-space: nowrap; overflow: visible; direction: rtl; }
+.ga-col:hover, .ga-col:focus-visible { background: var(--data-soft); }
+.ga-tip { position: absolute; top: 0; transform: translateX(-50%); direction: rtl; white-space: nowrap; pointer-events: none; z-index: 2; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: .25rem .6rem; font-size: .82rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.ga-tip[hidden] { display: none; }
+.ga-data { margin-top: .5rem; font-size: .85rem; }
+.ga-data summary { cursor: pointer; color: var(--meta); }
+.ga-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 2rem; }
+.ga-row { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: .6rem; align-items: center; font-size: .88rem; padding: .22rem 0; }
+.ga-row span { overflow-wrap: anywhere; }
+.ga-row i { display: block; height: 14px; background: var(--data); border-radius: 4px 0 0 4px; }
+.ga-row b { font-weight: 400; }
+.ga-scroll { overflow: auto; max-height: 460px; margin-top: .6rem; border: 1px solid var(--border); border-radius: 6px; }
+.ga-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.ga-table th { position: sticky; top: 0; background: var(--card-bg); text-align: start; border-bottom: 1px solid var(--border); }
+.ga-table th button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: .5rem .6rem; cursor: pointer; white-space: nowrap; }
+.ga-table [aria-sort="descending"] button::after { content: ' ↓'; }
+.ga-table [aria-sort="ascending"] button::after { content: ' ↑'; }
+.ga-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ga-table .is-num { font-variant-numeric: tabular-nums; }
+
+.ga-card { border: 1px solid var(--border); border-radius: 8px; padding: .9rem 1rem; margin-top: .7rem; background: var(--bg); }
+.ga-card.is-changed { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ga-card.is-off > :not(.adm-actions) { opacity: .55; }
+.ga-card p { margin: .35rem 0; font-size: .92rem; }
+.ga-card img { display: block; width: 100%; max-width: 300px; border-radius: 6px; margin-bottom: .5rem; }
+.ga-card .adm-actions { align-items: center; margin-top: .6rem; gap: .5rem; }
+.ga-answers { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ga-answers span { border: 1px solid var(--border); border-radius: 6px; padding: .1rem .55rem; }
+.ga-answers .is-right { border-color: #2f7d4f; font-weight: 700; }
+.ga-answers .is-right::before { content: '✓ '; }
+.ga-form { display: grid; gap: .8rem; }
+#view-game .ga-form input, #view-game .ga-form select, #view-game .ga-form textarea { background: var(--card-bg); }
+.ga-four { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .7rem; }
+.ga-cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .8rem; }
+.ga-cast .ga-card { margin: 0; }
+.ga-cast .ga-form { grid-column: 1 / -1; }
+.ga-colors { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ga-colors button { width: 42px; height: 42px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+.ga-colors button[aria-pressed="true"] { border-color: var(--card-bg); outline: 3px solid var(--accent); }
+.ga-save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: 1.2rem -1.5rem -1.5rem; padding: .8rem 1.5rem; background: var(--card-bg); border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+.ga-save span { flex: 1; font-weight: 600; }

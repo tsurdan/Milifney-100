@@ -1,10 +1,16 @@
 """Build the share pages of /game/: a tiny page and a 1200x630 preview per character.
 
-Run after changing _data/game_characters.yml or re-rendering the layers:
+Run after changing _data/game_characters.yml, and with --all after re-rendering the layers:
     pip install pillow pyyaml python-bidi
-    python scripts/game_art/share_pages.py
+    python scripts/game_art/share_pages.py [--all]
+Only the characters that changed are drawn again (`look` in the page says what it was drawn from).
+.github/workflows/game-share.yml runs it after an edit in the admin panel.
 """
+import hashlib
+import json
 import pathlib
+import random
+import sys
 import tempfile
 import urllib.request
 
@@ -18,10 +24,9 @@ SHARE = ROOT / "assets" / "game" / "share"
 PAGES = ROOT / "game"
 LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
-# Same colours as .card in assets/game/game.css.
-WALLS = {"land": "#55734a", "city": "#cf7c2a", "world": "#2b6777", "spirit": "#8b2d38"}
-LEGEND = "#1c2347"
-SUN, CREAM, BRASS = "#f3d9a0", "#fff8e8", "#d8a748"
+BACKS = ROOT / "assets" / "game" / "backs"  # drawn by backs.py
+COLORS = yaml.safe_load((ROOT / "_data" / "game_colors.yml").read_text(encoding="utf-8"))
+CREAM, BRASS = "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתם חיים את ההיסטוריה?"
 
 
@@ -48,11 +53,20 @@ def doll(c, items=()):
     return im
 
 
-def backdrop(wall, x, r, rare=False):
-    big = Image.new("RGB", (2400, 1260), wall)
+def backdrop(color, place, x, r, rare=False, stars=False):
+    big = Image.new("RGB", (2400, 1260), COLORS[color]["wall"])
+    if stars:  # legendary: a night sky
+        sky = random.Random(1926)
+        for _ in range(60):
+            sx, sy, size = sky.randrange(2400), sky.randrange(1260), sky.randint(2, 6)
+            ImageDraw.Draw(big).ellipse((sx - size, sy - size, sx + size, sy + size), fill=COLORS[color]["sun"])
+    else:
+        # the part of the tall card that is around its sun
+        back = Image.open(BACKS / f"{place}.webp").resize((2400, 3000), Image.LANCZOS).crop((0, 648, 2400, 1908))
+        big.paste(back, (0, 0), back)
     for gap, width in ((26, 6), (12, 14)) if rare else ():
         ImageDraw.Draw(big).ellipse(((x - r - gap) * 2, (315 - r - gap) * 2, (x + r + gap) * 2, (315 + r + gap) * 2), outline=BRASS, width=width)
-    ImageDraw.Draw(big).ellipse(((x - r) * 2, (315 - r) * 2, (x + r) * 2, (315 + r) * 2), fill=SUN)
+    ImageDraw.Draw(big).ellipse(((x - r) * 2, (315 - r) * 2, (x + r) * 2, (315 + r) * 2), fill=COLORS[color]["sun"])
     return big.resize((1200, 630), Image.LANCZOS)
 
 
@@ -80,11 +94,19 @@ def main():
     cast = yaml.safe_load((ROOT / "_data" / "game_characters.yml").read_text(encoding="utf-8"))
     SHARE.mkdir(parents=True, exist_ok=True)
     PAGES.mkdir(exist_ok=True)
+    ids = {c["id"] for c in cast}
     for old in [*PAGES.glob("*.html"), *SHARE.glob("*.jpg")]:
-        old.unlink()
+        if old.stem not in ids | {"game"}:
+            old.unlink()
+    everything = "--all" in sys.argv
     for c in cast:
+        shown = [c.get(k) for k in ("id", "name", "ghost", "g", "rank", "place", "face", "outfit", "hold")] + [COLORS[c["color"]]]
+        look = "v2" + hashlib.sha1(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+        page = PAGES / f"{c['id']}.html"
+        if not everything and page.exists() and f"look: {look}\n" in page.read_text(encoding="utf-8") and (SHARE / f"{c['id']}.jpg").exists():
+            continue
         slug, name, was = c["id"], c["name"], "ב-1926 הייתי הרוח של" if c.get("ghost") else "ב-1926 הייתי"
-        im = backdrop(LEGEND if c["rank"] == 4 else WALLS[c["place"]], 300, 270 if c["rank"] > 2 else 285, c["rank"] > 2)
+        im = backdrop(c["color"], c["place"], 300, 270 if c["rank"] > 2 else 285, c["rank"] > 2, c["rank"] == 4)
         put(im, doll(c), 660, -62, -12)
         d = ImageDraw.Draw(im)
         line(d, was, 895, 205, 44, CREAM, 700)
@@ -95,12 +117,15 @@ def main():
             "layout": "game-result", "title": f"{was} {name}. ומי אתם?", "character_id": slug,
             "description": "12 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
             "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
-            "body_class": "game-page", "robots": "noindex, follow", "ads": False,
+            "body_class": "game-page", "robots": "noindex, follow", "ads": False, "look": look,
         }
-        (PAGES / f"{slug}.html").write_text(
+        page.write_text(
             "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False, width=1000) + "---\n", encoding="utf-8", newline="\n")
+        print(slug)
+    if not everything and (SHARE / "game.jpg").exists() and (SHARE / "home.webp").exists():
+        return
     by = {c["id"]: c for c in cast}
-    im = backdrop(WALLS["world"], 330, 300)
+    im = backdrop("teal", "city", 330, 300)
     # people of the yishuv: this is an Israeli game
     put(im, doll(by["golda"]), 510, 196, 100)
     put(im, doll(by["bialik"]), 510, -100, 100)
@@ -111,7 +136,6 @@ def main():
     im.save(SHARE / "game.jpg", quality=86, optimize=True)
     # the doll on the home page strip
     doll(by["golda"]).crop((130, 60, 860, 870)).resize((365, 405), Image.LANCZOS).save(SHARE / "home.webp", quality=88)
-    print("done")
 
 
 if __name__ == "__main__":

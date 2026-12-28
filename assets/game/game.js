@@ -1,23 +1,23 @@
-/* /game/: twelve history questions against the clock, three about you, and one doll
+/* /game/: twelve history questions against the clock, then three about you, and one doll
    that turns into a real person of 1926. */
 (function () {
   'use strict';
 
-  // The kinds of question, in order. How hard each one is depends on how well the player is doing.
-  // mood, drive and photos are about the player and not graded: a break from the clock, spread along the way.
-  var ROUTE = ['home', 'claims', 'years', 'mood', 'home', 'spirit', 'years', 'world', 'drive', 'claims', 'mix', 'home', 'why', 'home', 'photos'];
+  // The kinds of question, in order: first everything that is graded, then, after a pause, the ones about the player.
+  // The round opens with kinds that can be worked out, and not with "1926 or 2026?".
+  var ROUTE = ['home', 'spirit', 'claims', 'home', 'years', 'world', 'home', 'claims', 'mix', 'years', 'home', 'why', 'mood', 'drive', 'photos'];
   var PERSONAL = { mood: 1, drive: 1, photos: 1 };
   var GRADED = ROUTE.filter(function (k) { return !PERSONAL[k]; }).length;
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
   var SUBJECTS = [['land', 'ארץ ישראל'], ['culture', 'תרבות ורוח'], ['world', 'העולם'], ['sense', 'חוש היסטורי']];
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'], DRIVES = ['lead', 'build', 'create', 'know'];
 
-  // The ladder: every right answer is a step up and every wrong one a step down, and from STEPS the questions
-  // are medium, and then hard. So everyone starts easy, and nobody is stuck with questions that are too hard.
-  var STEPS = [3, 7];
+  // A round gets harder as it goes: the first questions are easy, from STEPS they are medium, and then hard.
+  // Whoever got fewer than half of them right so far gets one level easier, so nobody is stuck.
+  var STEPS = [4, 8];
   // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
   // 15% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one.
-  // A perfect, instant round (3 easy, 4 medium, 5 hard) is exactly 1,000.
+  // A perfect, instant round (4 easy, 4 medium, 4 hard) is exactly 1,000.
   var WORTH = { 1: 60, 2: 80, 3: 100 }, LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
   // From these scores the character can also be one of the second group, or one of the rare ones.
   var RANKS = [390, 800];
@@ -42,7 +42,20 @@
     return a;
   }
 
-  function stage(t) { return t.step < STEPS[0] ? 1 : t.step < STEPS[1] ? 2 : 3; }
+  function stage(t) {
+    var level = t.asked < STEPS[0] ? 1 : t.asked < STEPS[1] ? 2 : 3;
+    return level > 1 && t.right < t.asked / 2 ? level - 1 : level;
+  }
+
+  /* A short, stable name for a question, for the statistics (FNV-1a). */
+  function keyOf(text) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+
+  /* What the admins removed (off: true) stays in the files, but not in the game. */
+  function active(list) { return list.filter(function (x) { return !x.off; }); }
 
   function points(level, seconds, streak) {
     var speed = Math.max(0, Math.min(1, (LIMIT - seconds) / (LIMIT - GRACE)));
@@ -51,12 +64,12 @@
 
   var MAX = (function () {
     var sum = 0;
-    for (var n = 1; n <= GRADED; n++) sum += points(stage({ step: n - 1 }), 0, n);
+    for (var n = 1; n <= GRADED; n++) sum += points(stage({ asked: n - 1, right: n - 1 }), 0, n);
     return sum;
   })();
 
   function newTally() {
-    var t = { raw: 0, step: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null };
+    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null };
     PLACES.forEach(function (p) { t.places[p] = [0, 0]; });
     return t;
   }
@@ -140,7 +153,7 @@
       pool = unseen(pool.filter(function (x) { return fresh(x) && (!x.item || !items[x.item].tier); }));
       // With only a few questions about items to choose from, ask them less, or everyone gets the same ones.
       var things = pool.filter(function (x) { return about(x, 0); });
-      if (Math.random() < ITEMS * Math.min(1, things.length / 4)) q = first(things, known);
+      if (Math.random() < ITEMS * Math.min(1, things.length / 7)) q = first(things, known);
       // The game leans to local stories, also in the kinds that mix everything together.
       var local = Math.random() < LOCAL, abroad = function (x) { return local && x.topic === 'world' ? 1 : 0; };
       if (!q) q = shuffle(pool).sort(function (a, b) { return far(a) - far(b) || abroad(a) - abroad(b); })[0];
@@ -161,7 +174,6 @@
     m[1]++; t.places[stop.place][1]++;
     t.asked++; t.seconds += seconds;
     t.streak = right ? t.streak + 1 : 0;
-    t.step = Math.max(0, t.step + (right ? 1 : -1));
     t.longest = Math.max(t.longest, t.streak);
     if (stop.kind === 'claims' && !stop.q.real && !right) t.fooled++;
     if (!right) return;
@@ -192,23 +204,28 @@
     }
     var mine = cast.filter(function (c) { return c.g === gender; });
     var open = mine.filter(function (c) { return c.rank === rank || rank < 4 && c.rank === rank - 1; });
+    if (!open.length) open = mine.filter(function (c) { return c.rank < 4; });
     // Someone who has already been everyone in their group meets the others, before anyone comes back.
     if (had && open.every(function (c) { return had[c.id]; })) open = mine.filter(function (c) { return c.rank < 4; });
     return open.map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
+  var RULES = { ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, LIMIT: LIMIT, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, keyOf: keyOf, active: active };
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter };
+    module.exports = RULES;
     return;
   }
+  window.GameRules = RULES; // for the admin panel
 
   // ---- page ----
 
   var root = document.getElementById('game');
   if (!root) return;
   var data = JSON.parse(document.getElementById('game-data').textContent);
+  Object.keys(data.questions).forEach(function (k) { data.questions[k] = active(data.questions[k]); });
+  data.characters = active(data.characters);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo;
+  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo, waiting = false, stories = null, visit = null;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
@@ -246,6 +263,25 @@
   function photo(p) { return base + 'assets/game/photos/' + p.id + '.webp'; }
   function sourceOf(q) { return q.source || data.links[q.post]; }
 
+  /* Anonymous statistics for the admin panel: how the round went, with no name, address or identifier of the
+     player. One record per round, sent again when it ends, is shared or is left in the middle. */
+  function report(extra) {
+    if (!visit || location.hostname !== new URL(root.dataset.site).hostname) return;
+    Object.keys(extra || {}).forEach(function (k) { visit[k] = extra[k]; });
+    try {
+      // A plain string body: no CORS preflight, and it survives leaving the page.
+      fetch(root.dataset.log, { method: 'POST', keepalive: true, body: JSON.stringify(visit) }).catch(function () {});
+    } catch (e) { /* never in the way of the game */ }
+  }
+  function newVisit() {
+    var from = '';
+    try { from = document.referrer && new URL(document.referrer).hostname; } catch (e) { /* no referrer */ }
+    return {
+      id: crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }),
+      nth: memory('game-rounds', 'n').n || 1, gender: doll.gender, mobile: matchMedia('(max-width: 640px)').matches, from: from, answers: []
+    };
+  }
+
   /* The clock of the question. It stops while the tab is hidden. */
   function run(seconds, onTick, onEnd) {
     var left = seconds * 1000, last = performance.now(), me = { spent: function () { return seconds - left / 1000; } };
@@ -279,14 +315,17 @@
     });
     screen.replaceChildren(
       el('h1', 'g-title', 'עד כמה אתם חיים את ההיסטוריה?'),
-      el('p', 'g-how', GRADED + ' שאלות על 1926, ו-' + (ROUTE.length - GRADED) + ' עליכם. עונים נכון ומהר, צוברים עד 1,000 נקודות, ומגלים מי הייתם אז.'),
+      el('p', 'g-how', GRADED + ' שאלות על 1926, ואז ' + (ROUTE.length - GRADED) + ' עליכם. עונים נכון ומהר, צוברים עד 1,000 נקודות, ומגלים מי הייתם אז.'),
       el('h2', 'g-choose', 'בחרו דמות'), row);
   }
 
   function start(face) {
     doll = GameDoll(base, face);
     tally = newTally();
-    at = 0; log = []; shot = null; prize = null;
+    at = 0; log = []; shot = null; prize = null; waiting = false;
+    visit = newVisit();
+    // The texts of the stories, for the box behind "more details". They come while the first question is on.
+    if (!stories) stories = fetch(root.dataset.stories).then(function (res) { return res.ok ? res.json() : {}; }).catch(function () { stories = null; return {}; });
     root.className = 'g is-play';
 
     // The frame is built once and only its contents change, so nothing on the screen moves.
@@ -296,7 +335,7 @@
     ui.steps.setAttribute('aria-label', 'ההתקדמות בשאלון');
     ui.steps.setAttribute('aria-valuemin', 0);
     ui.steps.setAttribute('aria-valuemax', ROUTE.length);
-    ROUTE.forEach(function () { ui.steps.append(el('i')); });
+    ROUTE.forEach(function (k, n) { ui.steps.append(el('i', n === GRADED ? 'is-first' : '')); });
     ui.score = el('b', 'g-points', '0');
     ui.fuse = el('i');
     ui.q = el('h2', 'g-q');
@@ -313,6 +352,7 @@
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
     track('game_start', { player: doll.gender });
+    report();
     window.scrollTo(0, 0);
     ask();
   }
@@ -320,17 +360,17 @@
   function ask() {
     stop = draw(data.questions, items, tally, at, seen(), collection());
     var q = stop.q, personal = !stop.subject;
-    [].forEach.call(ui.steps.children, function (i, n) { i.className = n < at ? 'is-done' : n === at ? 'is-now' : ''; });
-    ui.steps.setAttribute('aria-valuenow', at + 1);
-    ui.at.textContent = 'שאלה ' + (at + 1) + ' מתוך ' + ROUTE.length;
+    progress(at);
+    ui.at.textContent = personal ? 'עליכם ' + (at + 1 - GRADED) + ' מתוך ' + (ROUTE.length - GRADED) : 'שאלה ' + (at + 1) + ' מתוך ' + GRADED;
     if (q.photos) q.photos.forEach(function (p) { seen(p.id); }); else seen(q.text);
 
     var opts;
+    // [text, is it right (or which one, in a personal question), picture, its place in the file]
     if (q.photos) opts = shuffle(q.photos.map(function (p, i) { return ['', i, p]; }));
     else if (personal) opts = shuffle(q.options.map(function (o, i) { return [o, i]; }));
-    else if (stop.kind === 'claims') opts = [['אמת', q.real], ['בדיה', !q.real]];
-    else if (stop.kind === 'years') opts = [['1926', q.year === 1926], ['2026', q.year === 2026]];
-    else opts = shuffle(q.answers.map(function (a, i) { return [a, i === 0]; }));
+    else if (stop.kind === 'claims') opts = [['אמת', q.real, null, 0], ['בדיה', !q.real, null, 1]];
+    else if (stop.kind === 'years') opts = [['1926', q.year === 1926, null, 0], ['2026', q.year === 2026, null, 1]];
+    else opts = shuffle(q.answers.map(function (a, i) { return [a, i === 0, null, i]; }));
 
     ui.q.replaceChildren();
     if (stop.kind === 'words') ui.q.append('מה זה ״' + q.text + '״?', el('small', '', q.quote));
@@ -340,7 +380,7 @@
     var timer = null, done = false;
     ui.opts.classList.toggle('is-two', opts.length === 2);
     ui.opts.replaceChildren.apply(ui.opts, opts.map(function (o) {
-      var b = button('g-opt', o[0], function () { if (personal) mine(o[1], this); else if (!done) { done = true; answered(o[1], this); } });
+      var b = button('g-opt', o[0], function () { if (personal) mine(o[1], this); else if (!done) { done = true; answered(o[1], this, o[3]); } });
       if (o[2]) {
         var im = el('img');
         im.src = photo(o[2]);
@@ -360,14 +400,15 @@
     root.classList.toggle('is-gallery', !!q.photos);
     ui.q.focus({ preventScroll: true });
     if (!personal) {
-      timer = run(LIMIT, function (left) { ui.fuse.style.transform = 'scaleX(' + left + ')'; }, function () { if (!done) { done = true; answered(false, null); } });
+      timer = run(LIMIT, function (left) { ui.fuse.style.transform = 'scaleX(' + left + ')'; }, function () { if (!done) { done = true; answered(false, null, -1); } });
     }
 
-    function answered(right, picked) {
+    function answered(right, picked, choice) {
       var secs = timer.spent();
       halt();
       mark(tally, stop, right, secs);
       log.push({ q: q, right: right });
+      visit.answers.push([keyOf(q.text), stop.level, right ? 1 : 0, Math.round(secs * 10) / 10, choice]);
       [].forEach.call(ui.opts.children, function (b, i) {
         b.disabled = true;
         if (opts[i][1]) { b.classList.add('is-right'); b.setAttribute('aria-label', b.textContent + ', התשובה הנכונה'); }
@@ -391,12 +432,7 @@
 
     /* The next question comes only when the player asks for it. */
     function proceed() {
-      var url = !personal && sourceOf(q);
-      if (url) {
-        var a = anchor('g-link', 'לידיעה', url, true);
-        a.addEventListener('click', function () { track('game_source'); });
-        ui.source.replaceChildren(a);
-      }
+      if (!personal && sourceOf(q)) ui.source.replaceChildren(button('g-link', 'פרטים נוספים', function () { tellMore(q); }));
       ui.next.disabled = false;
       ui.next.classList.add('is-on');
       ui.next.focus({ preventScroll: true });
@@ -411,6 +447,60 @@
       });
       proceed();
     }
+  }
+
+  function progress(now) {
+    [].forEach.call(ui.steps.children, function (i, n) { i.className = (n === GRADED ? 'is-first ' : '') + (n < now ? 'is-done' : n === now ? 'is-now' : ''); });
+    ui.steps.setAttribute('aria-valuenow', Math.min(now + 1, ROUTE.length));
+  }
+
+  /* Between the questions about 1926 and the ones about the player. */
+  function pause() {
+    waiting = true;
+    progress(at);
+    delete ui.sheet.dataset.tier;
+    root.classList.add('is-you');
+    ui.at.textContent = 'סיימתם את השאלות על 1926';
+    ui.tag.textContent = '';
+    ui.found.textContent = '';
+    ui.streak.textContent = '';
+    ui.q.replaceChildren('ועכשיו, ' + (ROUTE.length - GRADED) + ' שאלות עליכם');
+    ui.opts.classList.remove('is-two');
+    ui.opts.replaceChildren(el('p', 'g-pause', 'עניתם נכון על ' + tally.right + ' מתוך ' + GRADED + '. מכאן אין שעון, אין ניקוד ואין תשובה נכונה: לפי הבחירות שלכם נגלה מי הייתם ב-1926.'));
+    ui.source.replaceChildren();
+    ui.next.textContent = 'קדימה';
+    doll.hop();
+    ui.next.focus({ preventScroll: true });
+  }
+
+  // ---- the story behind a question, without leaving the game ----
+
+  function tellMore(q) {
+    var url = sourceOf(q), box = el('dialog', 'story'), text = el('div', 'story-text'), title = el('h2', '', q.text), date = el('p', 'story-date', q.source ? 'כותרת אמיתית מ-2026' : '');
+    var link = anchor('g-link', q.source ? 'לכתבה המקורית' : 'לידיעה המלאה באתר', url, true), shut = button('g-btn', 'חזרה למשחק', function () { box.close(); });
+    title.id = 'story-title';
+    box.setAttribute('aria-labelledby', title.id);
+    link.addEventListener('click', function () { track('game_source'); });
+    box.append(el('div', 'story-in', undefined, date, title, text), el('div', 'story-foot', undefined, shut, link));
+    // A click on the dark part around the box closes it.
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.addEventListener('close', function () { box.remove(); ui.next.focus({ preventScroll: true }); });
+    document.body.append(box);
+    box.showModal();
+    track('game_details');
+    if (!q.source) (stories || Promise.resolve({})).then(function (all) {
+      var s = all[q.post];
+      if (!s) return;
+      date.textContent = s.d;
+      title.textContent = s.t.replace(/:$/, '');
+      if (s.i) {
+        var im = el('img');
+        im.src = s.i;
+        im.alt = '';
+        text.append(im);
+      }
+      s.x.split(/\n+/).forEach(function (line) { if (line.trim()) text.append(el('p', '', line.trim())); });
+    });
   }
 
   function pop(node) { node.classList.remove('is-pop'); void node.offsetWidth; node.classList.add('is-pop'); }
@@ -442,8 +532,9 @@
 
   function next() {
     halt();
+    if (waiting) { waiting = false; return ask(); }
     at++;
-    if (at < ROUTE.length) ask(); else finish();
+    if (at === GRADED) pause(); else if (at < ROUTE.length) ask(); else finish();
   }
 
   // ---- the end ----
@@ -461,8 +552,7 @@
       el('div', 'card-doll', undefined, doll.el),
       el('div', 'card-foot', undefined, el('small', '', was(c)), el('h1', '', c.name), el('span', '', 'milifney100.com/game')));
     GameDoll.fit(card.querySelector('h1'));
-    card.dataset.place = c.place;
-    card.dataset.rank = c.rank;
+    GameDoll.paint(card, c, data.colors);
     if (score > 999) card.querySelector('.card-score').dataset.full = '';
     ui.count.setAttribute('aria-label', score);
     GameDoll.honour(card, prize);
@@ -486,6 +576,7 @@
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
     track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
+    report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo.id });
     doll.reveal(c).then(function () {
       card.classList.add('is-in');
       countUp(ui.count, score);
@@ -547,6 +638,7 @@
     });
     list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
     var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), list);
+    d.open = true;
     return d;
   }
 
@@ -580,8 +672,11 @@
       x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py);
     }
     var fonts = document.fonts ? Promise.all([700, 900].map(function (w) { return document.fonts.load(w + ' 90px "Frank Ruhl Libre"', 'א1'); })).catch(function () {}) : Promise.resolve();
-    return Promise.all([fonts, logo.decode().catch(function () {})]).then(function () {
+    var back = new Image();
+    back.src = base + 'assets/game/backs/' + c.place + '.webp';
+    return Promise.all([fonts, logo.decode().catch(function () {}), back.decode().catch(function () {})]).then(function () {
       x.fillStyle = get('--c-wall'); x.fillRect(0, 0, W, H);
+      if (!prize && c.rank < 4 && back.naturalWidth) x.drawImage(back, 0, 0, W, H);
       if (prize) {
         x.fillStyle = get('--c-ray');
         for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 575); x.arc(540, 575, 1300, a, a + Math.PI / 24); x.fill(); }
@@ -620,6 +715,7 @@
   function download(c) {
     if (!shot) return;
     track('game_share', { character: c.id, method: 'download' });
+    report({ shared: true });
     var url = URL.createObjectURL(shot), a = anchor('', '', url);
     a.download = shot.name;
     document.body.append(a);
@@ -631,6 +727,7 @@
   function send(c, score, b) {
     var msg = { text: (c.ghost ? '' : 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מי אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
+    report({ shared: true });
     function copy() {
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
     }
@@ -640,10 +737,12 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    if (!root.classList.contains('is-play') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (!root.classList.contains('is-play') || waiting || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     var b = ui.opts.children['1234'.indexOf(e.key)];
     if (e.key.length === 1 && b && !b.disabled) b.click();
   });
+  // Left in the middle: this is how we know where players give up.
+  window.addEventListener('pagehide', function () { if (root.classList.contains('is-play')) report(); });
   window.addEventListener('resize', fitNavbar);
   fitNavbar();
   intro();

@@ -1,0 +1,22 @@
+# צבעי הכרטיסים במשחק (/game/): לכל דמות צבע משלה (color ב-game_characters.yml).
+# wall: הקיר. צריך להיות כהה מספיק כדי שהכיתוב הבהיר ייקרא עליו. sun: העיגול שמאחורי הבובה.
+teal: {wall: "#2b6777", sun: "#f3d9a0"}
+brick: {wall: "#a4452c", sun: "#f8ddb0"}
+olive: {wall: "#55734a", sun: "#f3d9a0"}
+plum: {wall: "#5f3b6e", sun: "#f4cfae"}
+ochre: {wall: "#b0671c", sun: "#ffe6b3"}
+navy: {wall: "#2c4a7c", sun: "#f6dca6"}
+rose: {wall: "#a03f62", sun: "#fbdcc4"}
+forest: {wall: "#2a5b4c", sun: "#ecd9a6"}
+cocoa: {wall: "#6b4632", sun: "#f0d3a0"}
+slate: {wall: "#4f5d73", sun: "#f3d9a0"}
+moss: {wall: "#6f6f28", sun: "#f7e6b0"}
+wine: {wall: "#8b2d38", sun: "#f3d9a0"}
+
+# לילה: רק לאגדיים (rank 4)
+midnight: {wall: "#1c2347", sun: "#e6ebf7"}
+emerald: {wall: "#123a36", sun: "#e2f0e6"}
+violet: {wall: "#35194a", sun: "#ece2f5"}
+ember: {wall: "#4a1620", sun: "#f7e3d8"}
+ink: {wall: "#22262b", sun: "#e8e6de"}
+deep: {wall: "#0f3350", sun: "#dfeef7"}

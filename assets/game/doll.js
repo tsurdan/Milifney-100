@@ -119,10 +119,22 @@
   /* Real names can be long: they shrink to stay on one line of the poster. */
   GameDoll.fit = function (h1) { h1.style.setProperty('--fit', Math.min(1, 15 / h1.textContent.length)); };
 
+  /* The colours of a poster belong to the person, and the pattern behind them to their place (game.css). */
+  GameDoll.paint = function (card, c, colors) {
+    var k = colors[c.color];
+    card.dataset.place = c.place;
+    card.dataset.rank = c.rank;
+    if (!k) return;
+    card.style.setProperty('--c-wall', k.wall);
+    card.style.setProperty('--c-sun', k.sun);
+  };
+
   /* Shows a rare or legendary find on a poster: rays and its name. */
   GameDoll.honour = function (card, item) {
     if (!item || !item.tier) return;
     card.dataset.tier = item.tier;
+    // A legendary find has its own gold and black.
+    if (item.tier === 2) ['--c-wall', '--c-sun'].forEach(function (v) { card.style.removeProperty(v); });
     var line = document.createElement('strong');
     line.textContent = 'עם ' + item.name;
     card.querySelector('.card-foot h1').after(line);
