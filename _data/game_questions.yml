@@ -2169,11 +2169,13 @@ years:
     topic: city
     year: 1926
     post: 2026-06-28-2071306216857280689
+    off: true
   - level: 2
     text: "דליקה בתל אביב בגלל סיגריה ליד המיטה"
     topic: city
     year: 1926
     post: 2026-07-20-2079189584970158132
+    off: true
   - level: 3
     text: "חלבני תל אביב איימו בשביתה בגלל מחירי החלב"
     topic: city
@@ -2185,6 +2187,7 @@ years:
     topic: city
     year: 1926
     post: 2026-09-01-2094717397642998184
+    off: true
   - level: 2
     text: "לכבוד החג: נסיעה מוזלת ברכבת לירושלים"
     topic: yishuv
