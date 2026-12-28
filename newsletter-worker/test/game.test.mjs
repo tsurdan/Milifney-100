@@ -161,6 +161,8 @@ describe('saving (GitHub mocked)', () => {
     assert.deepEqual(bank.claims.at(-1), { text: 'ידיעה: שלא הייתה # באמת', topic: 'world', level: 1, real: false });
     assert.equal(bank.facts.at(-1).post, '2026-01-01-1234567890123456');
     assert.equal(loadYaml(committed['_data/game_characters.yml']).find((c) => c.id === 'monet').off, true);
+    // Jekyll (YAML 1.1) would read a bare off as false, and the question would stay in the game
+    for (const text of Object.values(committed)) { assert.match(text, /"off": true/); assert.doesNotMatch(text, /[\s,]off: /); }
     const before = QUESTIONS.split('\n'), after = new Set(committed['_data/game_questions.yml'].split('\n'));
     assert.ok(before.filter((l) => !after.has(l)).length <= 1);
   });

@@ -12,7 +12,7 @@
  * nothing is recorded. No IP address, no name and no lasting identifier of a player is ever stored.
  *
  * Editing rewrites only the lines of the question or character that changed, so the comments and the order of the
- * YAML files stay. "Removing" is `off: true`: it can be undone, and shared links keep working.
+ * YAML files stay. "Removing" is `"off": true`: it can be undone, and shared links keep working.
  */
 
 import { load as loadYaml } from 'js-yaml';
@@ -150,7 +150,8 @@ export function keyOf(text) {
 
 const quoted = new Set(['text', 'quote', 'alt', 'source', 'name', 'line']);
 const plain = (v) => (Array.isArray(v) ? `[${v.map((x) => (/^[a-z0-9_-]+$/.test(x) && !/^\d+$/.test(x) ? x : JSON.stringify(x))).join(', ')}]` : String(v));
-const field = (key, v) => `${key}: ${quoted.has(key) ? JSON.stringify(v) : plain(v)}`;
+// Jekyll reads YAML 1.1, where a bare `off` is the value false and not a name.
+const field = (key, v) => `${key === 'off' ? '"off"' : key}: ${quoted.has(key) ? JSON.stringify(v) : plain(v)}`;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Where each question of one kind sits: [first line, line after the last]. */

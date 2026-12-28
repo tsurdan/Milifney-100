@@ -15,7 +15,7 @@ const rules = require('../assets/game/game.js');
 
 const html = fs.readFileSync(path.join(site, 'game/index.html'), 'utf8');
 const data = JSON.parse(html.match(/<script type="application\/json" id="game-data">([\s\S]*?)<\/script>/)[1]);
-const removed = Object.values(data.questions).concat([data.characters]).flat().filter((x) => x.off).length;
+const removed = Object.values(data.questions).concat([data.characters]).flat().filter((x) => !rules.active([x]).length).length;
 // Removed in the admin panel: still in the files, but not in the game.
 for (const kind of Object.keys(data.questions)) data.questions[kind] = rules.active(data.questions[kind]);
 data.characters = rules.active(data.characters);
@@ -107,7 +107,8 @@ const play = (know, secs, visit) => {
     const s = rules.draw(bank, things, t, at, visit && visit.seen, visit && visit.items);
     if (s.q.post) posts.push(s.q.post);
     if (visit) (s.q.photos ? s.q.photos.map((p) => p.id) : [s.q.text]).forEach((k) => { visit.seen[k] = (visit.seen[k] || 0) + 1; });
-    if (!s.q.photos) t.asks.push(s.q.text);
+    // a special item not found yet gets a second chance, so its question may come back
+    if (!s.q.photos && !(s.tier && visit && !visit.items[s.q.item])) t.asks.push(s.q.text);
     if (!s.subject) { rules.tell(t, s, Math.floor(Math.random() * (s.q.photos || s.q.options).length)); continue; }
     check(!tiers[s.q.item] || s.tier === tiers[s.q.item], `a special item without its frame: ${s.q.text}`);
     if (t.asked < 4 && !s.tier && !visit) check(s.q.level === 1, `a round must start easy: ${s.q.text}`);
@@ -133,7 +134,7 @@ const pace = () => 3 + Math.random() * 10;
 const pct = (n, all) => `${(100 * n / all).toFixed(1).padStart(4)}%`;
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const GAMES = 8000;
-const ROUNDS = 10;
+const ROUNDS = 5; // the game lives for a few days, and most people play one to three rounds
 
 /* One kind of player: many first rounds, and a few people who keep playing. */
 function simulate([who, know]) {
@@ -199,5 +200,7 @@ function summary(results) {
     console.error('\nProblems:\n - ' + [...new Set(problems)].join('\n - '));
     process.exit(1);
   }
+  const marked = ['questions', 'characters'].map((f) => (fs.readFileSync(path.join(root, `_data/game_${f}.yml`), 'utf8').match(/^(?!#).*\boff"?: true/gm) || []).length).reduce((a, b) => a + b);
+  if (marked !== removed) { console.error(`${marked} are marked as removed in _data, but the built game sees ${removed}`); process.exit(1); }
   console.log(`\nOK: ${total} questions, ${data.items.length} items, ${data.characters.length} characters, ${ROUNDS} rounds with nothing repeated${removed ? `. Removed by the admins: ${removed}` : ''}`);
 }

@@ -5,7 +5,7 @@
 
   // The kinds of question, in order: first everything that is graded, then, after a pause, the ones about the player.
   // The round opens with kinds that can be worked out, and not with "1926 or 2026?".
-  var ROUTE = ['home', 'spirit', 'claims', 'home', 'years', 'world', 'home', 'claims', 'mix', 'years', 'home', 'why', 'mood', 'drive', 'photos'];
+  var ROUTE = ['home', 'spirit', 'claims', 'world', 'years', 'world', 'home', 'claims', 'mix', 'years', 'home', 'why', 'mood', 'drive', 'photos'];
   var PERSONAL = { mood: 1, drive: 1, photos: 1 };
   var GRADED = ROUTE.filter(function (k) { return !PERSONAL[k]; }).length;
   var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
@@ -54,8 +54,9 @@
     return ('0000000' + h.toString(16)).slice(-8);
   }
 
-  /* What the admins removed (off: true) stays in the files, but not in the game. */
-  function active(list) { return list.filter(function (x) { return !x.off; }); }
+  /* What the admins removed ("off": true) stays in the files, but not in the game. Without the quotes, YAML reads
+     the key off as the value false. */
+  function active(list) { return list.filter(function (x) { return !x.off && !x['false']; }); }
 
   function points(level, seconds, streak) {
     var speed = Math.max(0, Math.min(1, (LIMIT - seconds) / (LIMIT - GRACE)));
@@ -143,8 +144,9 @@
       return list.filter(function (x) { return times(x) === min; });
     }
     var newItems = Math.random() < 0.7, known = function (x) { return newItems && have[x.item] ? 1 : 0; };
+    // A question about a special item may come back early, as a second chance, until its item is found.
     if (t.asked > 1 && (tier = luck(t))) {
-      q = first(bank.facts.filter(function (x) { return x.item && items[x.item].tier === tier && x.level <= level && fresh(x); }), known);
+      q = first(bank.facts.filter(function (x) { return x.item && items[x.item].tier === tier && x.level <= level && fresh(x) && !(times(x) && have[x.item]); }), known);
       if (!q) tier = 0; else kind = q.topic;
     }
     if (!q) {
@@ -153,7 +155,7 @@
       pool = unseen(pool.filter(function (x) { return fresh(x) && (!x.item || !items[x.item].tier); }));
       // With only a few questions about items to choose from, ask them less, or everyone gets the same ones.
       var things = pool.filter(function (x) { return about(x, 0); });
-      if (Math.random() < ITEMS * Math.min(1, things.length / 7)) q = first(things, known);
+      if (Math.random() < ITEMS * Math.min(1, things.length / 5)) q = first(things, known);
       // The game leans to local stories, also in the kinds that mix everything together.
       var local = Math.random() < LOCAL, abroad = function (x) { return local && x.topic === 'world' ? 1 : 0; };
       if (!q) q = shuffle(pool).sort(function (a, b) { return far(a) - far(b) || abroad(a) - abroad(b); })[0];
