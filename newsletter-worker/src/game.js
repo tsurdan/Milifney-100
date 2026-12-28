@@ -2,7 +2,7 @@
  * The game (/game/): anonymous statistics, and editing its questions and characters.
  *
  * Public:
- *   POST /game/log          one record per round, sent by assets/game/game.js (see logRound)
+ *   POST /game/log          one record per round, sent once by assets/game/game.js (see logRound)
  * Admin (behind requireAdmin, see index.js):
  *   /admin/game/stats       { days } -> everything the dashboard shows
  *   /admin/game/data        the questions, characters, colours and items, as they are in the repo now
@@ -42,8 +42,8 @@ const PER_MINUTE = 20;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rounds (
     id TEXT PRIMARY KEY, day TEXT NOT NULL, nth INTEGER NOT NULL, gender TEXT NOT NULL, mobile INTEGER NOT NULL, source TEXT NOT NULL,
-    answered INTEGER NOT NULL, correct INTEGER NOT NULL, done INTEGER NOT NULL, shared INTEGER NOT NULL,
-    score INTEGER, character TEXT, mood TEXT, drive TEXT, photo TEXT, answers TEXT NOT NULL)`,
+    answered INTEGER NOT NULL, correct INTEGER NOT NULL, done INTEGER NOT NULL,
+    score INTEGER, character TEXT, mood TEXT, drive TEXT, photo TEXT, answers TEXT NOT NULL) WITHOUT ROWID`, // no separate index for the id: each round is two written rows, not three
   'CREATE INDEX IF NOT EXISTS rounds_day ON rounds (day)',
 ];
 const ready = new WeakSet();
@@ -76,7 +76,7 @@ export function parseRound(raw) {
   return {
     id: r.id, nth: r.nth, gender: r.gender, mobile: r.mobile ? 1 : 0,
     source: typeof r.from === 'string' && /^[a-z0-9.-]{1,80}$/i.test(r.from) ? r.from.toLowerCase().replace(/^www\./, '') : '',
-    answered: r.answers.length, correct: r.answers.filter((a) => a[2]).length, done: done ? 1 : 0, shared: done && r.shared === true ? 1 : 0,
+    answered: r.answers.length, correct: r.answers.filter((a) => a[2]).length, done: done ? 1 : 0,
     score: done ? r.score : null, character: done ? r.character : null, mood: done ? r.mood : null, drive: done ? r.drive : null, photo: done ? r.photo : null,
     answers: JSON.stringify(r.answers),
   };
@@ -105,10 +105,10 @@ export async function logRound(request, env, now = Date.now()) {
   if (!db) return 204;
   const values = { id: row.id, day: dayOf(now), ...row };
   const names = Object.keys(values);
-  // The same round again: it only moves forward, so records that arrive out of order do no harm.
+  // Someone who left and came back to the same open page may send a round twice: it only moves forward.
   const later = ['answered', 'correct', 'done', 'score', 'character', 'mood', 'drive', 'photo', 'answers'].map((n) => `${n} = excluded.${n}`).join(', ');
   await db.prepare(`INSERT INTO rounds (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})
-    ON CONFLICT (id) DO UPDATE SET ${later}, shared = MAX(shared, excluded.shared)
+    ON CONFLICT (id) DO UPDATE SET ${later}
     WHERE excluded.answered >= rounds.answered AND excluded.done >= rounds.done`).bind(...Object.values(values)).run();
   return 204;
 }
@@ -123,7 +123,7 @@ async function stats(body, env, _admin, now = Date.now()) {
   const all = (sql) => db.prepare(sql).bind(since);
   const by = (column, where = 'done = 1') => all(`SELECT ${column} AS name, COUNT(*) AS n FROM rounds WHERE day >= ? AND ${where} GROUP BY 1 ORDER BY n DESC LIMIT 200`);
   const results = await db.batch([
-    all(`SELECT COUNT(*) AS started, COALESCE(SUM(done), 0) AS done, COALESCE(SUM(shared), 0) AS shared, COALESCE(SUM(mobile), 0) AS mobile,
+    all(`SELECT COUNT(*) AS started, COALESCE(SUM(done), 0) AS done, COALESCE(SUM(mobile), 0) AS mobile,
       COALESCE(SUM(nth = 1), 0) AS newcomers, AVG(score) AS score, AVG(CASE WHEN done = 1 THEN correct END) AS correct FROM rounds WHERE day >= ?`),
     all('SELECT day, COUNT(*) AS started, SUM(done) AS done FROM rounds WHERE day >= ? GROUP BY day ORDER BY day'),
     by('answered', 'done = 0'),

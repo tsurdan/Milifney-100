@@ -50,12 +50,12 @@ describe('recording a round', () => {
 
   it('keeps one row per round, which only moves forward, and no address', async () => {
     const env = { CORS_ORIGIN: ORIGIN, GAME_DB: fakeD1() };
-    for (const body of [round(), round({ answers: answers(5) }), finished(), finished({ shared: true }), round({ answers: answers(5) }), finished()]) {
+    for (const body of [round(), round({ answers: answers(5) }), finished(), round({ answers: answers(5) }), finished()]) {
       assert.equal(await logRound(send(body, { 'CF-Connecting-IP': '203.0.113.9' }), env), 204);
     }
     const rows = env.GAME_DB.rows();
     assert.equal(rows.length, 1);
-    assert.deepEqual([rows[0].answered, rows[0].done, rows[0].shared, rows[0].score, rows[0].source], [12, 1, 1, 640, 'facebook.com']);
+    assert.deepEqual([rows[0].answered, rows[0].done, rows[0].score, rows[0].source], [12, 1, 640, 'facebook.com']);
     assert.doesNotMatch(JSON.stringify(rows), /203\.0\.113/);
   });
 
@@ -71,6 +71,10 @@ describe('recording a round', () => {
 });
 
 describe('statistics', () => {
+  it('the database is bound under the name the code looks for', () => {
+    assert.match(read('newsletter-worker/wrangler.toml'), /^binding = "GAME_DB"$/m);
+  });
+
   it('needs an admin', async () => {
     for (const path of ['stats', 'data', 'save']) {
       const resp = await worker.fetch(new Request(`https://worker.test/admin/game/${path}`, { method: 'POST', body: '{}' }), { CORS_ORIGIN: ORIGIN });
@@ -85,11 +89,11 @@ describe('statistics', () => {
   it('adds up rounds, days, drop-off and questions', async () => {
     const env = { CORS_ORIGIN: ORIGIN, GAME_DB: fakeD1() };
     const id = (n) => ID.slice(0, -1) + n;
-    await logRound(send(finished({ id: id(1), shared: true })), env);
+    await logRound(send(finished({ id: id(1) })), env);
     await logRound(send(finished({ id: id(2), nth: 2, score: 1000, answers: answers(12, 0), from: '' })), env);
     await logRound(send(round({ id: id(3), answers: answers(3) })), env);
     const s = await adminRoute('/admin/game/stats')({ days: 7 }, env);
-    assert.deepEqual([s.total.started, s.total.done, s.total.shared, s.total.newcomers, s.total.score], [3, 2, 1, 2, 820]);
+    assert.deepEqual([s.total.started, s.total.done, s.total.newcomers, s.total.score], [3, 2, 2, 820]);
     assert.deepEqual(s.daily.map((d) => [d.day, d.started, d.done]), [[s.today, 3, 2]]);
     assert.deepEqual(s.left, [{ name: 3, n: 1 }]);
     assert.deepEqual(s.scores.map((x) => x.name).sort(), [6, 9]);

@@ -178,7 +178,7 @@
       var range = select({ 7: '7 הימים האחרונים', 30: '30 הימים האחרונים', 90: '90 הימים האחרונים', 0: 'מההתחלה' }, days);
       range.addEventListener('change', function () { days = +range.value; stats = null; show('stats'); });
       var head = el('div', 'ga-filters', null, field('תקופה', range), button('adm-btn secondary small', 'רענון', function () { stats = null; show('stats'); }));
-      if (!stats.connected) return body.replaceChildren(el('p', 'adm-hint', 'איסוף הנתונים עוד לא מחובר. צריך ליצור פעם אחת מסד נתונים ב-Cloudflare; ההוראות נמצאות ב-newsletter-worker/wrangler.toml. עריכת השאלות והדמויות עובדת גם בלי זה.'));
+      if (!stats.connected) return body.replaceChildren(el('p', 'adm-hint', 'איסוף הנתונים עוד לא מחובר. צריך ליצור פעם אחת מסד נתונים ב-Cloudflare; ההוראות נמצאות ב-newsletter-worker/wrangler.toml, ואחריהן צריך להריץ npx wrangler deploy. עריכת השאלות והדמויות עובדת גם בלי זה.'));
       var t = stats.total;
       if (!t.started) return body.replaceChildren(head, el('p', 'adm-hint', 'עוד אין סיבובים בתקופה הזאת.'));
 
@@ -186,7 +186,6 @@
       [['סיבובים', number.format(t.started), 'מתוכם ' + number.format(t.newcomers) + ' ראשונים במכשיר'],
         ['הגיעו לסוף', pct(t.done, t.started), number.format(t.done) + ' סיבובים'],
         ['ציון ממוצע', t.done ? String(Math.round(t.score)) : '—', t.done ? number.format(t.correct) + ' נכונות מתוך 12' : ''],
-        ['שיתפו או הורידו', pct(t.shared, t.done), 'מתוך מי שסיימו'],
         ['מהטלפון', pct(t.mobile, t.started), '']].forEach(function (x) { tiles.append(el('div', '', null, el('span', '', x[0]), el('b', '', x[1]), el('small', '', x[2]))); });
 
       var perDay = {}, list = [];
@@ -207,7 +206,7 @@
       var cast = stats.characters.map(function (c) { return [people[c.name] ? people[c.name].name : c.name, people[c.name] ? RANK[people[c.name].rank] : '', c.n, { num: true, show: pct(c.n, t.done), sort: c.n }]; });
 
       body.replaceChildren(head, tiles,
-        columns('סיבובים ביום', 'כל סיבוב שהתחיל', list, ['יום', 'סיבובים']),
+        columns('סיבובים ביום', 'סיבובים שהושלמו או ננטשו באמצע', list, ['יום', 'סיבובים']),
         columns('איפה עוזבים', 'סיבובים שלא הושלמו, לפי השאלה שבה נעצרו', leave, ['שאלה', 'עזבו']),
         columns('ציונים', 'סיבובים שהושלמו, בקבוצות של 100 נקודות', hist, ['מ-', 'סיבובים']),
         questionStats(),

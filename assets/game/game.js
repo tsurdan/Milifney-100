@@ -264,7 +264,7 @@
   function sourceOf(q) { return q.source || data.links[q.post]; }
 
   /* Anonymous statistics for the admin panel: how the round went, with no name, address or identifier of the
-     player. One record per round, sent again when it ends, is shared or is left in the middle. */
+     player. One record per round, sent once: when it ends, or when the player leaves in the middle. */
   function report(extra) {
     if (!visit || location.hostname !== new URL(root.dataset.site).hostname) return;
     Object.keys(extra || {}).forEach(function (k) { visit[k] = extra[k]; });
@@ -352,7 +352,6 @@
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
     track('game_start', { player: doll.gender });
-    report();
     window.scrollTo(0, 0);
     ask();
   }
@@ -715,7 +714,6 @@
   function download(c) {
     if (!shot) return;
     track('game_share', { character: c.id, method: 'download' });
-    report({ shared: true });
     var url = URL.createObjectURL(shot), a = anchor('', '', url);
     a.download = shot.name;
     document.body.append(a);
@@ -727,7 +725,6 @@
   function send(c, score, b) {
     var msg = { text: (c.ghost ? '' : 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מי אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
-    report({ shared: true });
     function copy() {
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
     }
