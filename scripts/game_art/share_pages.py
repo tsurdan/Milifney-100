@@ -9,7 +9,6 @@ Only the characters that changed are drawn again (`look` in the page says what i
 import hashlib
 import json
 import pathlib
-import random
 import sys
 import tempfile
 import urllib.request
@@ -24,7 +23,6 @@ SHARE = ROOT / "assets" / "game" / "share"
 PAGES = ROOT / "game"
 LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
-BACKS = ROOT / "assets" / "game" / "backs"  # drawn by backs.py
 COLORS = yaml.safe_load((ROOT / "_data" / "game_colors.yml").read_text(encoding="utf-8"))
 CREAM, BRASS = "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתם חיים את ההיסטוריה?"
@@ -53,20 +51,30 @@ def doll(c, items=()):
     return im
 
 
-def backdrop(color, place, x, r, rare=False, stars=False):
-    big = Image.new("RGB", (2400, 1260), COLORS[color]["wall"])
-    if stars:  # legendary: a night sky
-        sky = random.Random(1926)
-        for _ in range(60):
-            sx, sy, size = sky.randrange(2400), sky.randrange(1260), sky.randint(2, 6)
-            ImageDraw.Draw(big).ellipse((sx - size, sy - size, sx + size, sy + size), fill=COLORS[color]["sun"])
-    else:
-        # the part of the tall card that is around its sun
-        back = Image.open(BACKS / f"{place}.webp").resize((2400, 3000), Image.LANCZOS).crop((0, 648, 2400, 1908))
-        big.paste(back, (0, 0), back)
-    for gap, width in ((26, 6), (12, 14)) if rare else ():
-        ImageDraw.Draw(big).ellipse(((x - r - gap) * 2, (315 - r - gap) * 2, (x + r + gap) * 2, (315 + r + gap) * 2), outline=BRASS, width=width)
-    ImageDraw.Draw(big).ellipse(((x - r) * 2, (315 - r) * 2, (x + r) * 2, (315 + r) * 2), fill=COLORS[color]["sun"])
+def backdrop(color, x, r, level):
+    """The same backgrounds as .card in game.css: 1 plain, 2 soft halos, 3 brass rings, 4 rays."""
+    wall, sun = COLORS[color]["wall"], COLORS[color]["sun"]
+    big = Image.new("RGB", (2400, 1260), wall)
+
+    def ring(im, radius, **paint):
+        ImageDraw.Draw(im).ellipse(((x - radius) * 2, (315 - radius) * 2, (x + radius) * 2, (315 + radius) * 2), **paint)
+
+    def soften(draw):
+        mask = Image.new("L", big.size, 0)
+        draw(mask)
+        big.paste(CREAM, (0, 0), mask)
+
+    if level == 2:
+        for out in (74, 37):
+            soften(lambda mask: ring(mask, r + out, fill=31))
+    if level == 4:
+        box = (x * 2 - 3000, 630 - 3000, x * 2 + 3000, 630 + 3000)
+        soften(lambda mask: [ImageDraw.Draw(mask).pieslice(box, a - 90, a - 82.5, fill=31) for a in range(0, 360, 15)])
+    if level > 2:
+        ring(big, r + 26, fill=wall)
+        ring(big, r + 26, outline=BRASS, width=6)
+        ring(big, r + 12, outline=BRASS, width=14)
+    ring(big, r, fill=sun)
     return big.resize((1200, 630), Image.LANCZOS)
 
 
@@ -100,13 +108,13 @@ def main():
             old.unlink()
     everything = "--all" in sys.argv
     for c in cast:
-        shown = [c.get(k) for k in ("id", "name", "ghost", "g", "rank", "place", "face", "outfit", "hold")] + [COLORS[c["color"]]]
-        look = "v2" + hashlib.sha1(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+        shown = [c.get(k) for k in ("id", "name", "ghost", "g", "rank", "face", "outfit", "hold")] + [COLORS[c["color"]]]
+        look = "v3" + hashlib.sha1(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
         page = PAGES / f"{c['id']}.html"
         if not everything and page.exists() and f"look: {look}\n" in page.read_text(encoding="utf-8") and (SHARE / f"{c['id']}.jpg").exists():
             continue
         slug, name, was = c["id"], c["name"], "ב-1926 הייתי הרוח של" if c.get("ghost") else "ב-1926 הייתי"
-        im = backdrop(c["color"], c["place"], 300, 270 if c["rank"] > 2 else 285, c["rank"] > 2, c["rank"] == 4)
+        im = backdrop(c["color"], 300, 270 if c["rank"] > 1 else 285, c["rank"])
         put(im, doll(c), 660, -62, -12)
         d = ImageDraw.Draw(im)
         line(d, was, 895, 205, 44, CREAM, 700)
@@ -125,7 +133,7 @@ def main():
     if not everything and (SHARE / "game.jpg").exists() and (SHARE / "home.webp").exists():
         return
     by = {c["id"]: c for c in cast}
-    im = backdrop("teal", "city", 330, 300)
+    im = backdrop("teal", 330, 270, 2)
     # people of the yishuv: this is an Israeli game
     put(im, doll(by["golda"]), 510, 196, 100)
     put(im, doll(by["bialik"]), 510, -100, 100)

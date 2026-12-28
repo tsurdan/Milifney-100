@@ -427,8 +427,8 @@
         swatches.append(b);
       });
       return form([field('שם', name), field('תיאור', line, 'עד 160 תווים'),
-        el('div', 'ga-four', null, field('דרגה', rank), field('הדוגמה שברקע', place), field('איך פועלים', mood), field('מה מניע', drive)),
-        el('div', 'ga-field', null, el('span', '', 'צבעי הכרטיס'), swatches), field('הידיעה באתר (לא חובה)', post, 'מדביקים את הכתובת של הידיעה')
+        el('div', 'ga-four', null, field('דרגה', rank), field('נושא', place), field('איך פועלים', mood), field('מה מניע', drive)),
+        el('div', 'ga-field', null, el('span', '', 'צבע תמונת הקישור (בכרטיס עצמו הצבע אקראי)'), swatches), field('הידיעה באתר (לא חובה)', post, 'מדביקים את הכתובת של הידיעה')
       ], function () {
         var v = Object.assign({}, c, { name: name.value.trim(), line: line.value.trim(), rank: +rank.value, place: place.value, mood: mood.value, drive: drive.value, color: color, post: post.value.trim() });
         if (!v.post) delete v.post;

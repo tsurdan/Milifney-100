@@ -82,13 +82,12 @@ for (const [name, c] of Object.entries(data.colors)) {
   const light = (hex) => hex.match(/\w\w/g).map((h) => parseInt(h, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   check((light('#fff8e8') + 0.05) / (light(c.wall) + 0.05) >= 3.5, `the wall of ${name} is too light for its captions`);
 }
-for (const place of ['land', 'city', 'world', 'spirit']) check(fs.existsSync(path.join(root, `assets/game/backs/${place}.webp`)), `missing background ${place}`);
 for (const f of ['a', 'b', 'c', 'd']) ['head', 'hand-r', 'lids', 'hand-l', 'hand-up'].forEach((p) => layer(`${p}-${f}`));
 ['body-plain-m', 'body-plain-f', 'arm-plain'].forEach(layer);
 for (const c of data.characters) {
   [`head-${c.id}`, `body-${c.outfit}-${c.g}`, `arm-${c.outfit}`, `sign-${c.hold}`].forEach(layer);
   if (seated.includes(c.outfit)) layer(`scene-${c.outfit}`);
-  check(data.colors[c.color], `${c.id}: unknown color ${c.color}`);
+  check(data.colors[c.color] && !data.colors[c.color].night === c.rank < 4, `${c.id}: color ${c.color} is unknown, or for the other kind of card`);
   check(['m', 'f'].includes(c.g) && ['a', 'c', 'd'].includes(c.face) && c.name && c.line, `${c.id}: a field is missing or wrong`);
   check(['bold', 'social', 'careful', 'dreamer'].includes(c.mood) && ['lead', 'build', 'create', 'know'].includes(c.drive), `${c.id}: mood or drive is wrong`);
   check(!c.post || data.links[c.post], `${c.id}: post not found`);

@@ -148,16 +148,14 @@
   width: min(100%, calc((100vh - var(--nav, 62px) - 96px) * .8)); width: min(100%, calc((100dvh - var(--nav, 62px) - 96px) * .8)); min-width: 270px;
   font-family: var(--news); color: var(--c-on); box-shadow: 0 6px 26px rgba(42, 30, 23, .22);
 }
-/* The colours are the person's own (_data/game_colors.yml, set by GameDoll.paint), and each place has its pattern:
-   fields, a skyline, a globe or arches. scripts/game_art/backs.py draws them. */
-.card[data-place="land"] { background: url(backs/land.webp) 0 0 / 100% 100%, var(--c-wall); }
-.card[data-place="city"] { background: url(backs/city.webp) 0 0 / 100% 100%, var(--c-wall); }
-.card[data-place="world"] { background: url(backs/world.webp) 0 0 / 100% 100%, var(--c-wall); }
-.card[data-place="spirit"] { background: url(backs/spirit.webp) 0 0 / 100% 100%, var(--c-wall); }
+/* The colours are drawn anew for every round (_data/game_colors.yml). The background says how rare the card is, and
+   stays quiet so that the doll and its items stand out (GameDoll.paint and honour set the level):
+   1 plain, 2 soft halos, 3 brass rings, 4 legendary: rays of the sun. */
 .card::before { content: ''; position: absolute; left: 12.96%; top: 12.96%; width: 74.07%; aspect-ratio: 1; border-radius: 50%; background: var(--c-sun); }
 .card::after { content: ''; position: absolute; inset: 74.07% 0 0; background: var(--c-floor); }
-.card[data-rank="4"] { --c-wall: #1c2347; --c-sun: #e6ebf7; background: radial-gradient(circle at 8% 27%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 5% 60%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 18% 19%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 50% 5%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 42% 6%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 66% 9%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 82% 19%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 94% 30%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 95% 62%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 4% 42%, var(--c-on) .46cqw, transparent .5cqw), radial-gradient(circle at 96% 46%, var(--c-on) .46cqw, transparent .5cqw), var(--c-wall); }
-.card:is([data-rank="3"], [data-rank="4"])::before { box-shadow: 0 0 0 .4cqw var(--c-wall), 0 0 0 0 transparent, 0 0 0 1.4cqw var(--c-brass), 0 0 0 3.7cqw var(--c-wall), 0 0 0 4.1cqw var(--c-brass); }
+.card[data-level="2"]::before { box-shadow: 0 0 0 5.6cqw var(--c-ray), 0 0 0 11.2cqw var(--c-ray); }
+.card:is([data-level="3"], [data-level="4"])::before { box-shadow: 0 0 0 .4cqw var(--c-wall), 0 0 0 1.4cqw var(--c-brass), 0 0 0 3.7cqw var(--c-wall), 0 0 0 4.1cqw var(--c-brass); }
+.card[data-level="4"] { background: repeating-conic-gradient(from 0deg at 50% 42.59%, var(--c-ray) 0 7.5deg, transparent 0 15deg) var(--c-wall); }
 .card > * { z-index: 2; }
 .card > .card-doll { z-index: 1; }
 /* small enough that no hat or item reaches the texts; scripts/check_card.py measures it */
@@ -176,9 +174,8 @@
 .is-end .card.is-in .card-foot, .is-end .card.is-in .card-score { opacity: 1; animation: g-in .45s both; }
 
 /* a rare or legendary find */
-.card, .find { --c-ray: rgba(255, 248, 232, .13); --c-find: #6b3fa0; }
+.card, .find { --c-ray: rgba(255, 248, 232, .12); --c-find: #6b3fa0; }
 .card[data-tier="2"], .find[data-tier="2"] { --c-wall: #1d1714; --c-sun: #e8b33f; --c-ray: rgba(232, 179, 63, .2); --c-floor: #fdf3d8; --c-find: #b3261e; --c-on: #f6cf72; }
-.card[data-tier] { background: repeating-conic-gradient(from 0deg at 50% 42.59%, var(--c-ray) 0 7.5deg, transparent 0 15deg) var(--c-wall); }
 .card[data-tier] .card-foot { inset: 76.8% 0 0; }
 .card[data-tier] .card-foot h1 { font-size: calc(10cqw * var(--fit, 1)); margin: 0; }
 .card-foot strong { font-size: 5cqw; font-weight: 900; color: var(--c-find); line-height: 1.2; margin-bottom: .8cqw; }

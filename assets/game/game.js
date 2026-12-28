@@ -541,6 +541,13 @@
   /* The same poster as picture() below, so a screenshot is as good as the download. */
   function was(c) { return c.ghost ? 'ב-1926 הייתי הרוח של' : 'ב-1926 הייתי'; }
 
+  /* The colours of this card: at random, and none comes back to this player before all the others were used. */
+  function dye(c) {
+    var used = memory('game-dyes'), key = shuffle(Object.keys(data.colors).filter(function (k) { return !data.colors[k].night === c.rank < 4; })).sort(function (a, b) { return (used[a] || 0) - (used[b] || 0); })[0];
+    memory('game-dyes', key);
+    return key;
+  }
+
   function poster(c, score) {
     ui.count = el('b', '', '0');
     logo = el('img');
@@ -551,7 +558,7 @@
       el('div', 'card-doll', undefined, doll.el),
       el('div', 'card-foot', undefined, el('small', '', was(c)), el('h1', '', c.name), el('span', '', 'milifney100.com/game')));
     GameDoll.fit(card.querySelector('h1'));
-    GameDoll.paint(card, c, data.colors);
+    GameDoll.paint(card, c, data.colors[dye(c)]);
     if (score > 999) card.querySelector('.card-score').dataset.full = '';
     ui.count.setAttribute('aria-label', score);
     GameDoll.honour(card, prize);
@@ -659,33 +666,27 @@
   // ---- sharing: a clean picture and a link ----
 
   // Where the stars behind a legendary character are, in percents. The same ones are in game.css.
-  var STARS = [[8, 27], [5, 60], [18, 19], [50, 5], [42, 6], [66, 9], [82, 19], [94, 30], [95, 62], [4, 42], [96, 46]];
-
   /* Every measure here is the CSS one (.card in game.css) times 10.8. */
   function picture(c, score) {
     var W = 1080, H = 1350, FLOOR = 1000, cv = el('canvas'), x = cv.getContext('2d');
-    var style = getComputedStyle(screen.querySelector('.card')), get = function (v) { return style.getPropertyValue(v).trim(); };
+    var card = screen.querySelector('.card'), level = +card.dataset.level, style = getComputedStyle(card), get = function (v) { return style.getPropertyValue(v).trim(); };
     cv.width = W; cv.height = H;
     function write(s, size, weight, color, px, py, align, fit) {
       do { x.font = weight + ' ' + size + 'px "Frank Ruhl Libre", David, serif'; size -= 4; } while (fit && x.measureText(s).width > fit);
       x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py);
     }
     var fonts = document.fonts ? Promise.all([700, 900].map(function (w) { return document.fonts.load(w + ' 90px "Frank Ruhl Libre"', 'א1'); })).catch(function () {}) : Promise.resolve();
-    var back = new Image();
-    back.src = base + 'assets/game/backs/' + c.place + '.webp';
-    return Promise.all([fonts, logo.decode().catch(function () {}), back.decode().catch(function () {})]).then(function () {
+    return Promise.all([fonts, logo.decode().catch(function () {})]).then(function () {
       x.fillStyle = get('--c-wall'); x.fillRect(0, 0, W, H);
-      if (!prize && c.rank < 4 && back.naturalWidth) x.drawImage(back, 0, 0, W, H);
-      if (prize) {
+      function disc(r, color) { x.fillStyle = color; x.beginPath(); x.arc(540, 575, r, 0, 7); x.fill(); }
+      if (level === 2) { disc(521, get('--c-ray')); disc(460.5, get('--c-ray')); }
+      if (level === 4) {
         x.fillStyle = get('--c-ray');
         for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 575); x.arc(540, 575, 1300, a, a + Math.PI / 24); x.fill(); }
       }
-      x.fillStyle = get('--c-sun'); x.beginPath(); x.arc(540, 575, 400, 0, 7); x.fill();
-      if (c.rank === 4 && !prize) {
-        x.fillStyle = get('--c-on');
-        STARS.forEach(function (s) { x.beginPath(); x.arc(s[0] * 10.8, s[1] * 13.5, 5, 0, 7); x.fill(); });
-      }
-      if (c.rank > 2) {
+      if (level > 2) disc(444, get('--c-wall'));
+      disc(400, get('--c-sun'));
+      if (level > 2) {
         x.strokeStyle = get('--c-brass'); x.lineWidth = 14; x.beginPath(); x.arc(540, 575, 422, 0, 7); x.stroke();
         x.lineWidth = 4; x.beginPath(); x.arc(540, 575, 444, 0, 7); x.stroke();
       }
