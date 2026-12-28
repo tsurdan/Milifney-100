@@ -58,8 +58,8 @@ culture-arts:
   entities:
   - tel-aviv
   - jerusalem
-  - berlin
   - united-states
+  - berlin
   - vienna
   - land-of-israel
   - london
@@ -343,8 +343,8 @@ press:
   - london
   - land-of-israel
   - haifa
-  - none
   - united-states
+  - none
   - budapest
   - germany
   - france
