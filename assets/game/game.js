@@ -316,8 +316,9 @@
       row.append(b);
     });
     screen.replaceChildren(
+      el('p', 'g-dateline', 'סיכום שנת 1926'),
       el('h1', 'g-title', 'עד כמה אתם חיים את ההיסטוריה?'),
-      el('p', 'g-how', GRADED + ' שאלות על 1926, ואז ' + (ROUTE.length - GRADED) + ' עליכם. עונים נכון ומהר, צוברים עד 1,000 נקודות, ומגלים מי הייתם אז.'),
+      el('p', 'g-how', GRADED + ' שאלות נגד השעון, ותגלו מי הייתם ב-1926.'),
       el('h2', 'g-choose', 'בחרו דמות'), row);
   }
 
@@ -397,6 +398,7 @@
     ui.found.textContent = '';
     ui.tag.textContent = personal ? 'שאלת אישיות, בלי ניקוד' : stop.tier ? 'שאלה על פריט ' + GameDoll.TIERS[stop.tier] : '';
     if (stop.tier) ui.sheet.dataset.tier = stop.tier; else delete ui.sheet.dataset.tier;
+    root.classList.remove('is-pause');
     root.classList.toggle('is-you', personal);
     root.classList.toggle('is-gallery', !!q.photos);
     ui.q.focus({ preventScroll: true });
@@ -460,14 +462,14 @@
     waiting = true;
     progress(at);
     delete ui.sheet.dataset.tier;
-    root.classList.add('is-you');
+    root.classList.add('is-you', 'is-pause');
     ui.at.textContent = 'סיימתם את השאלות על 1926';
     ui.tag.textContent = '';
     ui.found.textContent = '';
     ui.streak.textContent = '';
-    ui.q.replaceChildren('ועכשיו, ' + (ROUTE.length - GRADED) + ' שאלות עליכם');
+    ui.q.replaceChildren('ועכשיו ' + (ROUTE.length - GRADED) + ' שאלות עליכם, כדי לגלות מי הייתם ב-1926');
     ui.opts.classList.remove('is-two');
-    ui.opts.replaceChildren(el('p', 'g-pause', 'עניתם נכון על ' + tally.right + ' מתוך ' + GRADED + '. מכאן אין שעון, אין ניקוד ואין תשובה נכונה: לפי הבחירות שלכם נגלה מי הייתם ב-1926.'));
+    ui.opts.replaceChildren();
     ui.source.replaceChildren();
     ui.next.textContent = 'קדימה';
     doll.hop();
@@ -667,22 +669,21 @@
 
   // ---- sharing: a clean picture and a link ----
 
-  // Where the stars behind a legendary character are, in percents. The same ones are in game.css.
   /* Every measure here is the CSS one (.card in game.css) times 10.8. */
   function picture(c, score) {
     var W = 1080, H = 1350, FLOOR = 1000, cv = el('canvas'), x = cv.getContext('2d');
     var card = screen.querySelector('.card'), level = +card.dataset.level, style = getComputedStyle(card), get = function (v) { return style.getPropertyValue(v).trim(); };
     cv.width = W; cv.height = H;
     function write(s, size, weight, color, px, py, align, fit) {
-      do { x.font = weight + ' ' + size + 'px "Frank Ruhl Libre", David, serif'; size -= 4; } while (fit && x.measureText(s).width > fit);
+      do { x.font = weight + ' ' + size + 'px "Open Sans", sans-serif'; size -= 4; } while (fit && x.measureText(s).width > fit);
       x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py);
     }
-    var fonts = document.fonts ? Promise.all([700, 900].map(function (w) { return document.fonts.load(w + ' 90px "Frank Ruhl Libre"', 'א1'); })).catch(function () {}) : Promise.resolve();
+    var fonts = document.fonts ? Promise.all([700, 800].map(function (w) { return document.fonts.load(w + ' 90px "Open Sans"', 'א1'); })).catch(function () {}) : Promise.resolve();
     return Promise.all([fonts, logo.decode().catch(function () {})]).then(function () {
       x.fillStyle = get('--c-wall'); x.fillRect(0, 0, W, H);
       function disc(r, color) { x.fillStyle = color; x.beginPath(); x.arc(540, 575, r, 0, 7); x.fill(); }
       if (level === 2) { disc(521, get('--c-ray')); disc(460.5, get('--c-ray')); }
-      if (level === 4) {
+      if (level > 3) {
         x.fillStyle = get('--c-ray');
         for (var k = 0; k < 24; k++) { var a = (k * 15 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(540, 575); x.arc(540, 575, 1300, a, a + Math.PI / 24); x.fill(); }
       }
@@ -701,14 +702,14 @@
         x.restore();
       });
       x.direction = 'rtl';
-      write(String(score), score > 999 ? 128 : 150, 900, get('--c-on'), 60, 168, 'left');
-      write('נקודות', 40, 700, get('--c-on'), 64, 220, 'left');
+      write(String(score), score > 999 ? 120 : 140, 800, get('--c-on'), 60, 168, 'left');
+      write('נקודות', 38, 700, get('--c-on'), 64, 220, 'left');
       if (logo.naturalWidth) x.drawImage(logo, 924, 36, 96, 96);
-      write('חדשות', 38, 700, get('--c-on'), 906, 78, 'right');
-      write('מלפני מאה', 38, 700, get('--c-on'), 906, 118, 'right');
-      write(was(c), 42, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
-      write(c.name, prize ? 108 : 124, 900, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
-      if (prize) write('עם ' + prize.name, 54, 900, get('--c-find'), W / 2, 1250, 'center', 980);
+      write('חדשות', 36, 700, get('--c-on'), 906, 78, 'right');
+      write('מלפני מאה', 36, 700, get('--c-on'), 906, 118, 'right');
+      write(was(c), 40, 700, get('--c-soft'), W / 2, prize ? 1088 : 1104, 'center');
+      write(c.name, prize ? 99 : 112, 800, get('--c-ink'), W / 2, prize ? 1182 : 1216, 'center', 980);
+      if (prize) write('עם ' + prize.name, 49, 800, get('--c-find'), W / 2, 1250, 'center', 980);
       write('milifney100.com/game', 34, 700, get('--c-soft'), W / 2, prize ? 1314 : 1296, 'center');
       return new Promise(function (ok) { cv.toBlob(function (b) { ok(b && new File([b], 'milifney100-' + c.id + '.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.93); });
     });

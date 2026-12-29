@@ -87,29 +87,28 @@ def main():
     OUT.write_text(f"""<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>כל הדמויות והשאלות</title>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/game/game.css">
 <style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-body {{ background: #ece1cb; color: #2a1e17; font: 1rem/1.5 'Open Sans', sans-serif; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }}
-h1, h2, h3, figcaption {{ font-family: 'Frank Ruhl Libre', David, serif; }}
-h1 {{ font-size: 2.3rem; font-weight: 900; }}
-h2 {{ font-size: 1.7rem; font-weight: 900; margin: 2.6rem 0 .9rem; }}
-h2 span {{ color: #8b1a1a; font-size: 1.2rem; }}
-nav {{ display: flex; gap: 1.2rem; margin-top: .4rem; }} a {{ color: #8b1a1a; }}
+body {{ background: #eceae3; color: #1d1c1a; font: 1rem/1.5 'Open Sans', sans-serif; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }}
+h1 {{ font-size: 2.3rem; font-weight: 800; }}
+h2 {{ font-size: 1.7rem; font-weight: 800; margin: 2.6rem 0 .9rem; }}
+h2 span {{ color: #1c5f6e; font-size: 1.2rem; }}
+nav {{ display: flex; gap: 1.2rem; margin-top: .4rem; }} a {{ color: #1c5f6e; }}
 #cast ~ h3 {{ font-size: 1.3rem; margin: 1.2rem 0 .6rem; }}
 .cast {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }}
 .cast.small {{ grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }}
-figure {{ background: #fbf7ee; border-radius: 14px; padding: 0 .5rem .9rem; text-align: center; overflow: hidden; }}
-figcaption {{ font-weight: 900; font-size: 1.2rem; line-height: 1.3; }}
-small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #6b594a; }}
+figure {{ background: #fbfaf6; border-radius: 14px; padding: 0 .5rem .9rem; text-align: center; overflow: hidden; }}
+figcaption {{ font-weight: 800; font-size: 1.2rem; line-height: 1.3; }}
+small {{ display: block; font: 400 .85rem 'Open Sans', sans-serif; color: #62605a; }}
 .qs {{ list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: .8rem; }}
-.qs li {{ background: #fbf7ee; border-radius: 14px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; }}
-.qs h3 {{ font-size: 1.2rem; font-weight: 900; line-height: 1.3; }} em {{ display: block; font: 400 .95rem 'Open Sans', sans-serif; color: #6b594a; }}
+.qs li {{ background: #fbfaf6; border-radius: 14px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; }}
+.qs h3 {{ font-size: 1.2rem; font-weight: 800; line-height: 1.3; }} em {{ display: block; font: 400 .95rem 'Open Sans', sans-serif; color: #62605a; }}
 .qs p {{ display: flex; flex-wrap: wrap; gap: .35rem; }}
-.qs b {{ font-weight: 600; background: #ece1cb; border-radius: 8px; padding: .2rem .65rem; }} .qs b.ok {{ background: #2f6b4f; color: #fff; }}
+.qs b {{ font-weight: 600; background: #eceae3; border-radius: 8px; padding: .2rem .65rem; }} .qs b.ok {{ background: #2f6b4f; color: #fff; }}
 .qs img {{ width: 100%; border-radius: 8px; }}
-.qs .lv {{ color: #8b1a1a; letter-spacing: 2px; line-height: 1; }}
+.qs .lv {{ color: #1c5f6e; letter-spacing: 2px; line-height: 1; }}
 .qs footer {{ margin-top: auto; font-size: .88rem; display: flex; justify-content: space-between; gap: .8rem; }}
 </style></head><body>
 <h1>כל הדמויות והשאלות</h1>

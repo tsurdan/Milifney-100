@@ -11,6 +11,7 @@ Needs Blender as a Python module, which is not a dependency of the site itself:
 
 Writes WebP files to assets/game/layers, and small portraits of the items to assets/game/items.
 """
+import os
 import pathlib
 import sys
 import tempfile
@@ -58,8 +59,8 @@ def jobs():
         yield f"arm-{name}", lambda n=name: cast.sleeve(cast.R_DOWN if n == "plain" else cast.R_UP, cast.OUTFITS[n][0]), skull, None
     for name in sorted({who["hold"] for who in looks.CAST}):
         yield f"sign-{name}", looks.HOLD[name], None, None
-    for name in cast.rare.OUTFITS:
-        yield f"scene-{name}", lambda n=name: cast.rare.scene(n), None, None
+    for name, fn in {**cast.rare.SCENES, **cast.thrones.SCENES}.items():
+        yield f"scene-{name}", fn, None, None
     for name, (slot, fn) in cast.ITEMS.items():
         cut = {"face": skull, "neck": anybody, "hand": lambda: cast.hand(cast.L_DOWN, "skin1")}.get(slot)
         yield f"item-{name}", fn, None, cut
@@ -86,7 +87,7 @@ def render(name, show, shadow, cut, samples):
     if cut:
         for ob in added(cut):
             ob.is_holdout = True
-    png = str(pathlib.Path(tempfile.gettempdir()) / "game-layer.png")
+    png = str(pathlib.Path(tempfile.gettempdir()) / f"game-layer-{os.getpid()}.png")
     clay.stage((-0.12, 0, 2.3), 5.5, (SIZE, SIZE), png, samples, yaw=-11)
     OUT.mkdir(parents=True, exist_ok=True)
     img = Image.open(png)

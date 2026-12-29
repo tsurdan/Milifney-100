@@ -22,18 +22,18 @@ LAYERS = ROOT / "assets" / "game" / "layers"
 SHARE = ROOT / "assets" / "game" / "share"
 PAGES = ROOT / "game"
 LOGO = ROOT / "assets" / "images" / "branding" / "favicon-192.png"
-FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/frankruhllibre/FrankRuhlLibre%5Bwght%5D.ttf"
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans%5Bwdth,wght%5D.ttf"
 COLORS = yaml.safe_load((ROOT / "_data" / "game_colors.yml").read_text(encoding="utf-8"))
 CREAM, BRASS = "#fff8e8", "#d8a748"
 TITLE = "עד כמה אתם חיים את ההיסטוריה?"
 
 
-def font(size, weight=900):
-    path = pathlib.Path(tempfile.gettempdir()) / "FrankRuhlLibre.ttf"
+def font(size, weight=800):
+    path = pathlib.Path(tempfile.gettempdir()) / "OpenSans.ttf"
     if not path.exists():
         urllib.request.urlretrieve(FONT_URL, path)
     f = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.BASIC)
-    f.set_variation_by_axes([weight])
+    f.set_variation_by_axes([weight if b"eight" in a["name"] else 100 for a in f.get_variation_axes()])
     return f
 
 
@@ -52,24 +52,24 @@ def doll(c, items=()):
 
 
 def backdrop(color, x, r, level):
-    """The same backgrounds as .card in game.css: 1 plain, 2 soft halos, 3 brass rings, 4 rays."""
+    """The same backgrounds as .card in game.css: 1 plain, 2 soft halos, 4 rays, 5 brass rays."""
     wall, sun = COLORS[color]["wall"], COLORS[color]["sun"]
     big = Image.new("RGB", (2400, 1260), wall)
 
     def ring(im, radius, **paint):
         ImageDraw.Draw(im).ellipse(((x - radius) * 2, (315 - radius) * 2, (x + radius) * 2, (315 + radius) * 2), **paint)
 
-    def soften(draw):
+    def soften(draw, color=CREAM):
         mask = Image.new("L", big.size, 0)
         draw(mask)
-        big.paste(CREAM, (0, 0), mask)
+        big.paste(color, (0, 0), mask)
 
     if level == 2:
         for out in (74, 37):
             soften(lambda mask: ring(mask, r + out, fill=31))
-    if level == 4:
+    if level > 3:
         box = (x * 2 - 3000, 630 - 3000, x * 2 + 3000, 630 + 3000)
-        soften(lambda mask: [ImageDraw.Draw(mask).pieslice(box, a - 90, a - 82.5, fill=31) for a in range(0, 360, 15)])
+        soften(lambda mask: [ImageDraw.Draw(mask).pieslice(box, a - 90, a - 82.5, fill=66 if level > 4 else 31) for a in range(0, 360, 15)], BRASS if level > 4 else CREAM)
     if level > 2:
         ring(big, r + 26, fill=wall)
         ring(big, r + 26, outline=BRASS, width=6)
@@ -83,7 +83,7 @@ def put(canvas, im, size, x, y):
     canvas.paste(im, (x, y), im)
 
 
-def line(d, text, x, y, size, color, weight=900, width=560):
+def line(d, text, x, y, size, color, weight=800, width=560):
     while d.textlength(get_display(text), font=font(size, weight)) > width:
         size -= 2
     d.text((x, y), get_display(text), font=font(size, weight), fill=color, anchor="mm")
@@ -109,12 +109,12 @@ def main():
     everything = "--all" in sys.argv
     for c in cast:
         shown = [c.get(k) for k in ("id", "name", "ghost", "g", "rank", "face", "outfit", "hold")] + [COLORS[c["color"]]]
-        look = "v3" + hashlib.sha1(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+        look = "v4" + hashlib.sha1(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
         page = PAGES / f"{c['id']}.html"
         if not everything and page.exists() and f"look: {look}\n" in page.read_text(encoding="utf-8") and (SHARE / f"{c['id']}.jpg").exists():
             continue
         slug, name, was = c["id"], c["name"], "ב-1926 הייתי הרוח של" if c.get("ghost") else "ב-1926 הייתי"
-        im = backdrop(c["color"], 300, 270 if c["rank"] > 1 else 285, c["rank"])
+        im = backdrop(c["color"], 300, 270 if c["rank"] > 1 else 285, [0, 1, 2, 4, 5][c["rank"]])
         put(im, doll(c), 660, -62, -12)
         d = ImageDraw.Draw(im)
         line(d, was, 895, 205, 44, CREAM, 700)
@@ -135,8 +135,8 @@ def main():
     by = {c["id"]: c for c in cast}
     im = backdrop("teal", 330, 270, 2)
     # people of the yishuv: this is an Israeli game
+    put(im, doll(by["dizengoff"]), 510, -100, 100)
     put(im, doll(by["golda"]), 510, 196, 100)
-    put(im, doll(by["bialik"]), 510, -100, 100)
     d = ImageDraw.Draw(im)
     line(d, "עד כמה אתם חיים", 920, 255, 80, CREAM, width=450)
     line(d, "את ההיסטוריה?", 920, 341, 80, CREAM, width=450)

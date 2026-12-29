@@ -14,8 +14,11 @@
     train: 'floor', football: 'floor', camel: 'floor', radio: 'floor', telegraph: 'floor', lion: 'side', sphinx: 'side', menorah: 'side',
     spinning: 'side', monet: 'side', rocket: 'side', monkey: 'side', calf: 'side', zeppelin: 'sky', mars: 'sky'
   };
-  // These sit, with a few things of their own around them.
-  var SEATED = { inventor: 1, baron: 1, historian: 1, captain: 1 };
+  // These outfits sit on a machine of their own, with a few things around them: everyone of rank 3 and 4.
+  var SEATED = {
+    inventor: 1, baron: 1, historian: 1, captain: 1, kinneret: 1, general: 1, press: 1, sleuth: 1, chemist: 1, minister: 1, relativity: 1,
+    ark: 1, radium: 1, star: 1, tramp: 1, visionary: 1, lexicon: 1, telhai: 1, nili: 1, sun: 1, castle: 1
+  };
 
   function GameDoll(base, face) {
     var g = FEMALE[face] ? 'f' : 'm', parts = {}, worn = {};
@@ -117,11 +120,12 @@
   GameDoll.TIERS = ['', 'נדיר', 'אגדי'];
 
   /* Real names can be long: they shrink to stay on one line of the poster. */
-  GameDoll.fit = function (h1) { h1.style.setProperty('--fit', Math.min(1, 15 / h1.textContent.length)); };
+  GameDoll.fit = function (h1) { h1.style.setProperty('--fit', Math.min(1, 14 / h1.textContent.length)); };
 
+  GameDoll.LEVELS = [0, 1, 2, 4, 5]; // rank -> background: the great and the legendary get the sun
   /* color: one of _data/game_colors.yml. The background follows how rare the card is (data-level in game.css). */
   GameDoll.paint = function (card, c, color) {
-    card.dataset.level = c.rank;
+    card.dataset.level = GameDoll.LEVELS[c.rank];
     card.style.setProperty('--c-wall', color.wall);
     card.style.setProperty('--c-sun', color.sun);
   };
@@ -130,7 +134,7 @@
   GameDoll.honour = function (card, item) {
     if (!item || !item.tier) return;
     card.dataset.tier = item.tier;
-    card.dataset.level = Math.max(card.dataset.level, item.tier + 2);
+    card.dataset.level = Math.max(card.dataset.level, item.tier === 2 ? 5 : 3);
     // A legendary find has its own gold and black.
     if (item.tier === 2) ['--c-wall', '--c-sun'].forEach(function (v) { card.style.removeProperty(v); });
     var line = document.createElement('strong');

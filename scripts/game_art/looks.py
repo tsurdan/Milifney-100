@@ -304,6 +304,23 @@ def cigar():
     blob((0.38, -1.27, Z - 0.565), (0.15, 0.1, 0.15), clay("orange", "glow"), seg=24)
 
 
+def sidara(col):
+    """The folded cap that Faisal made the hat of Iraq."""
+    blob((0, 0.04, Z + 0.72), (2.24, 1.96, 0.62), col, p=3.4)
+    blob((0, 0.0, Z + 1.06), (1.5, 2.06, 0.76), col, p=2.2, rot=(-7, 0, 0), taper=0.45)
+    tube([(0, -0.96, Z + 0.78), (0, -0.62, Z + 1.32), (0, 0.4, Z + 1.42)], 0.05, "ink")
+    blob((0, -1.0, Z + 0.62), (0.22, 0.1, 0.22), brass(), seg=24)
+
+
+def coffee():
+    """A brass coffee pot."""
+    lathe((0, 0, -0.05), [(0, 0), (0.3, 0), (0.34, 0.24), (0.15, 0.56), (0.2, 0.76), (0.16, 0.8), (0.04, 1.02), (0, 1.02)], brass())
+    tube([(-0.14, 0, 0.6), (-0.4, 0, 0.72), (-0.56, 0, 0.6)], 0.06, brass(), taper=[1.4, 1, 0.6])
+    tube([(0.2, 0, 0.7), (0.5, 0, 0.62), (0.32, 0, 0.16)], 0.05, brass())
+    for dx, z in ((0.02, 1.18), (0.1, 1.38)):
+        blob((dx, 0, z), (0.17, 0.12, 0.17), "white", lump=0.06, seg=28)
+
+
 # ---- who: brow colour, and what goes on the head ----
 
 LOOKS = {
@@ -396,6 +413,17 @@ LOOKS = {
     "yellin": ("brown", lambda: (bald(SILVER, 0.34), beard(SILVER, 0.04), stache(SILVER, 0.46, 0.12), specs(r=0.32), cast.hat_brimmed("cream", "ink", 1.34))),
     "levinkipnis": ("brown", lambda: (cast.hair("wave", "#4a2f22"), specs(brass(), 0.36))),
     "benyehuda": ("brown", lambda: (part("#6b4a38", 1, 0.8), specs(), stache("#6b4a38", 0.42, 0.1), goatee("#6b4a38", 0.42))),
+    # ---- added at the end of the year ----
+    "curie": ("brown", lambda: (updo("#a49a90", 0.95), blob((0.1, 0.0, Z + 1.24), (0.8, 0.7, 0.5), "#a49a90", lump=0.05))),
+    "baker": ("ink", lambda: (blob((0, 0.12, Z + 0.24), (2.14, 1.8, 1.5), clay("ink", "shiny"), p=3), fringe_curl(clay("ink", "shiny")),
+                              [blob((s * 1.06, -0.42, Z - 0.46), (0.2, 0.2, 0.3), brass()) for s in (-1, 1)])),
+    "chaplin": ("ink", lambda: (cast.hair("curls", DARK), toothbrush("ink"), brows("ink", 0.06), bowler("ink", "charcoal"))),
+    "ederle": ("brown", swim_cap),
+    "hirohito": ("ink", lambda: (part(DARK, -1, 0.7), specs(r=0.32), stache(DARK, 0.28, 0.06))),
+    "faisal": ("ink", lambda: (part(DARK, top=False), brows("ink", 0.07), stache(DARK, 0.4, 0.08), goatee(DARK, 0.08), [blob((s * 1.0, -0.42, Z - 0.3), (0.16, 0.44, 0.5), DARK) for s in (-1, 1)], sidara("#8d7a52"))),
+    "persitz": ("brown", lambda: (bob("#4a2f22", waves=True), [blob((s * 1.12, -0.36, Z - 0.5), (0.16, 0.16, 0.16), clay("white", "shiny"), seg=24) for s in (-1, 1)])),
+    "maisel": ("brown", lambda: (bun("#6b4a38", top=False), blob((0, 0.2, Z + 0.44), (2.36, 1.8, 1.4), "orange", p=2.8), blob((0.5, -0.86, Z + 0.7), (0.3, 0.16, 0.3), "yellow", seg=30))),
+    "maimon": ("ink", lambda: (bun("#3a2c25"), specs("ink", 0.33))),
     "trumpeldor": ("brown", lambda: (part("#5b3b29", -1, top=False), brows("#5b3b29", 0.07), peaked("#5b5f4d", "brown"))),
 }
 
@@ -856,7 +884,7 @@ HOLD = {n: cast._up(fn, **k) for n, fn, k in (
     ("flagred", flag_red, dict(scale=0.9)), ("placard", placard, dict(scale=0.9)), ("stetho", stetho, {}), ("wheel", wheel, {}), ("key", key, {}), ("tower", tower, {}), ("airship", airship, dict(scale=0.9)),
     ("bear", bear, dict(scale=0.95)), ("pigeon", pigeon, {}), ("ankh", ankh, {}), ("rattle", rattle, {}), ("egg", egg, {}), ("beetle", beetle, dict(scale=0.9)),
     ("slingshot", slingshot, {}), ("bluebox", blue_box, {}), ("suitcase", suitcase, {}), ("stonelion", stone_lion, {}), ("dreidel", dreidel, {}), ("hammer", cast._hammer, {}),
-    ("scissors", scissors, {}), ("blocks", blocks, {}), ("flower", flower, {}), ("car", car, {}), ("megaphone", megaphone, {}), ("pipe", pipe, {}), ("staff", staff, {}),
+    ("coffee", coffee, {}), ("scissors", scissors, {}), ("blocks", blocks, {}), ("flower", flower, {}), ("car", car, {}), ("megaphone", megaphone, {}), ("pipe", pipe, {}), ("staff", staff, {}),
     ("cuffs", cuffs, {}), ("banner", banner, dict(scale=0.9)), ("ball", ball, dict(scale=0.95)), ("pawn", pawn, {}), ("cigar", cigar_up, {}), ("mast", mast, {}), ("cup", cup, {}),
     ("milk", milk, {}), ("lighthouse", lighthouse, {}), ("flask", flask, {}), ("bulb", rare.bulb, {}), ("cane", rare.cane, {}), ("hourglass", rare.hourglass, dict(dz=0.12)), ("spyglass", rare.spyglass, {}),
     ("lantern", cast._lantern, dict(dz=-0.06)), ("hoe", cast._hoe, {}), ("orange", cast._orange, dict(dz=0.04)), ("jug", cast._jug, {}), ("pencil", cast._pencil, {}), ("plan", cast._plan, {}),

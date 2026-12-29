@@ -772,8 +772,10 @@ def mars():
 
 import finds  # noqa: E402  (both of these use the skeleton above)
 import rare  # noqa: E402
+import thrones  # noqa: E402
 
 OUTFITS.update(rare.OUTFITS)
+OUTFITS.update(thrones.OUTFITS)
 HATS.update(rare.HATS)
 SIGNATURE.update({"inventor": _up(rare.bulb), "baron": _up(rare.cane), "historian": _up(rare.hourglass, dz=0.12), "captain": _up(rare.spyglass)})
 

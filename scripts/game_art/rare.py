@@ -310,5 +310,4 @@ def scene_captain():
     cyl((-1.75, 1.1, 1.75), 0.315, 0.2, "white")
 
 
-def scene(name):
-    globals()["scene_" + name]()
+SCENES = {k[6:]: v for k, v in globals().items() if k.startswith("scene_")}

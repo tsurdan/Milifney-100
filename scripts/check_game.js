@@ -22,7 +22,7 @@ data.characters = rules.active(data.characters);
 const bank = data.questions;
 const stories = JSON.parse(fs.readFileSync(path.join(site, 'game/stories.json'), 'utf8'));
 const slots = fs.readFileSync(path.join(root, 'assets/game/doll.js'), 'utf8').match(/var SLOTS = \{([\s\S]*?)\};/)[1];
-const seated = [...fs.readFileSync(path.join(root, 'assets/game/doll.js'), 'utf8').match(/var SEATED = \{(.*?)\}/)[1].matchAll(/(\w+):/g)].map((m) => m[1]);
+const seated = [...fs.readFileSync(path.join(root, 'assets/game/doll.js'), 'utf8').match(/var SEATED = \{([\s\S]*?)\};/)[1].matchAll(/(\w+):/g)].map((m) => m[1]);
 const items = [...slots.matchAll(/(\w+): '/g)].map((m) => m[1]);
 const tiers = Object.fromEntries(data.items.map((i) => [i.id, i.tier]));
 const things = Object.fromEntries(data.items.map((i) => [i.id, { tier: i.tier, slot: (slots.match(new RegExp(`\\b${i.id}: '(\\w+)'`)) || [])[1] }]));
@@ -93,6 +93,7 @@ for (const c of data.characters) {
   check(!c.post || data.links[c.post], `${c.id}: post not found`);
   check(fs.existsSync(path.join(root, `assets/game/share/${c.id}.jpg`)), `missing preview ${c.id}`);
   check(fs.existsSync(path.join(site, `game/${c.id}/index.html`)), `missing share page ${c.id}`);
+  check(c.rank < 3 || seated.includes(c.outfit), `${c.id} is rank ${c.rank} and must have a seat (SEATED in doll.js, rare.py and thrones.py)`);
 }
 
 /* One round. visit: what an earlier visitor remembers between rounds, as in the browser. */
