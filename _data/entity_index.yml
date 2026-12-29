@@ -10,7 +10,7 @@
 - slug: germany
   name: גרמניה
   type: place
-  count: 86
+  count: 87
 - slug: tel-aviv
   name: תל אביב
   type: place
@@ -38,7 +38,7 @@
 - slug: berlin
   name: ברלין
   type: place
-  count: 39
+  count: 40
 - slug: haifa
   name: חיפה
   type: place
