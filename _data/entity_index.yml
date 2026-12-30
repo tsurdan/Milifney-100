@@ -2,7 +2,7 @@
 - slug: united-states
   name: ארצות הברית
   type: place
-  count: 102
+  count: 103
 - slug: jerusalem
   name: ירושלים
   type: place
@@ -10,7 +10,7 @@
 - slug: germany
   name: גרמניה
   type: place
-  count: 86
+  count: 87
 - slug: tel-aviv
   name: תל אביב
   type: place
@@ -31,14 +31,14 @@
   name: בניטו מוסוליני
   type: person
   count: 43
+- slug: berlin
+  name: ברלין
+  type: place
+  count: 41
 - slug: london
   name: לונדון
   type: place
   count: 41
-- slug: berlin
-  name: ברלין
-  type: place
-  count: 39
 - slug: haifa
   name: חיפה
   type: place
@@ -83,6 +83,10 @@
   name: דוד בן-גוריון
   type: person
   count: 4
+- slug: hirohito
+  name: הירוהיטו
+  type: person
+  count: 3
 - slug: yitzhak-ben-zvi
   name: יצחק בן-צבי
   type: person

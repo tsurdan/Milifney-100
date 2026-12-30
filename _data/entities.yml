@@ -2,7 +2,7 @@
 united-states:
   name: ארצות הברית
   type: place
-  count: 102
+  count: 103
   page: true
 jerusalem:
   name: ירושלים
@@ -12,7 +12,7 @@ jerusalem:
 germany:
   name: גרמניה
   type: place
-  count: 86
+  count: 87
   page: true
 tel-aviv:
   name: תל אביב
@@ -39,15 +39,15 @@ benito-mussolini:
   type: person
   count: 43
   page: true
+berlin:
+  name: ברלין
+  type: place
+  count: 41
+  page: true
 london:
   name: לונדון
   type: place
   count: 41
-  page: true
-berlin:
-  name: ברלין
-  type: place
-  count: 39
   page: true
 haifa:
   name: חיפה
@@ -104,6 +104,11 @@ david-ben-gurion:
   type: person
   count: 4
   page: true
+hirohito:
+  name: הירוהיטו
+  type: person
+  count: 3
+  page: true
 yitzhak-ben-zvi:
   name: יצחק בן-צבי
   type: person
@@ -131,11 +136,6 @@ james-rothschild:
   page: false
 david:
   name: דוד
-  type: person
-  count: 2
-  page: false
-hirohito:
-  name: הירוהיטו
   type: person
   count: 2
   page: false
