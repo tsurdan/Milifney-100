@@ -16,11 +16,11 @@
   // Two misses in a row bring one easier question, and a right answer brings the player back up: a hand when it is
   // needed, and not an easy round. An easier question is also worth less (WORTH), so the help has its price.
   var STEPS = [3, 7];
-  // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
-  // 15% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one:
+  // Score: a right answer earns 80% of what the stage is worth, up to 12% more for speed and up to
+  // 8% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one:
   // even all of its answers, at once, are less than half of the points.
   // A perfect, instant round (3 easy, 4 medium, 5 hard) is exactly 1,000.
-  var WORTH = { 1: 40, 2: 75, 3: 110 }, LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
+  var WORTH = { 1: 40, 2: 75, 3: 110 }, LIMIT = 25, GRACE = 5, FULL_STREAK = 4;
   // The score alone decides how great the character is: under the first number the first group, from the second the third.
   var RANKS = [350, 700];
   // On top of that, by surprise, a legendary one. It can happen to anyone, and the chance grows with the score all the way.
@@ -62,7 +62,7 @@
 
   function points(level, seconds, streak) {
     var speed = Math.max(0, Math.min(1, (LIMIT - seconds) / (LIMIT - GRACE)));
-    return WORTH[level] * (0.65 + 0.2 * speed + 0.15 * Math.min(streak, FULL_STREAK) / FULL_STREAK);
+    return WORTH[level] * (0.8 + 0.12 * speed + 0.08 * Math.min(streak, FULL_STREAK) / FULL_STREAK);
   }
 
   var MAX = (function () {
