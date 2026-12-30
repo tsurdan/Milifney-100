@@ -113,8 +113,8 @@ economy:
   - london
   - land-of-israel
   - haifa
-  - italy
   - berlin
+  - italy
   - jerusalem
   - benito-mussolini
   - iraq
@@ -229,8 +229,8 @@ transportation:
   - france
   - lebanon
   - herbert-samuel
-  - germany
   - berlin
+  - germany
   - iraq
   stories:
   - druze-revolt
