@@ -41,11 +41,10 @@
   }
   var number = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 1 });
   function pct(n, all) { return all ? Math.round(100 * n / all) + '%' : '—'; }
-  function shortDay(day) { return +day.slice(8) + '.' + +day.slice(5, 7); }
 
   window.GameAdmin = function (root, api, showMsg) {
     var keyOf = window.GameRules.keyOf;
-    var game = null, stats = null, days = 30, pending = new Map(), added = 0;
+    var game = null, stats = null, pending = new Map(), added = 0;
     var tabs = el('div', 'ga-tabs'), body = el('div'), bar = el('div', 'ga-save'), count = el('span'), msg = el('div');
     var save = button('adm-btn', 'שמירה ופרסום', publish), undo = button('adm-btn secondary', 'ביטול השינויים', function () {
       if (!confirm('לבטל את כל השינויים שלא נשמרו?')) return;
@@ -71,7 +70,7 @@
       body.replaceChildren(el('p', '', 'טוען…'));
       try {
         if (!game) game = await api('/admin/game/data');
-        if (!stats) stats = await api('/admin/game/stats', { days: days });
+        if (!stats) stats = await api('/admin/game/stats', {});
         if (tab === name) ({ stats: showStats, questions: showQuestions, cast: showCast })[name]();
       } catch (e) {
         if (tab !== name) return;
@@ -175,12 +174,10 @@
     }
 
     function showStats() {
-      var range = select({ 7: '7 הימים האחרונים', 30: '30 הימים האחרונים', 90: '90 הימים האחרונים', 0: 'מההתחלה' }, days);
-      range.addEventListener('change', function () { days = +range.value; stats = null; show('stats'); });
-      var head = el('div', 'ga-filters', null, field('תקופה', range), button('adm-btn secondary small', 'רענון', function () { stats = null; show('stats'); }));
+      var head = el('div', 'ga-filters', null, button('adm-btn secondary small', 'רענון', function () { stats = null; show('stats'); }));
       if (!stats.connected) return body.replaceChildren(el('p', 'adm-hint', 'איסוף הנתונים עוד לא מחובר. צריך ליצור פעם אחת מסד נתונים ב-Cloudflare; ההוראות נמצאות ב-newsletter-worker/wrangler.toml, ואחריהן צריך להריץ npx wrangler deploy. עריכת השאלות והדמויות עובדת גם בלי זה.'));
       var t = stats.total;
-      if (!t.started) return body.replaceChildren(head, el('p', 'adm-hint', 'עוד אין סיבובים בתקופה הזאת.'));
+      if (!t.started) return body.replaceChildren(head, el('p', 'adm-hint', 'עוד אין סיבובים.'));
 
       var tiles = el('div', 'ga-tiles');
       [['סיבובים', number.format(t.started), 'מתוכם ' + number.format(t.newcomers) + ' ראשונים במכשיר'],
@@ -188,12 +185,6 @@
         ['ציון ממוצע', t.done ? String(Math.round(t.score)) : '—', t.done ? number.format(t.correct) + ' נכונות מתוך 12' : ''],
         ['מהטלפון', pct(t.mobile, t.started), '']].forEach(function (x) { tiles.append(el('div', '', null, el('span', '', x[0]), el('b', '', x[1]), el('small', '', x[2]))); });
 
-      var perDay = {}, list = [];
-      stats.daily.forEach(function (d) { perDay[d.day] = d; });
-      for (var at = new Date(stats.since + 'T12:00:00Z'), end = new Date(stats.today + 'T12:00:00Z'); at <= end; at.setUTCDate(at.getUTCDate() + 1)) {
-        var day = at.toISOString().slice(0, 10), d = perDay[day] || { started: 0, done: 0 };
-        list.push([shortDay(day), d.started, shortDay(day) + ': ' + d.started + ' סיבובים, ' + d.done + ' הושלמו']);
-      }
       var left = {}, scores = {};
       stats.left.forEach(function (x) { left[x.name] = x.n; });
       stats.scores.forEach(function (x) { scores[x.name] = x.n; });
@@ -206,7 +197,6 @@
       var cast = stats.characters.map(function (c) { return [people[c.name] ? people[c.name].name : c.name, people[c.name] ? RANK[people[c.name].rank] : '', c.n, { num: true, show: pct(c.n, t.done), sort: c.n }]; });
 
       body.replaceChildren(head, tiles,
-        columns('סיבובים ביום', 'סיבובים שהושלמו או ננטשו באמצע', list, ['יום', 'סיבובים']),
         columns('איפה עוזבים', 'סיבובים שלא הושלמו, לפי השאלה שבה נעצרו', leave, ['שאלה', 'עזבו']),
         columns('ציונים', 'סיבובים שהושלמו, בקבוצות של 100 נקודות', hist, ['מ-', 'סיבובים']),
         questionStats(),

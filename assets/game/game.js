@@ -212,7 +212,55 @@
     return open.map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
-  var RULES = { ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, LIMIT: LIMIT, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, keyOf: keyOf, active: active };
+  /* What this round has to compare: the same measures as resultsOf() in newsletter-worker/src/game.js. */
+  function summary(t) {
+    var s = { streak: t.longest, finds: Object.keys(t.found).length };
+    SUBJECTS.forEach(function (x) { if (t.marks[x[0]]) s[x[0]] = t.marks[x[0]]; });
+    return s;
+  }
+
+  // Below this many rounds to compare with, a share of "the players" means nothing yet.
+  var ENOUGH = 50;
+  /* How much each comparison is worth saying, in percents added to its share: being better than 76% of all the players
+     beats being better than 80% of them in one subject, but not 90%. Speed and items say less about the player
+     (one can be fast and wrong, and items are partly luck), so they come first only when they are far ahead.
+     again: every subject after the best one, so that the lines are not all of the same kind. */
+  var PRAISE = { score: 10, subject: 4, streak: 0, speed: -8, finds: -8, again: -15 };
+
+  /* The best things to say about a round, best first (the share, and what it is worth: see PRAISE), and always at least one. Every one of them is true.
+     others: how everybody did (from the Worker), or null. gender: of the doll, for the Hebrew. */
+  function highlights(t, others, gender) {
+    var f = gender === 'f', you = f ? 'את' : 'אתה', better = f ? 'טובה' : 'טוב', found = [], s = summary(t);
+    /* How many of the others did worse, in percents. lower: smaller is better (time). */
+    function beat(name, mine, lower) {
+      var h = others && others[name], all = 0, worse = 0;
+      Object.keys(h || {}).forEach(function (k) { all += h[k]; if (lower ? +k > mine : +k < mine) worse += h[k]; });
+      return all < ENOUGH ? 0 : Math.min(99, Math.floor(100 * worse / all));
+    }
+    function say(share, text, worth) { if (share >= 50) found.push({ value: share + worth, subject: worth === PRAISE.subject, text: text.replace('%', share + '%') }); }
+    SUBJECTS.forEach(function (x) {
+      var m = s[x[0]];
+      if (m && m[1] > 1) say(beat(x[0], Math.round(100 * m[0] / m[1])), you + ' ' + better + ' מ-% מהשחקנים בקטגוריית ' + x[1] + '!', PRAISE.subject);
+    });
+    say(beat('score', Math.floor(total(t) / 10)), you + ' ' + better + ' מ-% מהשחקנים!', PRAISE.score);
+    say(beat('speed', Math.round(10 * t.seconds / t.asked), true), 'ענית מהר יותר מ-% מהשחקנים!', PRAISE.speed);
+    if (s.streak > 1) say(beat('streak', s.streak), 'רצף של ' + s.streak + ' תשובות נכונות: ארוך יותר משל % מהשחקנים!', PRAISE.streak);
+    if (s.finds > 1) say(beat('finds', s.finds), 'מצאת ' + s.finds + ' חפצים בסיבוב אחד, יותר מ-% מהשחקנים!', PRAISE.finds);
+    function byValue(a, b) { return b.value - a.value; }
+    found.sort(byValue).filter(function (x) { return x.subject; }).slice(1).forEach(function (x) { x.value += PRAISE.again; });
+    found.sort(byValue);
+    // Nothing to compare yet, or nothing that stands out: what was good in the round itself.
+    var best = SUBJECTS.map(function (x) { return [x[1], s[x[0]]]; }).filter(function (x) { return x[1]; })
+      .sort(function (a, b) { return b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]; })[0];
+    if (best && best[1][0] === best[1][1] && best[1][1] > 1) found.push({ text: best[1][0] + ' מתוך ' + best[1][1] + ' בקטגוריית ' + best[0] + '. מושלם!' });
+    if (s.streak > 2) found.push({ text: 'רצף של ' + s.streak + ' תשובות נכונות!' });
+    if (best && best[1][0] && best[1][0] < best[1][1]) found.push({ text: 'הכי ' + (f ? 'חזקה' : 'חזק') + ' בקטגוריית ' + best[0] + ': ' + best[1][0] + ' מתוך ' + best[1][1] + '.' });
+    if (s.finds) found.push({ text: s.finds > 1 ? 'מצאת ' + s.finds + ' חפצים מ-1926.' : 'מצאת חפץ מ-1926.' });
+    found.push({ text: 'גילית ' + t.asked + ' סיפורים אמיתיים מ-1926.' });
+    return found.map(function (x) { return x.text; }).filter(function (x, i, all) { return all.indexOf(x) === i; }).slice(0, 3);
+  }
+
+  var RULES = { highlights: highlights, summary: summary, ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, LIMIT: LIMIT, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, keyOf: keyOf, active: active };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = RULES;
     return;
@@ -272,7 +320,9 @@
     Object.keys(extra || {}).forEach(function (k) { visit[k] = extra[k]; });
     try {
       // A plain string body: no CORS preflight, and it survives leaving the page.
-      fetch(root.dataset.log, { method: 'POST', keepalive: true, body: JSON.stringify(visit) }).catch(function () {});
+      // For a finished round the answer is how everybody did (see highlights).
+      return fetch(root.dataset.log, { method: 'POST', keepalive: true, body: JSON.stringify(visit) })
+        .then(function (res) { return res.status === 200 ? res.json() : null; }).catch(function () { return null; });
     } catch (e) { /* never in the way of the game */ }
   }
   function newVisit() {
@@ -586,18 +636,29 @@
     screen.replaceChildren(card);
     window.scrollTo(0, 0);
     track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
-    report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo.id });
-    doll.reveal(c).then(function () {
+    var others = report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo.id, sum: summary(tally) });
+    // The comparison waits for the doll, and nobody waits for the comparison.
+    var late = new Promise(function (done) { setTimeout(done, 2500, null); });
+    Promise.all([doll.reveal(c), Promise.race([others || null, late])]).then(function (got) {
+      var brag = highlights(tally, got[1], doll.gender);
       card.classList.add('is-in');
       countUp(ui.count, score);
       var share = button('g-btn', 'שיתוף', function () { send(c, score, share); });
       var save = button('g-plain', 'הורדה', function () { download(c); });
-      screen.append(el('div', 'g-acts', undefined, share, save), who(c), round(), follow(), album(), sources());
+      screen.append(praise(brag), el('div', 'g-acts', undefined, share, save), who(c), round(), follow(), album(), sources());
       var h = card.querySelector('h1');
       h.tabIndex = -1;
       h.focus({ preventScroll: true });
       picture(c, score).then(function (f) { shot = f; });
     });
+  }
+
+  /* The best of the round, under the poster. */
+  function praise(lines) {
+    var box = el('section', 'g-brag');
+    lines.forEach(function (line, i) { box.append(el(i ? 'p' : 'strong', '', line)); });
+    track('game_brag', { line: lines[0] });
+    return box;
   }
 
   /* Who this was, and the story about them. */

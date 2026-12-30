@@ -48,7 +48,8 @@ export default {
 
     try {
       if (url.pathname === '/game/log') {
-        return new Response(null, { status: await logRound(request, env), headers: corsHeaders });
+        const { status, body } = await logRound(request, env);
+        return body ? jsonResponse(body, status, corsHeaders) : new Response(null, { status, headers: corsHeaders });
       }
 
       // Authenticate before reading the body, so anonymous callers can't make us parse large payloads.

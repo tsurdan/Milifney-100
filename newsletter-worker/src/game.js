@@ -2,9 +2,10 @@
  * The game (/game/): anonymous statistics, and editing its questions and characters.
  *
  * Public:
- *   POST /game/log          one record per round, sent once by assets/game/game.js (see logRound)
+ *   POST /game/log          one record per round, sent once by assets/game/game.js (see logRound). For a finished round the
+ *                           answer is how the others did (see others), so the player can see what they are good at.
  * Admin (behind requireAdmin, see index.js):
- *   /admin/game/stats       { days } -> everything the dashboard shows
+ *   /admin/game/stats       everything the dashboard shows
  *   /admin/game/data        the questions, characters, colours and items, as they are in the repo now
  *   /admin/game/save        { changes: [...] } -> one commit with all of them
  *
@@ -31,6 +32,7 @@ const TOPICS = ['world', 'yishuv', 'city', 'spirit'];
 const GRADED = ['facts', 'claims', 'years', 'words', 'quotes', 'why'];
 const WITH_ANSWERS = ['facts', 'words', 'quotes', 'why'];
 const PERSONAL = ['mood', 'drive'];
+const SUBJECTS = ['land', 'culture', 'world', 'sense']; // the subjects of a round, as in assets/game/game.js
 const KINDS = [...GRADED, ...PERSONAL, 'photos'];
 
 // ─── statistics: recording ─────────────────────────────────────────────────────
@@ -44,7 +46,9 @@ const SCHEMA = [
     id TEXT PRIMARY KEY, day TEXT NOT NULL, nth INTEGER NOT NULL, gender TEXT NOT NULL, mobile INTEGER NOT NULL, source TEXT NOT NULL,
     answered INTEGER NOT NULL, correct INTEGER NOT NULL, done INTEGER NOT NULL,
     score INTEGER, character TEXT, mood TEXT, drive TEXT, photo TEXT, answers TEXT NOT NULL) WITHOUT ROWID`, // no separate index for the id: each round is two written rows, not three
-  'CREATE INDEX IF NOT EXISTS rounds_day ON rounds (day)',
+  'DROP INDEX IF EXISTS rounds_day', // from an earlier version
+  // the whole game in one row: how many times each thing happened (see countsOf)
+  'CREATE TABLE IF NOT EXISTS tallies (id INTEGER PRIMARY KEY, data TEXT NOT NULL)',
 ];
 const ready = new WeakSet();
 
@@ -72,14 +76,35 @@ export function parseRound(raw) {
     whole(a[2], 0, 1) && typeof a[3] === 'number' && a[3] >= 0 && a[3] <= 60 && whole(a[4], -1, 3));
   if (!fine) return null;
   const done = r.done === true;
+  const s = done && r.sum && typeof r.sum === 'object' ? r.sum : null;
+  const mark = (m) => m === undefined || Array.isArray(m) && m.length === 2 && whole(m[1], 1, ROUND_LENGTH) && whole(m[0], 0, m[1]);
+  if (s && !(SUBJECTS.every((k) => mark(s[k])) && whole(s.streak, 0, ROUND_LENGTH) && whole(s.finds, 0, ROUND_LENGTH))) return null;
   if (done && !(r.answers.length === ROUND_LENGTH && whole(r.score, 0, 1000) && slug(r.character) && MOODS.includes(r.mood) && DRIVES.includes(r.drive) && slug(r.photo))) return null;
-  return {
+  const row = {
     id: r.id, nth: r.nth, gender: r.gender, mobile: r.mobile ? 1 : 0,
     source: typeof r.from === 'string' && /^[a-z0-9.-]{1,80}$/i.test(r.from) ? r.from.toLowerCase().replace(/^www\./, '') : '',
     answered: r.answers.length, correct: r.answers.filter((a) => a[2]).length, done: done ? 1 : 0,
     score: done ? r.score : null, character: done ? r.character : null, mood: done ? r.mood : null, drive: done ? r.drive : null, photo: done ? r.photo : null,
     answers: JSON.stringify(r.answers),
   };
+  return { row, results: done ? resultsOf(r, s) : null };
+}
+
+/**
+ * What a finished round is compared by: { score: 64, speed: 42, streak: 5, land: 75, ... }.
+ * score: points / 10. speed: tenths of a second for an answer, on average. streak: right answers in a row.
+ * finds: items found. A subject: the share of right answers in it, in percents, when it had at least two.
+ * The same measures as highlights() in assets/game/game.js.
+ */
+function resultsOf(r, s) {
+  let run = 0, longest = 0;
+  for (const a of r.answers) { run = a[2] ? run + 1 : 0; longest = Math.max(longest, run); }
+  const results = { score: Math.floor(r.score / 10), speed: Math.round(10 * r.answers.reduce((t, a) => t + a[3], 0) / r.answers.length), streak: longest };
+  if (s) {
+    results.finds = s.finds;
+    for (const k of SUBJECTS) if (s[k] && s[k][1] > 1) results[k] = Math.round(100 * s[k][0] / s[k][1]);
+  }
+  return results;
 }
 
 // Only in the memory of this Worker, for a minute: a brake on floods, not a record of anybody.
@@ -92,51 +117,131 @@ function tooMany(address, now) {
   return n > PER_MINUTE;
 }
 
-/** The game never waits for this and never shows an error, so the answer is always just a status. */
+/** The game never waits for this and never shows an error. Returns a status, and for a finished round also how the others did. */
 export async function logRound(request, env, now = Date.now()) {
-  if (request.headers.get('Origin') !== env.CORS_ORIGIN) return 403;
-  if (Number(request.headers.get('Content-Length')) > MAX_LOG_BYTES) return 413;
-  if (tooMany(request.headers.get('CF-Connecting-IP') || '', now)) return 429;
+  const [status, body] = await record(request, env, now);
+  return { status, body };
+}
+
+async function record(request, env, now) {
+  if (request.headers.get('Origin') !== env.CORS_ORIGIN) return [403];
+  if (Number(request.headers.get('Content-Length')) > MAX_LOG_BYTES) return [413];
+  if (tooMany(request.headers.get('CF-Connecting-IP') || '', now)) return [429];
   const raw = await request.text();
-  if (raw.length > MAX_LOG_BYTES) return 413;
-  const row = parseRound(raw);
-  if (!row) return 400;
+  if (raw.length > MAX_LOG_BYTES) return [413];
+  const parsed = parseRound(raw);
+  if (!parsed) return [400];
+  const { row, results } = parsed, counts = countsOf(row, results);
   const db = await database(env);
-  if (!db) return 204;
+  if (!db) return [204];
   const values = { id: row.id, day: dayOf(now), ...row };
   const names = Object.keys(values);
-  // Someone who left and came back to the same open page may send a round twice: it only moves forward.
-  const later = ['answered', 'correct', 'done', 'score', 'character', 'mood', 'drive', 'photo', 'answers'].map((n) => `${n} = excluded.${n}`).join(', ');
-  await db.prepare(`INSERT INTO rounds (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})
-    ON CONFLICT (id) DO UPDATE SET ${later}
-    WHERE excluded.answered >= rounds.answered AND excluded.done >= rounds.done`).bind(...Object.values(values)).run();
-  return 204;
+  // Someone who left in the middle and came back to the same open page sends the round again. It only moves forward, what
+  // was counted for its first part is taken back, and once it is finished it stays as it is.
+  const old = (await db.prepare('SELECT * FROM rounds WHERE id = ?').bind(row.id).run()).results[0];
+  const fresh = !old || !old.done && row.answered >= old.answered;
+  if (!fresh && !row.done) return [204];
+  if (fresh && old) for (const [k, n] of Object.entries(countsOf(old))) counts[k] = (counts[k] || 0) - n;
+  const saved = await db.batch(fresh ? [
+    db.prepare(`INSERT OR REPLACE INTO rounds (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`).bind(...Object.values(values)),
+    db.prepare("INSERT OR IGNORE INTO tallies (id, data) VALUES (1, '{\"vs\":{}}')"),
+    addition(db, counts),
+  ] : [db.prepare("SELECT json_extract(data, '$.vs') AS vs FROM tallies WHERE id = 1")]);
+  if (!row.done) return [204];
+  return [200, others(JSON.parse(saved.at(-1).results[0]?.vs || '{}'), results)];
+}
+
+// ─── statistics: the counts ────────────────────────────────────────────────────
+// One row holds the counts of the whole game: { "done": 812, "character:golda": 31, "q:1a2b3c4d:c0": 77, "vs": { "score:64": 12 } }.
+// "vs" is what players are compared by. It is small, and the only part the end of a round reads: going over all of it
+// for every player would take longer than the free plan allows.
+// A round adds its own part when it is stored, in one written row, and nothing ever goes over the old rounds again:
+// neither the end of a round nor the admin panel. The full rounds stay in `rounds`, for whatever was not counted.
+
+const MEASURES = ['score', 'speed', 'streak', 'finds', ...SUBJECTS]; // what players are compared by
+
+/** What one round adds. Only whole numbers, so nothing drifts: seconds are counted in tenths. */
+function countsOf(row, results) {
+  const counts = {};
+  const add = (k, n = 1) => { if (n) counts[k] = (counts[k] || 0) + n; };
+  add('started');
+  add('mobile', row.mobile);
+  add('newcomers', row.nth === 1 ? 1 : 0);
+  add(`gender:${row.gender}`);
+  add(`source:${row.source || 'direct'}`);
+  for (const [key, , right, seconds, picked] of JSON.parse(row.answers)) {
+    add(`q:${key}:${picked < 0 ? 'late' : `c${picked}`}`);
+    add(`q:${key}:correct`, right);
+    add(`q:${key}:tenths`, Math.round(10 * seconds));
+  }
+  if (!row.done) add(`left:${row.answered}`);
+  else {
+    add('done');
+    add('points', row.score);
+    add('right', row.correct);
+    for (const k of ['character', 'mood', 'drive', 'photo']) add(`${k}:${row[k]}`);
+    for (const [k, v] of Object.entries(results || {})) add(`vs:${k}:${v}`);
+  }
+  return counts;
+}
+
+const FULL = 200000; // characters. Far more than the game can fill: from here on made-up names no longer add anything new
+
+// Always the same statement, whatever the round was, so the database prepares it once. ?1: [[path, how many], ...].
+// A round needs fewer than 105 places; the empty ones add 0 to "spare". D1 allows 32 arguments in one function, so it is
+// several of them, one inside the other.
+const PLACES_IN_ADDITION = 105;
+const adding = (fn) => {
+  let sql = 'data';
+  for (let i = 0; i < PLACES_IN_ADDITION; i += 15) {
+    const pairs = Array.from({ length: 15 }, (_, n) => `json_extract(?1, '$[${i + n}][0]'), COALESCE(json_extract(data, json_extract(?1, '$[${i + n}][0]')), 0) + json_extract(?1, '$[${i + n}][1]')`);
+    sql = `${fn}(${[sql, ...pairs].join(', ')})`;
+  }
+  return sql;
+};
+const ADDITION = `UPDATE tallies SET data = CASE WHEN length(data) < ${FULL} THEN ${adding('json_set')} ELSE ${adding('json_replace')} END WHERE id = 1 RETURNING json_extract(data, '$.vs') AS vs`;
+
+function addition(db, counts) {
+  const pairs = Object.entries(counts).filter(([, n]) => n).map(([k, n]) => [k.startsWith('vs:') ? `$.vs."${k.slice(3)}"` : `$."${k}"`, n]); // letters, digits and .:_- only: parseRound let nothing else in
+  while (pairs.length < PLACES_IN_ADDITION) pairs.push(['$."spare"', 0]);
+  return db.prepare(ADDITION).bind(JSON.stringify(pairs));
+}
+
+/** The counts under one name: { 64: 12, 65: 9 }. */
+function under(counts, name) {
+  const found = {};
+  for (const [k, n] of Object.entries(counts)) if (n > 0 && k.startsWith(`${name}:`)) found[k.slice(name.length + 1)] = n;
+  return found;
+}
+
+/** How many of all the other finished rounds had each result, for the end of a round: { score: { 64: 12, ... }, land: ... }. */
+function others(counts, results) {
+  for (const [k, v] of Object.entries(results)) if (counts[`${k}:${v}`]) counts[`${k}:${v}`]--; // without this round itself
+  return Object.fromEntries(MEASURES.map((m) => [m, under(counts, m)]));
 }
 
 // ─── statistics: reading ───────────────────────────────────────────────────────
 
-async function stats(body, env, _admin, now = Date.now()) {
+async function stats(_body, env) {
   const db = await database(env);
   if (!db) return { success: true, connected: false };
-  const days = [7, 30, 90].includes(body.days) ? body.days : 0;
-  const since = days ? dayOf(now - (days - 1) * 86400000) : '0000-00-00';
-  const all = (sql) => db.prepare(sql).bind(since);
-  const by = (column, where = 'done = 1') => all(`SELECT ${column} AS name, COUNT(*) AS n FROM rounds WHERE day >= ? AND ${where} GROUP BY 1 ORDER BY n DESC LIMIT 200`);
-  const results = await db.batch([
-    all(`SELECT COUNT(*) AS started, COALESCE(SUM(done), 0) AS done, COALESCE(SUM(mobile), 0) AS mobile,
-      COALESCE(SUM(nth = 1), 0) AS newcomers, AVG(score) AS score, AVG(CASE WHEN done = 1 THEN correct END) AS correct FROM rounds WHERE day >= ?`),
-    all('SELECT day, COUNT(*) AS started, SUM(done) AS done FROM rounds WHERE day >= ? GROUP BY day ORDER BY day'),
-    by('answered', 'done = 0'),
-    by('MIN(score / 100, 9)'),
-    by('character'), by('mood'), by('drive'), by('photo'), by('gender', '1 = 1'),
-    by("CASE source WHEN '' THEN 'direct' ELSE source END", '1 = 1'),
-    all(`SELECT json_extract(a.value, '$[0]') AS key, COUNT(*) AS n, SUM(json_extract(a.value, '$[2]')) AS correct, AVG(json_extract(a.value, '$[3]')) AS seconds,
-      SUM(json_extract(a.value, '$[4]') = 0) AS c0, SUM(json_extract(a.value, '$[4]') = 1) AS c1, SUM(json_extract(a.value, '$[4]') = 2) AS c2,
-      SUM(json_extract(a.value, '$[4]') = 3) AS c3, SUM(json_extract(a.value, '$[4]') = -1) AS late
-      FROM rounds, json_each(rounds.answers) AS a WHERE day >= ? GROUP BY 1`),
-  ]);
-  const [total, daily, left, scores, characters, moods, drives, photos, genders, sources, questions] = results.map((r) => r.results);
-  return { success: true, connected: true, since: days ? since : daily[0]?.day || null, today: dayOf(now), total: total[0], daily, left, scores, characters, moods, drives, photos, genders, sources, questions };
+  const counts = JSON.parse((await db.prepare('SELECT data FROM tallies WHERE id = 1').run()).results[0]?.data || '{}');
+  const { started = 0, done = 0, mobile = 0, newcomers = 0, points = 0, right = 0 } = counts;
+  const list = (name) => Object.entries(under(counts, name)).map(([k, n]) => ({ name: k, n })).sort((a, b) => b.n - a.n);
+  const scores = {};
+  for (const [v, n] of Object.entries(under(counts.vs || {}, 'score'))) { const ten = Math.min(9, Math.floor(v / 10)); scores[ten] = (scores[ten] || 0) + n; }
+  const questions = {};
+  for (const [k, n] of Object.entries(under(counts, 'q'))) {
+    const [key, what] = k.split(':');
+    (questions[key] ||= { key, n: 0, correct: 0, tenths: 0, c0: 0, c1: 0, c2: 0, c3: 0, late: 0 })[what] = n;
+  }
+  return {
+    success: true, connected: true,
+    total: { started, done, mobile, newcomers, score: done ? points / done : null, correct: done ? right / done : null },
+    left: list('left').map((x) => ({ ...x, name: Number(x.name) })), scores: Object.entries(scores).map(([k, n]) => ({ name: Number(k), n })),
+    characters: list('character'), moods: list('mood'), drives: list('drive'), photos: list('photo'), genders: list('gender'), sources: list('source'),
+    questions: Object.values(questions).map(({ tenths, ...q }) => { const n = q.c0 + q.c1 + q.c2 + q.c3 + q.late; return { ...q, n, seconds: tenths / 10 / n }; }).filter((q) => q.n),
+  };
 }
 
 // ─── editing: the files ────────────────────────────────────────────────────────
