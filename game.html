@@ -17,7 +17,11 @@ ads: false
     <h1 class="g-title">{{ page.title }}</h1>
   </div>
 </div>
-<script type="application/json" id="game-data">
+{% comment %} The four dolls of the first screen, before the scripts ask for them {% endcomment %}
+{% assign layers = "body-plain-m body-plain-f arm-plain" | split: " " %}{% assign faces = "a b c d" | split: " " %}{% assign by_face = "head- lids- hand-l- hand-r-" | split: " " %}
+{% for l in layers %}<link rel="preload" as="image" href="{{ '/assets/game/layers/' | relative_url }}{{ l }}.webp">
+{% endfor %}{% for f in faces %}{% for l in by_face %}<link rel="preload" as="image" href="{{ '/assets/game/layers/' | relative_url }}{{ l }}{{ f }}.webp">
+{% endfor %}{% endfor %}<script type="application/json" id="game-data">
 {
   "questions": {{ q | jsonify }},
   "characters": {{ site.data.game_characters | jsonify }},

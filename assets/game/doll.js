@@ -20,6 +20,24 @@
     ark: 1, radium: 1, star: 1, tramp: 1, visionary: 1, lexicon: 1, telhai: 1, nili: 1, sun: 1, castle: 1
   };
 
+  function ready(im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); }
+
+  /* The layers of a character, by the part of the doll they replace. */
+  function outfit(c) {
+    return {
+      body: 'body-' + c.outfit + '-' + c.g, arm: 'arm-' + c.outfit, palm: 'hand-l-' + c.face, fist: 'hand-up-' + c.face, sign: 'sign-' + c.hold,
+      head: 'head-' + c.id, lids: 'lids-' + c.face, scene: SEATED[c.outfit] ? 'scene-' + c.outfit : ''
+    };
+  }
+  var kept = {}; // loaded ahead of time, and held so that they stay in memory
+  function load(base, names) {
+    return Promise.all(names.filter(Boolean).map(function (name) {
+      var im = kept[name];
+      if (!im) { im = kept[name] = new Image(); im.src = base + 'assets/game/layers/' + name + '.webp'; }
+      return ready(im);
+    }));
+  }
+
   function GameDoll(base, face) {
     var g = FEMALE[face] ? 'f' : 'm', parts = {}, worn = {};
 
@@ -61,7 +79,6 @@
         node.removeEventListener('animationend', end);
       });
     }
-    function ready(im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); }
 
     move.addEventListener('click', function () { play(move, 'is-hop'); });
 
@@ -69,6 +86,8 @@
       el: el,
       face: face,
       gender: g,
+      /* All of the doll can be drawn: until then it would appear piece by piece. */
+      ready: Promise.all(Object.keys(parts).map(function (k) { return parts[k].hidden ? null : ready(parts[k]); })),
       items: function () { return Object.keys(worn).map(function (k) { return worn[k]; }); },
       hop: function () { play(move, 'is-hop'); },
       no: function () { play(head, 'is-no'); },
@@ -88,11 +107,8 @@
       /* Glasses and a monocle come off here: real people have their own face. */
       dress: function (c) {
         delete worn.face;
-        var next = {
-          body: 'body-' + c.outfit + '-' + c.g, arm: 'arm-' + c.outfit, palm: 'hand-l-' + c.face, fist: 'hand-up-' + c.face, sign: 'sign-' + c.hold,
-          head: 'head-' + c.id, lids: 'lids-' + c.face, scene: SEATED[c.outfit] ? 'scene-' + c.outfit : ''
-        };
-        return Promise.all(Object.keys(next).map(function (k) { var im = new Image(); if (!next[k]) return; im.src = src(next[k]); return ready(im); })).then(function () {
+        var next = outfit(c);
+        return GameDoll.expect(base, c).then(function () {
           el.classList.toggle('is-seated', !!SEATED[c.outfit]);
           Object.keys(next).forEach(function (k) { set(k, next[k]); });
           set('face', '');
@@ -114,6 +130,10 @@
       }
     };
   }
+
+  /* Loads a character, or an item to wear, before the doll needs it. */
+  GameDoll.expect = function (base, c) { var next = outfit(c); return load(base, Object.keys(next).map(function (k) { return next[k]; })); };
+  GameDoll.expectItem = function (base, item) { return load(base, ['item-' + item]); };
 
   GameDoll.SLOTS = SLOTS;
   GameDoll.SEATED = SEATED;

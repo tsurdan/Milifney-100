@@ -17,6 +17,7 @@
 
 .g {
   --q: 5.9rem; /* the height of a question */
+  --opt: 62px; /* and of an answer; all of the frame is made of these two */
   width: 100%; max-width: 560px; margin: 0 auto; min-height: calc(100vh - var(--nav, 62px)); min-height: calc(100dvh - var(--nav, 62px));
   display: flex; flex-direction: column; align-items: center; text-align: center; padding: .9rem 1rem 1.2rem;
 }
@@ -30,7 +31,15 @@
 .g-title { font: 800 2.15rem/1.2 'Open Sans', sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 1.1rem 0 .5rem; max-width: 9em; }
 .g-how { font-size: 1.1rem; line-height: 1.5; text-wrap: balance; max-width: 25em; }
 .g-choose { font: 700 1.05rem/1.2 'Open Sans', sans-serif; margin: 1.1rem 0 .2rem; }
-.g-pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: min(420px, 56vh); margin-bottom: .8rem; }
+.g-pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 420px; transition: opacity .25s; }
+.g-pick.is-loading { opacity: 0; } /* the four come together */
+/* On a phone the opening is exactly one screen, and the dolls take what the texts leave. */
+@media (max-width: 559px) {
+  .g.is-intro { height: calc(100vh - var(--nav, 62px)); height: calc(100dvh - var(--nav, 62px)); min-height: 440px; }
+  .is-intro .g-pick { flex: 1; min-height: 0; grid-template-rows: 1fr 1fr; }
+  .is-intro .g-face { position: relative; min-height: 0; }
+  .is-intro .g-face .doll { position: absolute; width: auto; height: 122%; left: 50%; bottom: -4%; margin: 0; transform: translateX(-52%); }
+}
 @media (min-width: 560px) { .g-pick { grid-template-columns: repeat(4, 1fr); width: min(900px, 94vw); max-width: none; } }
 .g-face { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; overflow: hidden; transition: background .15s; }
 .g-face:hover, .g-face:focus-visible { background: rgba(255, 255, 255, .3); }
@@ -38,7 +47,11 @@
 
 /* ---- play: one fixed frame, only the contents change ---- */
 
-.g.is-play { height: calc(100vh - var(--nav, 62px)); height: calc(100dvh - var(--nav, 62px)); min-height: 530px; }
+/* The frame is exactly the screen and the page behind it does not move, so nothing hides and no swipe is lost on
+   scrolling. That matters most in the small browser inside X. */
+.g-lock, .g-lock body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.g.is-play { position: fixed; inset: var(--nav, 62px) 0 0; min-height: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px), (max-height: 640px) { .g-lock .navbar { display: none; } }
 .g-top { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem 1rem; position: relative; z-index: 2; }
 .g-count { font: 700 1rem/1.2 'Open Sans', sans-serif; text-align: start; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .g-steps { grid-column: 1 / -1; display: flex; gap: 3px; }
@@ -83,23 +96,23 @@
 .is-you .g-points { opacity: .35; }
 .is-you .g-q { padding-top: 1.6rem; }
 .is-pause .g-opts { display: none; }
-.is-pause .g-q { height: calc(var(--q) + 124px + .6rem); padding: 0; }
+.is-pause .g-q { height: calc(var(--q) + 2 * var(--opt) + .6rem); padding: 0; }
 .is-you .g-opt { background: transparent; color: inherit; border-color: currentColor; }
 .is-you .g-opt:hover:not(:disabled, .is-mine) { background: rgba(128, 128, 128, .28); }
 .is-you .g-opt.is-mine { background: var(--g-on-dark); color: var(--g-dark); }
 
 /* the picture question: two pictures in the place of the answers, taller than those because the question is short */
 .is-gallery .g-q { height: 4.1rem; }
-.is-gallery .g-opts.is-two { grid-template-rows: calc(124px + 2.4rem); }
+.is-gallery .g-opts.is-two { grid-template-rows: calc(2 * var(--opt) + 2.4rem); }
 .is-gallery .g-opt { padding: 0; overflow: hidden; border: 0; }
 .is-gallery .g-opt img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform .3s; }
 .is-gallery .g-opt:hover:not(:disabled) img { transform: scale(1.04); }
 .is-gallery .g-opt.is-mine { background: none; outline: 4px solid var(--g-on-dark); outline-offset: 1px; }
 .is-gallery .g-opt.is-off { opacity: .3; }
 .g-q { font: 800 1.4rem/1.3 'Open Sans', sans-serif; text-wrap: balance; height: var(--q); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.g-q small { font: 700 1.05rem/1.35 'Open Sans', sans-serif; color: var(--g-soft); margin-top: .2rem; }
-.g-opts { display: grid; grid-template: repeat(2, 62px) / 1fr 1fr; gap: .6rem; }
-.g-opts.is-two { grid-template-rows: calc(124px + .6rem); }
+.g-q small { font: 700 .78em/1.35 'Open Sans', sans-serif; color: var(--g-soft); margin-top: .2rem; }
+.g-opts { display: grid; grid-template: repeat(2, var(--opt)) / 1fr 1fr; gap: .6rem; }
+.g-opts.is-two { grid-template-rows: calc(2 * var(--opt) + .6rem); }
 .g-opts.is-two .g-opt { font: 800 1.7rem 'Open Sans', sans-serif; }
 .g-opt {
   font: 600 1.02rem/1.25 'Open Sans', sans-serif; color: var(--g-ink); background: var(--g-opt); border: 1px solid var(--g-ink); border-radius: 3px;
@@ -135,11 +148,12 @@
 }
 .story[open] { display: flex; flex-direction: column; animation: g-in .2s both; }
 .story::backdrop { background: rgba(30, 20, 14, .6); }
-.story-in { overflow-y: auto; padding: 1.3rem 1.3rem .6rem; }
+.story-in { overflow-y: auto; overscroll-behavior: contain; padding: 1.3rem 1.3rem .6rem; }
 .story-date { font: 700 .92rem/1.3 'Open Sans', sans-serif; padding: .4rem 0; margin-bottom: .8rem; border: solid var(--g-ink); border-width: 3px 0 1px; }
 .story-date:empty { padding: 0; }
 .story h2 { font: 800 1.35rem/1.35 'Open Sans', sans-serif; margin: .2rem 0 .8rem; text-wrap: balance; }
-.story-text img { display: block; width: 100%; max-height: 210px; object-fit: cover; object-position: 50% 25%; margin-bottom: .9rem; }
+.story-card { display: block; width: min(100%, 300px); margin: .8rem auto .4rem; border-radius: 8px; }
+.story-text img { display: block; width: 100%; max-height: min(210px, 32vh); object-fit: cover; object-position: 50% 25%; margin-bottom: .9rem; }
 .story-text p { font-size: 1.05rem; line-height: 1.65; margin-bottom: .7rem; }
 .story-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; padding: .7rem 1.3rem .9rem; border-top: 1px solid var(--g-line); }
 .story-foot .g-btn { padding-inline: 1rem; font-size: 1.05rem; }
@@ -217,12 +231,12 @@
 .g-tiles [data-tier="2"]:not(.is-missing) { background: #1d1714; }
 
 .is-end #g-screen { padding-top: .1rem; }
+/* the first screen of the end: the card, the compliment and the share button */
+.is-end .card { min-width: 220px; width: min(100%, calc((100vh - var(--nav, 62px) - 178px) * .8)); width: min(100%, calc((100dvh - var(--nav, 62px) - 178px) * .8)); }
 .g-acts { display: flex; justify-content: center; align-items: center; gap: .6rem; margin: .9rem 0 1.2rem; animation: g-in .45s .15s both; }
 .g-acts .g-btn { min-width: 170px; }
 .g-acts .g-plain { min-height: 48px; }
-.g-brag { max-width: 440px; margin: 1rem auto 0; padding: .55rem .4rem .6rem; text-wrap: balance; border: solid var(--g-ink); border-width: 3px 0 1px; animation: g-in .45s both; }
-.g-brag strong { display: block; font: 800 1.15rem/1.35 'Open Sans', sans-serif; }
-.g-brag p { font-size: .98rem; line-height: 1.4; color: var(--g-soft); margin-top: .25rem; }
+.g-brag { font: 800 1.15rem/1.35 'Open Sans', sans-serif; max-width: 440px; margin: .9rem auto 0; padding: .5rem .4rem .55rem; text-wrap: balance; border: solid var(--g-ink); border-width: 3px 0 1px; animation: g-in .45s both; }
 .g-who { max-width: 440px; margin: 0 auto 1.4rem; text-align: center; text-wrap: balance; }
 .g-who strong { display: block; font: 800 1.25rem/1.4 'Open Sans', sans-serif; color: var(--g-accent); }
 .g-who p { font: 700 1.2rem/1.4 'Open Sans', sans-serif; }
@@ -318,9 +332,32 @@
   .g-title { font-size: 1.85rem; margin: .9rem 0 .4rem; }
   .g { --q: 5.6rem; }
   .g-q { font-size: 1.22rem; }
-  .g-q small { font-size: 1rem; }
   .g-opt { font-size: .98rem; }
   .g-how { font-size: 1rem; }
   .g-choose { margin-top: .8rem; }
+}
+/* ---- short screens ---- */
+
+@media (max-height: 640px) {
+  .g { --q: 5.5rem; --opt: 52px; }
+  .g.is-play { padding-block: .6rem; }
+  .is-play .g-sheet { padding-bottom: .6rem; }
+  .is-play .g-foot { margin-top: .5rem; }
+  .is-intro .g-dateline { font-size: .85rem; margin-top: .3rem; }
+  .is-intro .g-title { font-size: 1.6rem; margin: .7rem 0 .3rem; }
+  .is-intro .g-choose { margin-top: .5rem; }
+}
+/* a phone lying on its side: the doll beside the question */
+@media (max-height: 500px) and (orientation: landscape) {
+  .g { --q: 4.6rem; --opt: 44px; }
+  .is-intro .g-dateline, .game-page .navbar { display: none; }
+  .is-intro .g-pick { width: min(94vw, (100vh - 160px) * 3.4); }
+  .g.is-play { max-width: 860px; padding-block: .5rem; }
+  .is-play #g-screen { display: grid; grid-template: auto 1fr / 1fr 1.7fr; gap: .4rem 1rem; }
+  .is-play .g-top { grid-column: 1 / -1; }
+  .is-play .g-stage { height: 100%; }
+  .is-play .g-sheet { align-self: end; }
+  .is-gallery .g-q { height: 2.6rem; }
+  .is-you .g-q { padding-top: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .doll *, .card *, .g-acts, .g-points, .g-streak, .story, .find, .find *, .find::before { animation: none !important; } }

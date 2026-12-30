@@ -96,6 +96,8 @@ for (const c of data.characters) {
   check(c.rank < 3 || seated.includes(c.outfit), `${c.id} is rank ${c.rank} and must have a seat (SEATED in doll.js, rare.py and thrones.py)`);
 }
 
+const climb = { 1: [0, 0], 2: [0, 0], 3: [0, 0] }; // questions asked at each level, and how many really were of it
+
 /* One round. visit: what an earlier visitor remembers between rounds, as in the browser. */
 const play = (know, secs, visit) => {
   const t = rules.newTally();
@@ -112,7 +114,8 @@ const play = (know, secs, visit) => {
     if (!s.q.photos && !(s.tier && visit && !visit.items[s.q.item])) t.asks.push(s.q.text);
     if (!s.subject) { rules.tell(t, s, Math.floor(Math.random() * (s.q.photos || s.q.options).length)); continue; }
     check(!tiers[s.q.item] || s.tier === tiers[s.q.item], `a special item without its frame: ${s.q.text}`);
-    if (t.asked < 4 && !s.tier && !visit) check(s.q.level === 1, `a round must start easy: ${s.q.text}`);
+    if (t.asked < 3 && !s.tier && !visit) check(s.q.level === 1, `a round must start easy: ${s.q.text}`);
+    if (!s.tier && !visit) { climb[s.level][0]++; if (s.q.level === s.level) climb[s.level][1]++; }
     t.levels[s.q.level] = (t.levels[s.q.level] || 0) + 1;
     // harder questions are harder for everyone
     const right = Math.random() < know(s.q.level, s.q.answers ? 0.25 : 0.5);
@@ -127,6 +130,21 @@ const play = (know, secs, visit) => {
 };
 check(rules.total(play(() => 1, () => 0)) === 1000, 'a perfect round must be 1,000');
 check(rules.total(play(() => 0, () => 5)) === 0, 'no right answers must be 0');
+
+// The rules that the managers asked for: the group of the character is exactly by the score, and a legendary one is luck
+// that grows with it; the help for whoever misses comes when it is needed, ends when it helped, and costs points.
+const rankOf = (score) => (score < rules.RANKS[0] ? 1 : score < rules.RANKS[1] ? 2 : 3);
+for (let s = 10; s <= 1000; s += 10) check(rules.legendary(s) > rules.legendary(s - 10) && rules.legendary(s) < 0.3, `the chance of a legendary character must grow with the score, and stay luck: ${s}`);
+{
+  const t = rules.newTally(), stop = (level) => ({ subject: 'land', place: 'land', kind: 'home', slot: '', tier: 0, level, q: {} });
+  const answer = (right) => { const level = rules.stage(t); rules.mark(t, stop(level), right, 0); return level; };
+  for (let i = 0; i < 7; i++) answer(true);
+  const levels = [false, false, true, true].map(answer);
+  check(levels.join() === '3,3,2,3', `two misses must bring one easier question, and a right answer must bring back the level: ${levels}`);
+  const easy = rules.newTally();
+  for (let i = 0; i < rules.GRADED; i++) rules.mark(easy, stop(1), true, 0);
+  check(rules.total(easy) < 500 && rankOf(rules.total(easy)) < 3, `a round of easy questions only is worth too much: ${rules.total(easy)}`);
+}
 
 // chance of knowing an easy, medium and hard question; anyone else guesses
 const knows = (...p) => (level, guess) => p[level - 1] + (1 - p[level - 1]) * guess;
@@ -146,6 +164,8 @@ function simulate([who, know]) {
   const seen = {};
   for (const g of games) for (const gender of ['m', 'f']) {
     const c = rules.pickCharacter(data.characters, g, gender);
+    const score = rules.total(g);
+    check(c.rank === 4 || c.rank === rankOf(score), `${score} points and got ${c.id} (rank ${c.rank})`);
     check(c.g === gender, `the doll is ${gender} but the character is ${c.id}`);
     ranks[c.rank]++;
     seen[c.id] = (seen[c.id] || 0) + 1;
@@ -155,6 +175,7 @@ function simulate([who, know]) {
     if (c.drive === g.drive) fit.drive++;
     if (c.mood === g.mood && c.drive === g.drive) fit.both++;
   }
+  for (const l in climb) check(climb[l][1] / climb[l][0] > 0.95, `questions at level ${l} that are not of that level: ${climb[l]}`);
   const top = Object.entries(seen).sort((a, b) => b[1] - a[1])[0];
   const line = `${who.padEnd(9)} right ${mean(games.map((g) => g.right)).toFixed(1)}/${rules.GRADED}   score ${s[GAMES / 2]} (${s[GAMES / 10]} to ${s[GAMES * 0.9]})   hard questions ${mean(games.map((g) => g.levels[3] || 0)).toFixed(1)}   characters ${ranks.slice(1).map((r) => pct(r, 2 * GAMES)).join(' ')}   most common ${top[0]} ${pct(top[1], 2 * GAMES)}   items ${mean(games.map((g) => g.finds)).toFixed(1)}   rare ${pct(games.filter((g) => g.best === 1).length, GAMES)}   legendary ${pct(games.filter((g) => g.best === 2).length, GAMES)}`;
   // Someone who keeps playing: nothing comes back before its time.
@@ -164,7 +185,7 @@ function simulate([who, know]) {
     for (let r = 1; r <= ROUNDS; r++) {
       const t = play(know, pace, visit), c = rules.pickCharacter(data.characters, t, gender, had);
       for (const q of t.asks) { check(!asked.has(q), `${who}: a question came back in ${ROUNDS} rounds: ${q}`); asked.add(q); }
-      check(!people.has(c.id), `${who}: ${c.id} came back in ${ROUNDS} rounds`);
+      check(!people.has(c.id) || data.characters.every((x) => x.g !== gender || x.rank !== c.rank || people.has(x.id)), `${who}: ${c.id} came back before the others of the group`);
       people.add(c.id);
       had[c.id] = (had[c.id] || 0) + 1;
     }

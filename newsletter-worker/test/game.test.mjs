@@ -107,34 +107,36 @@ describe('comparing a round with everybody', () => {
     assert.deepEqual((await logFull(send(finished({ id: id(3), sum })), env)).body.score, {});
   });
 
-  it('prefers what says more about the player, and varies the lines', () => {
+  it('says the one thing that says the most about the player', () => {
     const t = rules.newTally();
-    Object.assign(t, { asked: 12, right: 7, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [3, 3], world: [2, 2] } });
+    Object.assign(t, { asked: 12, right: 7, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [1, 3] }, found: { train: true, camel: true } });
     t.raw = 1; while (rules.total(t) < 500) t.raw++;
-    const beats = (share) => ({ 0: share, 100: 100 - share });
-    const lines = (score, land, more = {}) => rules.highlights(t, { score: beats(score), land: beats(land), ...more }, 'm');
-    const all = (n) => `אתה טוב מ-${n}% מהשחקנים!`, land = (n) => `אתה טוב מ-${n}% מהשחקנים בקטגוריית ארץ ישראל!`;
-    assert.deepEqual(lines(76, 80).slice(0, 2), [all(76), land(80)]);
-    assert.deepEqual(lines(76, 90).slice(0, 2), [land(90), all(76)]);
-    assert.equal(lines(70, 40, { speed: { 90: 80, 10: 20 } })[0], all(70)); // not the 80% in speed
-    // one subject, and then something else, although two more subjects have a higher share
-    assert.deepEqual(lines(60, 85, { culture: beats(84), world: beats(83), streak: { 1: 75, 9: 25 } }), [land(85), 'רצף של 4 תשובות נכונות: ארוך יותר משל 75% מהשחקנים!', 'אתה טוב מ-84% מהשחקנים בקטגוריית תרבות ורוח!']);
+    const beats = (share) => ({ 0: share, 100: 100 - share }), slower = (share) => ({ 90: share, 10: 100 - share });
+    const best = (others, gender = 'm') => rules.compliment(t, others, gender);
+    assert.equal(best({ score: beats(76), land: beats(80) }), 'אתה טוב מ-76% מהשחקנים!');
+    assert.equal(best({ score: beats(76), land: beats(90) }, 'f'), 'את טובה מ-90% מהשחקנים בקטגוריית ארץ ישראל!');
+    assert.equal(best({ score: beats(70), speed: slower(80) }), 'אתה טוב מ-70% מהשחקנים!');
+    assert.equal(best({ score: beats(60), speed: slower(95) }), 'ענית מהר יותר מ-95% מהשחקנים!');
+    assert.equal(best({ score: beats(55), streak: { 1: 75, 9: 25 } }), 'רצף של 4 תשובות נכונות: ארוך יותר משל 75% מהשחקנים!');
   });
 
-  it('the game finds the best of a round, and always something', () => {
+  it('after a great round speaks of all of it, and not of one subject', () => {
     const t = rules.newTally();
-    Object.assign(t, { asked: 12, right: 7, raw: 400, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [1, 3], world: [1, 2], sense: [1, 3] }, found: { train: true } });
-    const crowd = { land: { 50: 80, 100: 20 }, score: { 20: 60, 60: 40 }, speed: { 80: 100 }, streak: { 1: 90, 6: 10 } };
-    const lines = rules.highlights(t, crowd, 'f');
-    assert.equal(lines[0], 'ענית מהר יותר מ-99% מהשחקנים!'); // far ahead, so it is first although speed is worth less
-    assert.ok(lines.includes('את טובה מ-80% מהשחקנים בקטגוריית ארץ ישראל!'), lines);
-    assert.ok(lines.indexOf('רצף של 4 תשובות נכונות: ארוך יותר משל 90% מהשחקנים!') < lines.indexOf('את טובה מ-80% מהשחקנים בקטגוריית ארץ ישראל!'));
-    assert.equal(rules.highlights(t, null, 'm')[0], '4 מתוך 4 בקטגוריית ארץ ישראל. מושלם!');
+    Object.assign(t, { asked: 12, right: 12, seconds: 60, longest: 12, marks: { land: [5, 5], culture: [2, 2] }, found: { rocket: true, bottle: true } });
+    t.raw = 1; while (rules.total(t) < 985) t.raw++;
+    assert.equal(rules.compliment(t, null, 'm'), '12 מתוך 12. סיבוב מושלם!');
+    assert.equal(rules.compliment(t, { score: { 40: 70, 99: 30 }, land: { 0: 98, 100: 2 } }, 'm'), 'אתה טוב מ-70% מהשחקנים!');
+    assert.equal(rules.compliment(Object.assign(t, { right: 11 }), null, 'f'), '11 תשובות נכונות מתוך 12!');
+  });
+
+  it('always has something good to say, and never a share that means little', () => {
+    const t = rules.newTally();
+    Object.assign(t, { asked: 12, right: 7, raw: 400, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [1, 3] } });
+    const perfect = '4 מתוך 4 בקטגוריית ארץ ישראל. מושלם!';
+    for (const others of [null, {}, { land: { 50: 10 } }, { score: { 0: 49, 100: 51 } }]) assert.equal(rules.compliment(t, others, 'm'), perfect); // nobody, too few, under half
     const nothing = rules.newTally();
     Object.assign(nothing, { asked: 12, seconds: 240, marks: { land: [0, 6], sense: [0, 6] } });
-    assert.deepEqual(rules.highlights(nothing, crowd, 'm'), ['גילית 12 סיפורים אמיתיים מ-1926.']);
-    // few players to compare with: no shares at all
-    assert.ok(rules.highlights(t, { land: { 50: 10 } }, 'f').every((l) => !l.includes('%')));
+    assert.equal(rules.compliment(nothing, { land: { 50: 80, 100: 20 }, speed: { 80: 100 } }, 'm'), 'גילית 12 סיפורים אמיתיים מ-1926.');
   });
 });
 

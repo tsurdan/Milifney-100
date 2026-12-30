@@ -94,7 +94,7 @@ export function parseRound(raw) {
  * What a finished round is compared by: { score: 64, speed: 42, streak: 5, land: 75, ... }.
  * score: points / 10. speed: tenths of a second for an answer, on average. streak: right answers in a row.
  * finds: items found. A subject: the share of right answers in it, in percents, when it had at least two.
- * The same measures as highlights() in assets/game/game.js.
+ * The same measures as compliment() in assets/game/game.js.
  */
 function resultsOf(r, s) {
   let run = 0, longest = 0;

@@ -13,16 +13,18 @@
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'], DRIVES = ['lead', 'build', 'create', 'know'];
 
   // A round gets harder as it goes: the first questions are easy, from STEPS they are medium, and then hard.
-  // Whoever got fewer than half of them right so far gets one level easier, so nobody is stuck.
-  var STEPS = [4, 8];
+  // Two misses in a row bring one easier question, and a right answer brings the player back up: a hand when it is
+  // needed, and not an easy round. An easier question is also worth less (WORTH), so the help has its price.
+  var STEPS = [3, 7];
   // Score: a right answer earns 65% of what the stage is worth, up to 20% more for speed and up to
-  // 15% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one.
-  // A perfect, instant round (4 easy, 4 medium, 4 hard) is exactly 1,000.
-  var WORTH = { 1: 60, 2: 80, 3: 100 }, LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
-  // From these scores the character can also be one of the second group, or one of the rare ones.
-  var RANKS = [390, 800];
-  // Chance of a legendary character instead, by the score. Rare for everyone, but playing well helps.
-  var LEGEND = [[800, 0.1], [390, 0.03], [0, 0.01]];
+  // 15% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one:
+  // even all of its answers, at once, are less than half of the points.
+  // A perfect, instant round (3 easy, 4 medium, 5 hard) is exactly 1,000.
+  var WORTH = { 1: 40, 2: 75, 3: 110 }, LIMIT = 20, GRACE = 4, FULL_STREAK = 4;
+  // The score alone decides how great the character is: under the first number the first group, from the second the third.
+  var RANKS = [350, 700];
+  // On top of that, by surprise, a legendary one. It can happen to anyone, and the chance grows with the score all the way.
+  function legendary(score) { return 0.01 + 0.24 * Math.pow(score / 1000, 3); }
 
   // Chance that the next question is about something the doll can wear, as long as it has room for more.
   var ITEMS = 0.85;
@@ -44,7 +46,7 @@
 
   function stage(t) {
     var level = t.asked < STEPS[0] ? 1 : t.asked < STEPS[1] ? 2 : 3;
-    return level > 1 && t.right < t.asked / 2 ? level - 1 : level;
+    return Math.max(1, level - t.ease);
   }
 
   /* A short, stable name for a question, for the statistics (FNV-1a). */
@@ -65,12 +67,12 @@
 
   var MAX = (function () {
     var sum = 0;
-    for (var n = 1; n <= GRADED; n++) sum += points(stage({ asked: n - 1, right: n - 1 }), 0, n);
+    for (var n = 1; n <= GRADED; n++) sum += points(stage({ asked: n - 1, ease: 0 }), 0, n);
     return sum;
   })();
 
   function newTally() {
-    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null };
+    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, misses: 0, ease: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null };
     PLACES.forEach(function (p) { t.places[p] = [0, 0]; });
     return t;
   }
@@ -133,7 +135,7 @@
 
     function times(x) { return seen[x.text] || 0; }
     function fresh(x) { return !t.used[x.text] && !t.used[x.post] && (!x.item || !t.found[x.item] && room(t, items[x.item])); }
-    function about(x, tier) { return x.item && items[x.item].tier === tier && x.level <= level && x.level >= level - 1; }
+    function about(x, tier) { return x.item && items[x.item].tier === tier && x.level === level; }
     function far(x) { return Math.abs(x.level - level); }
     function first(list, extra) {
       return shuffle(list).sort(function (a, b) { return times(a) - times(b) || extra(a) - extra(b) || far(a) - far(b); })[0];
@@ -178,6 +180,10 @@
     t.streak = right ? t.streak + 1 : 0;
     t.longest = Math.max(t.longest, t.streak);
     if (stop.kind === 'claims' && !stop.q.real && !right) t.fooled++;
+    // misses: in a row. ease: how many levels easier the next question is.
+    t.misses = right ? 0 : t.misses + 1;
+    if (right) t.ease = Math.max(0, t.ease - 1);
+    else if (t.misses === 2) { t.ease = Math.min(2, t.ease + 1); t.misses = 0; }
     if (!right) return;
     m[0]++; t.places[stop.place][0]++;
     t.right++;
@@ -189,26 +195,27 @@
 
   function total(t) { return Math.round(1000 * t.raw / MAX); }
 
-  /* The score decides which group of characters is open: the player's own, and also the one below it, so that
-     there are many to choose from. Which one of them: first of all the two personal questions, then what the
-     player knows and the picture, right answers about that very person, and how they played.
+  /* The score decides the group exactly (RANKS), except for the surprise of a legendary one. Which one of the group:
+     first of all the two personal questions, then what the player knows and the picture, right answers about that very person, and how they played.
      gender: of the doll the player chose, and always of the character too.
-     had: character -> times this visitor was that person. Nobody comes back before all the others had a turn. */
+     had: character -> times this visitor was that person. Nobody comes back before all the others of the group had a turn. */
   function pickCharacter(cast, t, gender, had) {
     var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
-    if (Math.random() < LEGEND.filter(function (l) { return score >= l[0]; })[0][1]) rank = 4;
     var places = PLACES.slice().sort(function (a, b) { return fondness(t, b) - fondness(t, a); });
     var style = pace < 5 ? 'bold' : pace > 10 ? 'careful' : t.fooled > 1 ? 'dreamer' : t.longest > 4 ? 'social' : '';
     function fit(c) {
       return (c.mood === t.mood ? 1 : 0) + (c.drive === t.drive ? 1 : 0) + 0.2 * (3 - places.indexOf(c.place)) +
-        (t.photo && t.photo.place === c.place ? 0.4 : 0) + (t.met[c.id] ? 0.5 : 0) + (c.rank === rank ? 0.25 : 0) +
+        (t.photo && t.photo.place === c.place ? 0.4 : 0) + (t.met[c.id] ? 0.5 : 0) +
         (c.mood === style ? 0.2 : 0) + Math.random() * 0.8 - 100 * (had && had[c.id] || 0);
     }
     var mine = cast.filter(function (c) { return c.g === gender; });
-    var open = mine.filter(function (c) { return c.rank === rank || rank < 4 && c.rank === rank - 1; });
-    if (!open.length) open = mine.filter(function (c) { return c.rank < 4; });
-    // Someone who has already been everyone in their group meets the others, before anyone comes back.
-    if (had && open.every(function (c) { return had[c.id]; })) open = mine.filter(function (c) { return c.rank < 4; });
+    function group(rank) { return mine.filter(function (c) { return c.rank === rank; }); }
+    var open = group(rank);
+    if (Math.random() < legendary(score)) {
+      // Whoever has already met all of the legendary gets somebody of their own group instead of the same one again.
+      var rare = group(4).filter(function (c) { return !had || !had[c.id]; });
+      if (rare.length) open = rare;
+    }
     return open.map(function (c) { return [fit(c), c]; }).sort(function (a, b) { return b[0] - a[0]; })[0][1];
   }
 
@@ -223,13 +230,12 @@
   var ENOUGH = 50;
   /* How much each comparison is worth saying, in percents added to its share: being better than 76% of all the players
      beats being better than 80% of them in one subject, but not 90%. Speed and items say less about the player
-     (one can be fast and wrong, and items are partly luck), so they come first only when they are far ahead.
-     again: every subject after the best one, so that the lines are not all of the same kind. */
-  var PRAISE = { score: 10, subject: 4, streak: 0, speed: -8, finds: -8, again: -15 };
+     (one can be fast and wrong, and items are partly luck), so they win only when they are far ahead. */
+  var PRAISE = { score: 10, subject: 4, streak: 0, speed: -8, finds: -8 };
 
-  /* The best things to say about a round, best first (the share, and what it is worth: see PRAISE), and always at least one. Every one of them is true.
+  /* The one best thing to say about a round (by the share, and what it is worth: see PRAISE). There always is one, and it is true.
      others: how everybody did (from the Worker), or null. gender: of the doll, for the Hebrew. */
-  function highlights(t, others, gender) {
+  function compliment(t, others, gender) {
     var f = gender === 'f', you = f ? 'את' : 'אתה', better = f ? 'טובה' : 'טוב', found = [], s = summary(t);
     /* How many of the others did worse, in percents. lower: smaller is better (time). */
     function beat(name, mine, lower) {
@@ -237,19 +243,22 @@
       Object.keys(h || {}).forEach(function (k) { all += h[k]; if (lower ? +k > mine : +k < mine) worse += h[k]; });
       return all < ENOUGH ? 0 : Math.min(99, Math.floor(100 * worse / all));
     }
-    function say(share, text, worth) { if (share >= 50) found.push({ value: share + worth, subject: worth === PRAISE.subject, text: text.replace('%', share + '%') }); }
+    function say(share, text, worth) { if (share >= 50) found.push({ value: share + worth, text: text.replace('%', share + '%') }); }
+    // After a great round only the whole of it matters: one subject, or speed, would make it smaller.
+    var all = beat('score', Math.floor(total(t) / 10)), great = total(t) >= RANKS[1] || all >= 85;
+    var count = t.right === t.asked ? t.asked + ' מתוך ' + t.asked + '. סיבוב מושלם!' : t.right + ' תשובות נכונות מתוך ' + t.asked + '!';
+    if (great) return all >= 50 ? you + ' ' + better + ' מ-' + all + '% מהשחקנים!' : count;
     SUBJECTS.forEach(function (x) {
       var m = s[x[0]];
       if (m && m[1] > 1) say(beat(x[0], Math.round(100 * m[0] / m[1])), you + ' ' + better + ' מ-% מהשחקנים בקטגוריית ' + x[1] + '!', PRAISE.subject);
     });
-    say(beat('score', Math.floor(total(t) / 10)), you + ' ' + better + ' מ-% מהשחקנים!', PRAISE.score);
+    say(all, you + ' ' + better + ' מ-% מהשחקנים!', PRAISE.score);
     say(beat('speed', Math.round(10 * t.seconds / t.asked), true), 'ענית מהר יותר מ-% מהשחקנים!', PRAISE.speed);
     if (s.streak > 1) say(beat('streak', s.streak), 'רצף של ' + s.streak + ' תשובות נכונות: ארוך יותר משל % מהשחקנים!', PRAISE.streak);
     if (s.finds > 1) say(beat('finds', s.finds), 'מצאת ' + s.finds + ' חפצים בסיבוב אחד, יותר מ-% מהשחקנים!', PRAISE.finds);
-    function byValue(a, b) { return b.value - a.value; }
-    found.sort(byValue).filter(function (x) { return x.subject; }).slice(1).forEach(function (x) { x.value += PRAISE.again; });
-    found.sort(byValue);
+    found.sort(function (a, b) { return b.value - a.value; });
     // Nothing to compare yet, or nothing that stands out: what was good in the round itself.
+    if (t.right >= t.asked - 2) found.push({ text: count });
     var best = SUBJECTS.map(function (x) { return [x[1], s[x[0]]]; }).filter(function (x) { return x[1]; })
       .sort(function (a, b) { return b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]; })[0];
     if (best && best[1][0] === best[1][1] && best[1][1] > 1) found.push({ text: best[1][0] + ' מתוך ' + best[1][1] + ' בקטגוריית ' + best[0] + '. מושלם!' });
@@ -257,10 +266,10 @@
     if (best && best[1][0] && best[1][0] < best[1][1]) found.push({ text: 'הכי ' + (f ? 'חזקה' : 'חזק') + ' בקטגוריית ' + best[0] + ': ' + best[1][0] + ' מתוך ' + best[1][1] + '.' });
     if (s.finds) found.push({ text: s.finds > 1 ? 'מצאת ' + s.finds + ' חפצים מ-1926.' : 'מצאת חפץ מ-1926.' });
     found.push({ text: 'גילית ' + t.asked + ' סיפורים אמיתיים מ-1926.' });
-    return found.map(function (x) { return x.text; }).filter(function (x, i, all) { return all.indexOf(x) === i; }).slice(0, 3);
+    return found[0].text;
   }
 
-  var RULES = { highlights: highlights, summary: summary, ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, LIMIT: LIMIT, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, keyOf: keyOf, active: active };
+  var RULES = { compliment: compliment, legendary: legendary, summary: summary, ROUTE: ROUTE, GRADED: GRADED, RANKS: RANKS, LIMIT: LIMIT, draw: draw, newTally: newTally, tell: tell, mark: mark, total: total, stage: stage, pickCharacter: pickCharacter, keyOf: keyOf, active: active };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = RULES;
     return;
@@ -275,7 +284,7 @@
   Object.keys(data.questions).forEach(function (k) { data.questions[k] = active(data.questions[k]); });
   data.characters = active(data.characters);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, logo, waiting = false, stories = null, visit = null;
+  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, making = null, logo, waiting = false, busy = false, stories = null, visit = null, plans = {}, fate = null;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
@@ -310,6 +319,31 @@
   }
   function seen(add) { return memory('game-seen', add); }
   function collection(add) { return memory('game-items', add); }
+  function within(ms, promise) { return Promise.race([promise, new Promise(function (done) { setTimeout(done, ms); })]); }
+
+  /* A picture that is loaded before it is shown, so that it appears together with its text: { im, ready }. */
+  var pictures = {};
+  function loaded(src) {
+    var p = pictures[src];
+    if (p && !(p.im.complete && !p.im.naturalWidth)) return p;
+    p = pictures[src] = { im: el('img') };
+    p.im.alt = '';
+    p.im.src = src;
+    p.ready = p.im.decode ? p.im.decode().catch(function () {}) : Promise.resolve();
+    return p;
+  }
+  /* The texts of the stories, for the box behind "more details". */
+  function allStories() {
+    if (!stories) stories = fetch(root.dataset.stories).then(function (res) { return res.ok ? res.json() : Promise.reject(); }).catch(function () { stories = null; return {}; });
+    return stories;
+  }
+  /* The story behind a question, with its picture already loaded: { d, t, x, i }, or null. */
+  function storyOf(q) {
+    return allStories().then(function (all) {
+      var s = !q.source && all[q.post];
+      return s ? (s.i ? loaded(s.i).ready : Promise.resolve()).then(function () { return s; }) : null;
+    });
+  }
   function photo(p) { return base + 'assets/game/photos/' + p.id + '.webp'; }
   function sourceOf(q) { return q.source || data.links[q.post]; }
 
@@ -320,7 +354,7 @@
     Object.keys(extra || {}).forEach(function (k) { visit[k] = extra[k]; });
     try {
       // A plain string body: no CORS preflight, and it survives leaving the page.
-      // For a finished round the answer is how everybody did (see highlights).
+      // For a finished round the answer is how everybody did (see compliment).
       return fetch(root.dataset.log, { method: 'POST', keepalive: true, body: JSON.stringify(visit) })
         .then(function (res) { return res.status === 200 ? res.json() : null; }).catch(function () { return null; });
     } catch (e) { /* never in the way of the game */ }
@@ -355,14 +389,24 @@
     if (nav) document.documentElement.style.setProperty('--nav', nav.offsetHeight + 'px');
   }
 
+  /* '' the opening, 'is-play', 'is-end'. While playing the page is exactly the screen, and does not scroll. */
+  function scene(name) {
+    root.className = 'g ' + (name || 'is-intro');
+    document.documentElement.classList.toggle('g-lock', name === 'is-play');
+    fitNavbar();
+    window.scrollTo(0, 0);
+  }
+
   function intro() {
     halt();
-    root.className = 'g';
-    var row = el('div', 'g-pick');
+    scene('');
+    var row = el('div', 'g-pick is-loading'), dolls = [];
     [['a', 'דמות עם תלתלים שחורים'], ['b', 'דמות עם צמות כתומות'], ['c', 'דמות עם שיער חום'], ['d', 'דמות עם שיער שחור חלק']].forEach(function (f) {
       var b = button('g-face', undefined, function () { start(f[0]); });
       b.setAttribute('aria-label', f[1]);
-      b.append(GameDoll(base, f[0]).el);
+      var d = GameDoll(base, f[0]);
+      dolls.push(d.ready);
+      b.append(d.el);
       row.append(b);
     });
     screen.replaceChildren(
@@ -370,16 +414,16 @@
       el('h1', 'g-title', 'עד כמה אתם חיים את ההיסטוריה?'),
       el('p', 'g-how', GRADED + ' שאלות נגד השעון, ותגלו מי הייתם ב-1926.'),
       el('h2', 'g-choose', 'בחרו דמות'), row);
+    within(6000, Promise.all(dolls)).then(function () { row.classList.remove('is-loading'); });
   }
 
   function start(face) {
     doll = GameDoll(base, face);
     tally = newTally();
-    at = 0; log = []; shot = null; prize = null; waiting = false;
+    at = 0; log = []; shot = null; prize = null; waiting = false; busy = false; making = null; plans = {}; fate = null;
     visit = newVisit();
-    // The texts of the stories, for the box behind "more details". They come while the first question is on.
-    if (!stories) stories = fetch(root.dataset.stories).then(function (res) { return res.ok ? res.json() : {}; }).catch(function () { stories = null; return {}; });
-    root.className = 'g is-play';
+    scene('is-play');
+    loaded(base + 'assets/images/branding/favicon-192.png'); // of the card at the end
 
     // The frame is built once and only its contents change, so nothing on the screen moves.
     ui.at = el('p', 'g-count');
@@ -405,12 +449,32 @@
       el('div', 'g-stage', undefined, doll.el, ui.streak),
       ui.sheet = el('div', 'g-sheet', undefined, ui.tag, el('div', 'g-fuse', undefined, ui.fuse), ui.q, ui.opts, el('div', 'g-foot', undefined, ui.next, ui.source)));
     track('game_start', { player: doll.gender });
-    window.scrollTo(0, 0);
-    ask();
+    show();
   }
 
-  function ask() {
-    stop = draw(data.questions, items, tally, at, seen(), collection());
+  /* Question number n, chosen as soon as everything it depends on is known (the answer to the one before it),
+     so that its pictures load while the player reads. */
+  function plan(n) {
+    var p = plans[n];
+    if (p) return p;
+    p = plans[n] = { stop: draw(data.questions, items, tally, n, seen(), collection()) };
+    var photos = p.stop.q.photos;
+    p.loaded = !photos;
+    p.ready = Promise.all((photos || []).map(function (x) { return loaded(photo(x)).ready; })).then(function () { p.loaded = true; });
+    return p;
+  }
+
+  /* The next question comes up whole: with its pictures, or not yet. */
+  function show() {
+    var p = plan(at);
+    if (p.loaded) return ask(p.stop);
+    busy = true;
+    ui.next.disabled = true;
+    within(5000, p.ready).then(function () { busy = false; ask(p.stop); });
+  }
+
+  function ask(planned) {
+    stop = planned;
     var q = stop.q, personal = !stop.subject;
     progress(at);
     ui.at.textContent = personal ? 'עליכם ' + (at + 1 - GRADED) + ' מתוך ' + (ROUTE.length - GRADED) : 'שאלה ' + (at + 1) + ' מתוך ' + GRADED;
@@ -434,8 +498,7 @@
     ui.opts.replaceChildren.apply(ui.opts, opts.map(function (o) {
       var b = button('g-opt', o[0], function () { if (personal) mine(o[1], this); else if (!done) { done = true; answered(o[1], this, o[3]); } });
       if (o[2]) {
-        var im = el('img');
-        im.src = photo(o[2]);
+        var im = loaded(photo(o[2])).im;
         im.alt = o[2].alt;
         b.append(im);
       }
@@ -451,8 +514,14 @@
     root.classList.remove('is-pause');
     root.classList.toggle('is-you', personal);
     root.classList.toggle('is-gallery', !!q.photos);
+    squeeze(ui.q);
+    if (!q.photos) [].forEach.call(ui.opts.children, squeeze);
     ui.q.focus({ preventScroll: true });
     if (!personal) {
+      // While the player thinks: the story behind the question, and what the doll may get.
+      storyOf(q);
+      if (q.item) GameDoll.expectItem(base, q.item);
+      if (stop.tier) loaded(itemPicture(q.item));
       timer = run(LIMIT, function (left) { ui.fuse.style.transform = 'scaleX(' + left + ')'; }, function () { if (!done) { done = true; answered(false, null, -1); } });
     }
 
@@ -485,7 +554,13 @@
 
     /* The next question comes only when the player asks for it. */
     function proceed() {
-      if (!personal && sourceOf(q)) ui.source.replaceChildren(button('g-link', 'פרטים נוספים', function () { tellMore(q); }));
+      if (at + 1 < GRADED) plan(at + 1);
+      else if (at + 1 === GRADED) for (var n = GRADED; n < ROUTE.length; n++) plan(n); // nothing about them changes any more
+      else if (at + 1 === ROUTE.length) {
+        fate = pickCharacter(data.characters, tally, doll.gender, memory('game-cast'));
+        GameDoll.expect(base, fate);
+      }
+      if (!personal && sourceOf(q)) ui.source.replaceChildren(button('g-link', 'פרטים נוספים', function () { tellMore(q, this); }));
       ui.next.disabled = false;
       ui.next.classList.add('is-on');
       ui.next.focus({ preventScroll: true });
@@ -500,6 +575,19 @@
       });
       proceed();
     }
+  }
+
+  /* A long text on a small screen, or on a phone with enlarged letters, shrinks until it is inside its box. */
+  function squeeze(box) {
+    var words = document.createRange(), size, n = 0;
+    box.style.fontSize = '';
+    words.selectNodeContents(box);
+    size = parseFloat(getComputedStyle(box).fontSize);
+    function out() {
+      var a = words.getBoundingClientRect(), b = box.getBoundingClientRect();
+      return a.top < b.top - 0.5 || a.bottom > b.bottom + 0.5 || a.left < b.left - 0.5 || a.right > b.right + 0.5;
+    }
+    while (out() && n++ < 9) box.style.fontSize = (size *= 0.95) + 'px';
   }
 
   function progress(now) {
@@ -518,41 +606,47 @@
     ui.found.textContent = '';
     ui.streak.textContent = '';
     ui.q.replaceChildren('ועכשיו ' + (ROUTE.length - GRADED) + ' שאלות עליכם, כדי לגלות מי הייתם ב-1926');
+    squeeze(ui.q);
     ui.opts.classList.remove('is-two');
     ui.opts.replaceChildren();
     ui.source.replaceChildren();
     ui.next.textContent = 'קדימה';
+    // A double tap on "next" must not skip this.
+    ui.next.disabled = true;
+    setTimeout(function () { ui.next.disabled = false; }, 450);
     doll.hop();
     ui.next.focus({ preventScroll: true });
   }
 
   // ---- the story behind a question, without leaving the game ----
 
-  function tellMore(q) {
-    var url = sourceOf(q), box = el('dialog', 'story'), text = el('div', 'story-text'), title = el('h2', '', q.text), date = el('p', 'story-date', q.source ? 'כותרת אמיתית מ-2026' : '');
-    var link = anchor('g-link', q.source ? 'לכתבה המקורית' : 'לידיעה המלאה באתר', url, true), shut = button('g-btn', 'חזרה למשחק', function () { box.close(); });
+  /* A box over the game. inside: what may scroll. foot: what is always in sight. */
+  function modal(title, inside, foot) {
+    var box = el('dialog', 'story'), shut = button('g-btn', 'חזרה', function () { box.close(); });
     title.id = 'story-title';
     box.setAttribute('aria-labelledby', title.id);
-    link.addEventListener('click', function () { track('game_source'); });
-    box.append(el('div', 'story-in', undefined, date, title, text), el('div', 'story-foot', undefined, shut, link));
+    box.append(el.apply(null, ['div', 'story-in', undefined].concat(inside)), el.apply(null, ['div', 'story-foot', undefined, shut].concat(foot)));
     // A click on the dark part around the box closes it.
     box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
-    box.addEventListener('close', function () { box.remove(); ui.next.focus({ preventScroll: true }); });
+    box.addEventListener('close', function () { box.remove(); if (root.classList.contains('is-play')) ui.next.focus({ preventScroll: true }); });
     document.body.append(box);
     box.showModal();
+    return box;
+  }
+
+  /* Opens whole, with the text and the picture: both were loaded while the question was on. */
+  function tellMore(q, b) {
+    b.disabled = true;
     track('game_details');
-    if (!q.source) (stories || Promise.resolve({})).then(function (all) {
-      var s = all[q.post];
-      if (!s) return;
-      date.textContent = s.d;
-      title.textContent = s.t.replace(/:$/, '');
-      if (s.i) {
-        var im = el('img');
-        im.src = s.i;
-        im.alt = '';
-        text.append(im);
-      }
-      s.x.split(/\n+/).forEach(function (line) { if (line.trim()) text.append(el('p', '', line.trim())); });
+    within(4000, storyOf(q)).then(function (s) {
+      b.disabled = false;
+      if (stop.q !== q || !b.isConnected || document.querySelector('dialog[open]')) return; // moved on in the meantime
+      var title = el('h2', '', s ? s.t.replace(/:$/, '') : q.text), text = el('div', 'story-text');
+      var link = anchor('g-link', q.source ? 'לכתבה המקורית' : 'לידיעה המלאה באתר', sourceOf(q), true);
+      link.addEventListener('click', function () { track('game_source'); });
+      if (s && s.i) text.append(loaded(s.i).im);
+      if (s) s.x.split(/\n+/).forEach(function (line) { if (line.trim()) text.append(el('p', '', line.trim())); });
+      modal(title, [el('p', 'story-date', s ? s.d : q.source ? 'כותרת אמיתית מ-2026' : ''), title, text], [link]);
     });
   }
 
@@ -567,10 +661,10 @@
     track('game_find', { item: item.id, tier: item.tier });
   }
 
+  function itemPicture(id) { return base + 'assets/game/items/' + id + '.webp'; }
+
   function announce(item, done) {
-    var picture = el('img'), take = button('g-btn', 'לקחת', close), title = el('h2', '', item.name);
-    picture.src = base + 'assets/game/items/' + item.id + '.webp';
-    picture.alt = '';
+    var picture = loaded(itemPicture(item.id)).im, take = button('g-btn', 'לקחת', close), title = el('h2', '', item.name);
     title.id = 'find-name';
     var box = el('div', 'find', undefined, el('div', 'find-in', undefined, el('p', '', 'פריט ' + GameDoll.TIERS[item.tier]), picture, title, take));
     box.dataset.tier = item.tier;
@@ -584,10 +678,11 @@
   }
 
   function next() {
+    if (busy) return;
     halt();
-    if (waiting) { waiting = false; return ask(); }
+    if (waiting) { waiting = false; return show(); }
     at++;
-    if (at === GRADED) pause(); else if (at < ROUTE.length) ask(); else finish();
+    if (at === GRADED) pause(); else if (at < ROUTE.length) show(); else finish();
   }
 
   // ---- the end ----
@@ -630,17 +725,17 @@
   }
 
   function finish() {
-    var c = pickCharacter(data.characters, tally, doll.gender, memory('game-cast')), score = total(tally), card = poster(c, score);
+    var c = fate, score = total(tally), card = poster(c, score);
     memory('game-cast', c.id);
-    root.className = 'g is-end';
     screen.replaceChildren(card);
-    window.scrollTo(0, 0);
+    scene('is-end');
+    making = null;
     track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
     var others = report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo.id, sum: summary(tally) });
     // The comparison waits for the doll, and nobody waits for the comparison.
     var late = new Promise(function (done) { setTimeout(done, 2500, null); });
     Promise.all([doll.reveal(c), Promise.race([others || null, late])]).then(function (got) {
-      var brag = highlights(tally, got[1], doll.gender);
+      var brag = compliment(tally, got[1], doll.gender);
       card.classList.add('is-in');
       countUp(ui.count, score);
       var share = button('g-btn', 'שיתוף', function () { send(c, score, share); });
@@ -649,16 +744,14 @@
       var h = card.querySelector('h1');
       h.tabIndex = -1;
       h.focus({ preventScroll: true });
-      picture(c, score).then(function (f) { shot = f; });
+      making = picture(c, score).then(function (f) { shot = f; }).catch(function () {});
     });
   }
 
-  /* The best of the round, under the poster. */
-  function praise(lines) {
-    var box = el('section', 'g-brag');
-    lines.forEach(function (line, i) { box.append(el(i ? 'p' : 'strong', '', line)); });
-    track('game_brag', { line: lines[0] });
-    return box;
+  /* The best of the round, under the poster: one line. */
+  function praise(line) {
+    track('game_brag', { line: line });
+    return el('p', 'g-brag', line);
   }
 
   /* Who this was, and the story about them. */
@@ -689,7 +782,7 @@
     var have = collection(), n = data.items.filter(function (i) { return have[i.id]; }).length, grid = el('div', 'g-tiles');
     data.items.forEach(function (i) {
       var url = have[i.id] && data.links[i.post], tile = url ? anchor('', undefined, url, true) : el('span'), im = el('img');
-      im.src = base + 'assets/game/items/' + i.id + '.webp';
+      im.src = itemPicture(i.id);
       im.alt = have[i.id] ? i.name : 'עוד לא נמצא';
       im.loading = 'lazy';
       tile.title = im.alt;
@@ -776,26 +869,58 @@
     });
   }
 
+  /* Browsers inside other apps (X, Facebook, Instagram) ignore a download, and on an iPhone it ends up in Files and
+     not with the photos. There, a long press on the picture saves it. */
+  function holdsToSave() {
+    var ua = navigator.userAgent;
+    return /iPhone|iPad|iPod|; wv\)|Twitter|FBA[NV]|Instagram/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+
+  /* The picture itself, to save by hand, and with a message also where to send it. */
+  function handOver(message) {
+    if (!shot || document.querySelector('dialog[open]')) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var im = el('img', 'story-card'), title = el('h2', '', message ? 'לשתף את הכרטיס' : 'לשמור את הכרטיס'), foot = [];
+      im.src = reader.result; // not a blob: address, which some of these browsers can't save
+      im.alt = 'הכרטיס שלך';
+      if (message) foot = [anchor('g-link', 'וואטסאפ', 'https://wa.me/?text=' + encodeURIComponent(message), true), anchor('g-link', 'טוויטר', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(message), true)];
+      (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () {
+        modal(title, [title, el('p', '', 'לחיצה ארוכה על התמונה שומרת אותה.'), im], foot);
+      });
+    };
+    reader.readAsDataURL(shot);
+  }
+
   function download(c) {
-    if (!shot) return;
     track('game_share', { character: c.id, method: 'download' });
-    var url = URL.createObjectURL(shot), a = anchor('', '', url);
-    a.download = shot.name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    making.then(function () {
+      if (!shot) return;
+      if (holdsToSave()) return handOver();
+      var url = URL.createObjectURL(shot), a = anchor('', '', url);
+      a.download = shot.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    });
   }
 
   function send(c, score, b) {
     var msg = { text: (c.ghost ? '' : 'אם הייתי ' + (doll.gender === 'f' ? 'חיה' : 'חי') + ' ') + was(c) + ' ' + c.name + ', מי אתם הייתם?\nmilifney100.com/game' };
     track('game_share', { character: c.id, score: score });
     function copy() {
+      if (holdsToSave() && shot) return handOver(msg.text);
+      if (!navigator.clipboard) return window.prompt('', msg.text);
       navigator.clipboard.writeText(msg.text).then(function () { b.textContent = 'הועתק'; }, function () { window.prompt('', msg.text); });
     }
-    if (!navigator.share) return copy();
-    if (shot && navigator.canShare && navigator.canShare({ files: [shot] })) msg.files = [shot];
-    navigator.share(msg).catch(function (e) { if (e.name !== 'AbortError') copy(); });
+    function go() {
+      if (!navigator.share) return copy();
+      if (shot && navigator.canShare && navigator.canShare({ files: [shot] })) msg.files = [shot];
+      navigator.share(msg).catch(function (e) { if (e.name !== 'AbortError') copy(); });
+    }
+    // The picture is ready a moment after the card; whoever is faster still shares it with the picture.
+    if (shot) go(); else making.then(go);
   }
 
   document.addEventListener('keydown', function (e) {
