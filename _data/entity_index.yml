@@ -83,6 +83,10 @@
   name: דוד בן-גוריון
   type: person
   count: 4
+- slug: hirohito
+  name: הירוהיטו
+  type: person
+  count: 3
 - slug: yitzhak-ben-zvi
   name: יצחק בן-צבי
   type: person

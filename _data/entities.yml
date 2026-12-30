@@ -104,6 +104,11 @@ david-ben-gurion:
   type: person
   count: 4
   page: true
+hirohito:
+  name: הירוהיטו
+  type: person
+  count: 3
+  page: true
 yitzhak-ben-zvi:
   name: יצחק בן-צבי
   type: person
@@ -131,11 +136,6 @@ james-rothschild:
   page: false
 david:
   name: דוד
-  type: person
-  count: 2
-  page: false
-hirohito:
-  name: הירוהיטו
   type: person
   count: 2
   page: false
