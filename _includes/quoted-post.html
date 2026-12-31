@@ -3,13 +3,10 @@
 {% if q %}
 {% assign q_text = q.content | markdownify | strip_html | normalize_whitespace %}
 <a class="quoted-post" href="{{ q.url | relative_url }}">
-  <span class="quoted-post-head">
-    <img src="{{ '/assets/images/branding/favicon-48.png' | relative_url }}" alt="" width="24" height="24">
-    <span class="quoted-post-name">{{ site.title }}</span>
-    <time datetime="{{ q.date | date: '%Y-%m-%d' }}">{{ q.date | date: "%d.%m.%Y" }}</time>
-  </span>
-  <strong class="quoted-post-title">{{ q.title | escape }}</strong>
-  {% if q_text != "" %}<span class="quoted-post-text">{{ q_text }}</span>{% endif %}
   {% if q.image %}<img class="quoted-post-img" src="{{ q.image | relative_url }}" alt=""{% if q.image_w %} width="{{ q.image_w }}" height="{{ q.image_h }}"{% endif %} loading="lazy" decoding="async">{% endif %}
+  <span class="quoted-post-body">
+    <strong class="quoted-post-title">{{ q.title | escape }}</strong>
+    {% if q_text != "" %}<span class="quoted-post-text">{{ q_text }}</span>{% endif %}
+  </span>
 </a>
 {% endif %}
