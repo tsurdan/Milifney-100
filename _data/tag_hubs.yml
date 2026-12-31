@@ -3,8 +3,8 @@ world-politics:
   entities:
   - germany
   - united-states
-  - italy
   - benito-mussolini
+  - italy
   - france
   - berlin
   - adolf-hitler
@@ -337,16 +337,16 @@ health:
 press:
   entities:
   - italy
-  - jerusalem
   - benito-mussolini
+  - jerusalem
   - tel-aviv
   - london
   - land-of-israel
   - haifa
+  - germany
   - none
   - united-states
   - budapest
-  - germany
   - france
   stories:
   - fascist-italy
