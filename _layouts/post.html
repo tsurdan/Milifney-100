@@ -137,7 +137,14 @@ layout: default
 
     <div class="post-content">
       {% assign linked_body = site.data.linked_bodies[page.tweet_id] %}
-      {% if linked_body %}{{ linked_body | markdownify }}{% else %}{{ content }}{% endif %}
+      {% if page.quotes %}
+      {% comment %}A thread that quotes other posts: `quotes` lists one tweet id per paragraph of the body ("" = no quote after it).{% endcomment %}
+      {% if linked_body %}{% assign thread_html = linked_body | markdownify %}{% else %}{% assign thread_html = content %}{% endif %}
+      {% assign thread_parts = thread_html | split: "</p>" %}
+      {% for part in thread_parts %}{{ part }}{% unless forloop.last %}</p>{% endunless %}
+      {% assign quote_id = page.quotes[forloop.index0] %}{% if quote_id and quote_id != "" %}{% include quoted-post.html id=quote_id %}{% endif %}
+      {% endfor %}
+      {% elsif linked_body %}{{ linked_body | markdownify }}{% else %}{{ content }}{% endif %}
     </div>
 
     {% capture story_links %}{% for s_slug in page.stories %}{% assign story = site.data.stories[s_slug] %}{% if story and site.data.story_pages[s_slug] %}<a href="{{ '/stories/' | append: s_slug | append: '/' | relative_url }}" class="story-link">{{ story.name | escape }}</a>{% endif %}{% endfor %}{% endcapture %}

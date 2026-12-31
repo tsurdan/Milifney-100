@@ -453,6 +453,36 @@ time {
   border-radius: 2px;
 }
 
+/* a post quoted inside a thread (_includes/quoted-post.html) */
+.quoted-post {
+  display: block;
+  margin: -0.4rem 0 2.5rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  transition: box-shadow 0.2s;
+}
+.quoted-post:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.quoted-post-head { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem 0; font-size: 0.82rem; color: var(--meta); }
+.post-content .quoted-post-head img { margin: 0; width: 24px; height: 24px; border-radius: 50%; }
+.quoted-post-name { font-weight: 700; color: var(--text); }
+.quoted-post-title { display: block; padding: 0.35rem 1rem 0; font-size: 1.05rem; line-height: 1.5; }
+.quoted-post-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0.2rem 1rem 0;
+}
+.post-content .quoted-post-img { width: 100%; height: 300px; max-height: none; margin: 0.8rem 0 0; border-radius: 0; object-fit: cover; object-position: center 25%; }
+.quoted-post > :last-child:not(img) { margin-bottom: 0.9rem; }
+@media (max-width: 600px) { .post-content .quoted-post-img { height: 220px; } }
+
 /* ============ NAVBAR ============ */
 
 .navbar {
