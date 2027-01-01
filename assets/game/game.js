@@ -239,7 +239,7 @@
   }
 
   // Below this many rounds to compare with, a share of "the players" means nothing yet.
-  var ENOUGH = 50;
+  var ENOUGH = 30;
   /* How much each comparison is worth saying, in percents added to its share: being better than 76% of all the players
      beats being better than 80% of them in one subject, but not 90%. Speed and items say less about the player
      (one can be fast and wrong, and items are partly luck), so they win only when they are far ahead. */

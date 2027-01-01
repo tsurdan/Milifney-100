@@ -20,7 +20,7 @@ worker_url: "https://milifney100-newsletter.tzurda3.workers.dev"
 adsense_client: "ca-pub-2889012986647483"
 
 # The game at /game/ always works by direct link. true: also linked from the home page, footer and sitemap, and open to search engines.
-game_public: false
+game_public: true
 
 permalink: /:year/:month/:day/:title/
 

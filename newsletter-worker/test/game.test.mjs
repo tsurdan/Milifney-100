@@ -135,7 +135,7 @@ describe('comparing a round with everybody', () => {
     const t = rules.newTally();
     Object.assign(t, { asked: 12, right: 7, raw: 400, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [1, 3] } });
     const perfect = 'ארץ ישראל: 4 מתוך 4. מושלם!';
-    for (const others of [null, {}, { land: { 50: 10 } }, { score: { 0: 49, 100: 51 } }]) assert.equal(rules.compliment(t, others, 'm'), perfect); // nobody, too few, under half
+    for (const others of [null, {}, { land: { 50: 10 } }, { score: { 0: 29 } }, { score: { 0: 49, 100: 51 } }]) assert.equal(rules.compliment(t, others, 'm'), perfect); // nobody, too few, under half
     const nothing = rules.newTally();
     Object.assign(nothing, { asked: 12, seconds: 240, marks: { land: [0, 6], sense: [0, 6] } });
     assert.equal(rules.compliment(nothing, { land: { 50: 80, 100: 20 }, speed: { 80: 100 } }, 'm'), 'גילית 12 סיפורים אמיתיים מ-1926.');
