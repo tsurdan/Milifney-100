@@ -425,6 +425,20 @@ LOOKS = {
     "maisel": ("brown", lambda: (bun("#6b4a38", top=False), blob((0, 0.2, Z + 0.44), (2.36, 1.8, 1.4), "orange", p=2.8), blob((0.5, -0.86, Z + 0.7), (0.3, 0.16, 0.3), "yellow", seg=30))),
     "maimon": ("ink", lambda: (bun("#3a2c25"), specs("ink", 0.33))),
     "trumpeldor": ("brown", lambda: (part("#5b3b29", -1, top=False), brows("#5b3b29", 0.07), peaked("#5b5f4d", "brown"))),
+    # ---- added for the launch: more of the yishuv, and of the women in the stories ----
+    "paula": ("brown", lambda: (bob("#4a2f22", top=False), specs("ink", 0.34), blob((0, 0.05, Z + 0.72), (2.16, 1.9, 0.8), "#4a2f22", p=2.6), blob((0.5, -0.8, Z + 0.74), (0.7, 0.3, 0.3), "#4a2f22", rot=(0, 20, 0)))),
+    "zeidzweig": ("brown", lambda: (braids("#8a5a38"), peaked(DRAB, "red"))),
+    "zefira": ("ink", lambda: (ringlets(DARK), blob((0, 0.2, Z + 0.5), (2.34, 1.8, 1.24), "mustard", p=2.8), [blob((0.26 * k, -0.94 + 0.05 * abs(k), Z + 0.56), (0.13, 0.09, 0.13), "red", seg=20) for k in range(-3, 4)],
+                               [ring((s * 1.1, -0.3, Z - 0.44), 0.15, 0.035, brass(), (0, 90, 0)) for s in (-1, 1)])),
+    "hemda": ("brown", lambda: (updo(GREY, 0.94), blob((0.1, 0.0, Z + 1.2), (0.84, 0.74, 0.46), GREY, lump=0.04), specs(r=0.3))),
+    "elsa": ("brown", lambda: (swept(SILVER, 1.1), [blob((s * 1.12, -0.1, Z - 0.22), (0.5, 0.8, 0.8), SILVER, lump=0.05) for s in (-1, 1)])),
+    "montagu": ("brown", lambda: (bun("#6b5a4c", top=False), skullcap("ink"), specs(steel(), 0.32))),
+    "esther": ("ink", lambda: (ringlets("#33241d"), tiara("red", 7, 0.8))),
+    "nordau": ("brown", lambda: (bald(WHITE, 0.3), beard(WHITE, 0.36, 1.04), stache(WHITE, 0.48, 0.13), brows(SILVER, 0.095))),
+    "kisch": ("brown", lambda: (part("#5b3b29", top=False), stache("#5b3b29", 0.3, 0.08), brows("#5b3b29", 0.06), peaked(KHAKI, "brown"))),
+    "sonnenfeld": ("brown", lambda: (beard(WHITE, 0.95, 1.0), stache(WHITE, 0.42, 0.11), fur_hat("#8a5a38"), [blob((s * 1.08, -0.34, Z - 0.1), (0.26, 0.4, 1.0), WHITE) for s in (-1, 1)])),
+    "sharett": ("ink", lambda: (part("#2a201b", -1, 0.95), stache("#2a201b", 0.3, 0.075), brows("ink", 0.065))),
+    "smilansky": ("brown", lambda: (stache(GREY, 0.5, 0.12, -0.06), goatee(GREY, 0.1), cast.hat_brimmed("yellow", "green", 1.5))),
 }
 
 

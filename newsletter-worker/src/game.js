@@ -38,7 +38,8 @@ const KINDS = [...GRADED, ...PERSONAL, 'photos'];
 // ─── statistics: recording ─────────────────────────────────────────────────────
 
 const MAX_LOG_BYTES = 4000;
-const ROUND_LENGTH = 12;
+const ROUND_LENGTH = 13;
+const SHORTEST = 12; // of a finished round: pages that were open before the game grew
 const PER_MINUTE = 20;
 
 const SCHEMA = [
@@ -75,16 +76,16 @@ export function parseRound(raw) {
   const fine = r.answers.every((a) => Array.isArray(a) && a.length === 5 && /^[0-9a-f]{8}$/.test(a[0]) && whole(a[1], 1, 3) &&
     whole(a[2], 0, 1) && typeof a[3] === 'number' && a[3] >= 0 && a[3] <= 60 && whole(a[4], -1, 3));
   if (!fine) return null;
-  const done = r.done === true;
+  const done = r.done === true; // a round asks about two of the three: mood, drive and the picture
   const s = done && r.sum && typeof r.sum === 'object' ? r.sum : null;
   const mark = (m) => m === undefined || Array.isArray(m) && m.length === 2 && whole(m[1], 1, ROUND_LENGTH) && whole(m[0], 0, m[1]);
   if (s && !(SUBJECTS.every((k) => mark(s[k])) && whole(s.streak, 0, ROUND_LENGTH) && whole(s.finds, 0, ROUND_LENGTH))) return null;
-  if (done && !(r.answers.length === ROUND_LENGTH && whole(r.score, 0, 1000) && slug(r.character) && MOODS.includes(r.mood) && DRIVES.includes(r.drive) && slug(r.photo))) return null;
+  if (done && !(r.answers.length >= SHORTEST && whole(r.score, 0, 1000) && slug(r.character) && (!r.mood || MOODS.includes(r.mood)) && (!r.drive || DRIVES.includes(r.drive)) && (!r.photo || slug(r.photo)))) return null;
   const row = {
     id: r.id, nth: r.nth, gender: r.gender, mobile: r.mobile ? 1 : 0,
     source: typeof r.from === 'string' && /^[a-z0-9.-]{1,80}$/i.test(r.from) ? r.from.toLowerCase().replace(/^www\./, '') : '',
     answered: r.answers.length, correct: r.answers.filter((a) => a[2]).length, done: done ? 1 : 0,
-    score: done ? r.score : null, character: done ? r.character : null, mood: done ? r.mood : null, drive: done ? r.drive : null, photo: done ? r.photo : null,
+    score: done ? r.score : null, character: done ? r.character : null, mood: done && r.mood || null, drive: done && r.drive || null, photo: done && r.photo || null,
     answers: JSON.stringify(r.answers),
   };
   return { row, results: done ? resultsOf(r, s) : null };
@@ -179,7 +180,7 @@ function countsOf(row, results) {
     add('done');
     add('points', row.score);
     add('right', row.correct);
-    for (const k of ['character', 'mood', 'drive', 'photo']) add(`${k}:${row[k]}`);
+    for (const k of ['character', 'mood', 'drive', 'photo']) if (row[k]) add(`${k}:${row[k]}`);
     for (const [k, v] of Object.entries(results || {})) add(`vs:${k}:${v}`);
   }
   return counts;
@@ -359,6 +360,8 @@ async function cleanQuestion(env, kind, input, old, game) {
     }
     if (kind === 'years' && q.year === 1926 || kind === 'claims' && q.real) if (!q.post) throw bad('חסר קישור לידיעה');
   }
+  delete q.top;
+  if (GRADED.includes(kind) && input.top === true) q.top = true;
   if (input.off === true) q.off = true;
   const twin = KINDS.some((k) => game.questions[k].some((x) => x !== old && q.text && x.text === q.text));
   if (twin) throw bad(`כבר יש שאלה כזאת: ${q.text}`);

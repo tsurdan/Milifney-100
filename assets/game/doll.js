@@ -17,7 +17,8 @@
   // These outfits sit on a machine of their own, with a few things around them: everyone of rank 3 and 4.
   var SEATED = {
     inventor: 1, baron: 1, historian: 1, captain: 1, kinneret: 1, general: 1, press: 1, sleuth: 1, chemist: 1, minister: 1, relativity: 1,
-    ark: 1, radium: 1, star: 1, tramp: 1, visionary: 1, lexicon: 1, telhai: 1, nili: 1, sun: 1, castle: 1
+    ark: 1, radium: 1, star: 1, tramp: 1, visionary: 1, lexicon: 1, telhai: 1, nili: 1, sun: 1, castle: 1,
+    stage: 1, hadassah: 1, megillah: 1, laurel: 1
   };
 
   function ready(im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); }

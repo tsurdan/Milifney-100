@@ -684,11 +684,148 @@ def scene_castle():
     blob((-1.8, 0.44, 1.12), (0.1,) * 3, brass(), seg=20)
 
 
+def look_stage(f):
+    # Hanna Rovina: the curtain opens
+    for s in (-1, 1):
+        for k in range(5):
+            x = s * (0.72 + 0.24 * k)
+            blob((x, 0.96 + 0.05 * (k % 2), 2.2 - 0.05 * k), (0.34, 0.24, 3.2), ("red", "wine")[k % 2], p=3, rot=(0, s * (7 - k), 0), seg=40)
+        ring((s * 1.34, 0.78, 1.5), 0.36, 0.06, brass(), (70, 0, 0))
+    for k in range(7):
+        x = -1.5 + 0.5 * k
+        blob((x, 0.82, 3.72 - 0.05 * (k % 2)), (0.66, 0.24, 0.62), ("wine", "red")[k % 2], p=2.3, seg=40)
+        blob((x, 0.72, 3.38 - 0.05 * (k % 2)), (0.13,) * 3, brass(), seg=20)
+    tube([(-1.95, 0.84, 4.02), (1.95, 0.84, 4.02)], 0.1, brass())
+    for s in (-1, 1):
+        blob((s * 1.98, 0.84, 4.02), (0.3,) * 3, brass(), seg=30)
+    seat("wine", brass(), "wine")
+    gear((0, -0.6, 0.34), 0.24, h=0.1)
+    lap("white", "cream")
+    ring((0, -0.02, 1.95), 0.5, 0.09, "cream", (6, 0, 0))
+
+
+def scene_stage():
+    # a playbill of the theatre, and the trunk of the wandering players
+    for dx in (-0.42, 0.42):
+        tube([(1.95 + dx, 0.5, 0.04), (1.95 + dx * 0.6, 0.56, 2.2)], 0.055, "brown")
+    blob((1.95, 0.46, 1.3), (1.04, 0.1, 1.3), "cream", p=9)
+    hebrew((1.98, 0.38, 1.62), "הבימה"[::-1], 0.34, "ink")
+    tube([(1.56, 0.37, 1.42), (2.34, 0.37, 1.42)], 0.025, "red")
+    for k in range(3):
+        tube([(1.66, 0.37, 1.22 - 0.17 * k), (2.24, 0.37, 1.22 - 0.17 * k)], 0.018, "ink")
+    for k in range(4):
+        cyl((1.5 + 0.3 * k, 0.0, 0.14), 0.13, 0.2, brass(), r2=0.1)
+        blob((1.5 + 0.3 * k, 0.0, 0.3), (0.2, 0.2, 0.2), clay("yellow", "glow"), seg=24)
+    crate(-1.93, 0.4, 1.1, 0.66, "#8a5a38", brass())
+    group_transform(cast._mask, (-1.9, 0.3, 0.72), 1.3, (0, 0, -8))
+
+
+def look_hadassah(f):
+    # Henrietta Szold: a red star of David, as on the nurses' caps
+    cog(0, 1.0, 2.45, 1.5, brass(), 26, 0.12)
+    cyl((0, 0.98, 2.45), 1.42, 0.08, "white", rot=FRONT, bevel=0.01)
+    for turn in (0, 180):
+        p = [at(turn + 120 * k, 1.34, z=2.45) for k in range(3)]
+        for k in range(3):
+            (x0, z0), (x1, z1) = p[k], p[(k + 1) % 3]
+            tube([(x0, 0.88, z0), (x1, 0.88, z1)], 0.09, clay("red", "shiny"))
+    seat("teal", brass(), "teal")
+    gauge((0, -0.58, 0.34), 0.22, needle=40)
+    lap("#7d6a55", "brown")
+    blob((0, -0.58, 1.84), (0.2, 0.14, 0.24), clay("red", "shiny"))
+
+
+def scene_hadassah():
+    # a medicine cabinet, and milk for the babies of Jerusalem
+    blob((1.95, 0.5, 0.9), (1.06, 0.6, 1.8), "white", p=9)
+    blob((1.95, 0.22, 0.9), (0.9, 0.1, 1.6), "#cfe0e6", p=9)
+    for row, cols in enumerate((("teal", "orange", "green"), ("wine", "sky", "mustard"), ("green", "red", "teal"))):
+        z = 0.26 + 0.5 * row
+        blob((1.95, 0.16, z - 0.06), (0.9, 0.2, 0.05), "tan", p=7)
+        for k, c in enumerate(cols):
+            cyl((1.68 + 0.27 * k, 0.12, z + 0.12), 0.1, 0.26, clay(c, "shiny"))
+            cyl((1.68 + 0.27 * k, 0.12, z + 0.29), 0.05, 0.1, "cream")
+    star(1.95, 0.4, 2.06, 0.26, clay("red", "shiny"))
+    lathe((-2.02, 0.5, 0), [(0, 0), (0.36, 0), (0.37, 0.72), (0.19, 0.96), (0.19, 1.14), (0.26, 1.2), (0, 1.22)], steel())
+    for z in (0.16, 0.62):
+        ring((-2.02, 0.5, z), 0.37, 0.03, brass())
+    for dx, h in ((-0.1, 0.62), (0.26, 0.54)):
+        lathe((-1.62 + dx, 0.1, 0), [(0, 0), (0.15, 0), (0.16, h * 0.6), (0.07, h * 0.82), (0.08, h), (0, h)], clay("white", "shiny"))
+        blob((-1.62 + dx, 0.1, h + 0.05), (0.13, 0.13, 0.16), "orange", seg=24)
+
+
+def look_megillah(f):
+    # Queen Esther: an open scroll
+    blob((0, 0.98, 2.35), (2.7, 0.1, 2.5), "cream", p=9)
+    for s in (-1, 1):
+        cyl((s * 1.42, 0.92, 2.35), 0.2, 2.7, "#e6d3a8")
+        for z in (0.92, 3.78):
+            cyl((s * 1.42, 0.92, z), 0.27, 0.14, brass())
+            blob((s * 1.42, 0.92, z + (0.24 if z > 2 else -0.24)), (0.2, 0.2, 0.34), brass(), seg=28)
+    for row in range(8):
+        for s in (-1, 1):
+            w = 0.5 if (row + s) % 3 else 0.4
+            tube([(s * 0.7 - w / 2, 0.9, 3.36 - 0.27 * row), (s * 0.7 + w / 2, 0.9, 3.36 - 0.27 * row)], 0.025, "ink")
+    seat("#6f3f8f", brass(), "#6f3f8f")
+    gear((0, -0.6, 0.34), 0.24, h=0.1)
+    lap("#8f5bb0", "wine", brass())
+    ring((0, -0.02, 1.2), 0.58, 0.05, brass())
+    cast.pearls()
+
+
+def scene_megillah():
+    # a rattle as big as a machine, and a tray of oznei haman
+    tube([(1.9, 0.4, 0.05), (1.9, 0.4, 1.3)], 0.1, "brown")
+    cyl((1.9, 0.4, 0.06), 0.36, 0.12, "brown")
+    blob((1.95, 0.4, 1.5), (1.1, 0.4, 0.52), "red", p=7)
+    gear((1.56, 0.12, 1.5), 0.27, h=0.1)
+    blob((2.24, 0.16, 1.5), (0.34, 0.1, 0.34), "yellow", p=7)
+    tube([(1.56, 0.1, 1.5), (1.56, -0.02, 1.5), (1.34, -0.02, 1.74)], 0.045, brass())
+    crate(-1.93, 0.4, 1.0, 0.7, "#6f3f8f", brass())
+    cyl((-1.93, 0.36, 0.76), 0.56, 0.07, brass())
+    for x, y, z in ((-2.2, 0.3, 0.88), (-1.9, 0.18, 0.88), (-1.64, 0.34, 0.88), (-2.05, 0.4, 1.06), (-1.78, 0.38, 1.06)):
+        lathe((x, y, z - 0.06), [(0, 0), (0.24, 0), (0.22, 0.13), (0, 0.13)], "#d9a25a", rot=(8, 0, 20), seg=3)
+        blob((x, y - 0.02, z + 0.06), (0.16, 0.14, 0.08), "ink", seg=24)
+
+
+def look_laurel(f):
+    # Max Nordau: a wreath for the man of "muscular Judaism"
+    ring((0, 0.96, 2.5), 1.42, 0.07, brass(), FRONT)
+    for s in (-1, 1):
+        for k in range(10):
+            a = s * (168 - 16.5 * k)
+            for r, lean in ((1.28, 26), (1.58, -26)):
+                x, z = at(a, r, z=2.5)
+                blob((x, 0.88, z), (0.2, 0.1, 0.5), ("green", "olive")[k % 2], rot=(0, a + s * (lean - 180), 0), seg=32)
+    for s in (-1, 1):
+        blob((s * 0.22, 0.8, 1.08), (0.44, 0.16, 0.3), "#2f62a8", rot=(0, s * -18, 0))
+    seat("navy", "brown", "navy")
+    gear((0, -0.6, 0.34), 0.24, h=0.1)
+    legs("charcoal", "ink")
+    vest("wine")
+    cast.bowtie("ink")
+
+
+def scene_laurel():
+    # his dumbbells, his doctor's bag, and his books
+    for z, r in ((0.3, 0.3), (0.86, 0.24)):
+        tube([(1.5, 0.34, z), (2.4, 0.34, z)], 0.07, steel())
+        for x in (1.52, 2.38):
+            blob((x, 0.34, z), (2 * r,) * 3, clay("ink", "shiny"))
+    for x in (1.95,):
+        blob((x, 0.4, 0.58), (0.9, 0.5, 0.08), "brown", p=6)
+    top = books(-1.94, 0.36, 0.0, ("wine", "navy", "olive", "brown"), 1.02)
+    blob((-1.94, 0.3, top + 0.28), (0.9, 0.44, 0.54), "#5a3a28", p=4)
+    tube([(-2.16, 0.3, top + 0.52), (-2.06, 0.3, top + 0.74), (-1.82, 0.3, top + 0.74), (-1.72, 0.3, top + 0.52)], 0.045, "ink")
+    blob((-1.94, 0.06, top + 0.48), (0.2, 0.08, 0.12), brass(), p=5)
+
+
 # coat colour, torso() options, trousers for everyone, details: as in rare.OUTFITS
 _PLAIN, _SHIRT = dict(lapels=False, buttons=False, legs=None), dict(shirt="white", legs=None, buttons=False)
 OUTFITS = {name: (coat, opts, True, globals()["look_" + name]) for name, coat, opts in (
     ("kinneret", "#cfe0e6", _PLAIN), ("general", KHAKI, dict(shirt="cream", legs=None)), ("press", "white", _PLAIN), ("sleuth", "#7d6a55", _SHIRT),
     ("chemist", "ink", dict(shirt="white", legs=None)), ("minister", "charcoal", _SHIRT), ("relativity", "#8a6d45", _SHIRT), ("ark", "ink", _SHIRT),
     ("radium", "ink", _PLAIN), ("star", "#e9c46a", _PLAIN), ("tramp", "ink", dict(shirt="white", legs=None)), ("visionary", "ink", dict(shirt="white", legs=None)),
-    ("lexicon", "navy", _SHIRT), ("telhai", "#8b8a68", dict(shirt="cream", legs=None)), ("nili", "#cfe0e6", _PLAIN), ("sun", "cream", _PLAIN), ("castle", "ink", dict(shirt="white", legs=None)))}
+    ("lexicon", "navy", _SHIRT), ("telhai", "#8b8a68", dict(shirt="cream", legs=None)), ("nili", "#cfe0e6", _PLAIN), ("sun", "cream", _PLAIN), ("castle", "ink", dict(shirt="white", legs=None)),
+    ("stage", "white", _PLAIN), ("hadassah", "#7d6a55", _SHIRT), ("megillah", "#8f5bb0", _PLAIN), ("laurel", "ink", dict(shirt="white", legs=None)))}
 SCENES = {k[6:]: v for k, v in globals().items() if k.startswith("scene_")}

@@ -51,7 +51,7 @@
       pending.clear();
       show(tab);
     });
-    var tab = 'stats', filter = { kind: 'facts', topic: '', level: '', state: 'on', text: '' }, castFilter = { rank: '', g: '', state: 'on', text: '' };
+    var tab = 'stats', filter = { kind: 'facts', topic: '', level: '', top: '', state: 'on', text: '' }, castFilter = { rank: '', g: '', state: 'on', text: '' };
     bar.append(count, save, undo);
     [['stats', 'נתונים'], ['questions', 'שאלות'], ['cast', 'דמויות']].forEach(function (t) {
       var b = button('', t[1], function () { show(t[0]); });
@@ -182,14 +182,15 @@
       var tiles = el('div', 'ga-tiles');
       [['סיבובים', number.format(t.started), 'מתוכם ' + number.format(t.newcomers) + ' ראשונים במכשיר'],
         ['הגיעו לסוף', pct(t.done, t.started), number.format(t.done) + ' סיבובים'],
-        ['ציון ממוצע', t.done ? String(Math.round(t.score)) : '—', t.done ? number.format(t.correct) + ' נכונות מתוך 12' : ''],
+        ['ציון ממוצע', t.done ? String(Math.round(t.score)) : '—', t.done ? number.format(t.correct) + ' נכונות מתוך ' + window.GameRules.GRADED : ''],
         ['מהטלפון', pct(t.mobile, t.started), '']].forEach(function (x) { tiles.append(el('div', '', null, el('span', '', x[0]), el('b', '', x[1]), el('small', '', x[2]))); });
 
       var left = {}, scores = {};
       stats.left.forEach(function (x) { left[x.name] = x.n; });
       stats.scores.forEach(function (x) { scores[x.name] = x.n; });
       var leave = [], hist = [];
-      for (var n = 0; n <= 12; n++) leave.push([n === 12 ? 'אישיות' : String(n + 1), left[n] || 0, (n === 12 ? 'עזבו בשאלות האישיות: ' : 'עזבו בשאלה ' + (n + 1) + ': ') + (left[n] || 0)]);
+      var last = window.GameRules.GRADED;
+      for (var n = 0; n <= last; n++) leave.push([n === last ? 'אישיות' : String(n + 1), left[n] || 0, (n === last ? 'עזבו בשאלות האישיות: ' : 'עזבו בשאלה ' + (n + 1) + ': ') + (left[n] || 0)]);
       for (n = 0; n < 10; n++) hist.push([String(n * 100), scores[n] || 0, (n * 100) + ' עד ' + (n === 9 ? 1000 : n * 100 + 99) + ' נקודות: ' + (scores[n] || 0) + ' סיבובים']);
 
       var people = {};
@@ -264,13 +265,13 @@
         });
         pending.forEach(function (p, id) { if (p.type === 'question' && p.key === null && p.kind === filter.kind) all.unshift({ id: id, key: null, q: p.value, changed: true }); });
         var shown = all.filter(function (x) {
-          return inState(filter.state, x.q.off, x.changed) && (!filter.topic || x.q.topic === filter.topic) && (!filter.level || x.q.level === +filter.level) &&
+          return inState(filter.state, x.q.off, x.changed) && (!filter.topic || x.q.topic === filter.topic) && (!filter.level || x.q.level === +filter.level) && (!filter.top || !!x.q.top === (filter.top === 'yes')) &&
             (!filter.text || JSON.stringify(x.q).indexOf(filter.text) !== -1);
         });
         total.textContent = shown.length + ' מתוך ' + all.length;
         list.replaceChildren.apply(list, shown.map(function (x) { return questionCard(x, by[x.key], draw); }));
       }
-      body.replaceChildren(filters(filter, [['kind', 'סוג', KIND], ['topic', 'נושא', TOPIC, 'הכול'], ['level', 'רמה', LEVEL, 'הכול'], ['state', 'מצב', STATE, 'הכול'], ['text', 'חיפוש']], draw),
+      body.replaceChildren(filters(filter, [['kind', 'סוג', KIND], ['topic', 'נושא', TOPIC, 'הכול'], ['level', 'רמה', LEVEL, 'הכול'], ['top', 'סיבוב ראשון', { yes: 'נבחרת', no: 'לא נבחרת' }, 'הכול'], ['state', 'מצב', STATE, 'הכול'], ['text', 'חיפוש']], draw),
         button('adm-btn small', 'שאלה חדשה', function () {
           if (filter.kind === 'photos') return showMsg(msg, 'תמונות חדשות אפשר להוסיף רק בקבצים, לא מכאן.', 'info');
           list.prepend(questionForm({ id: 'q:new:' + ++added, key: null, q: { level: 2, topic: 'yishuv' } }, draw));
@@ -285,7 +286,7 @@
       if (kind === 'claims') { opts = ['אמת', 'בדיה']; right = q.real ? 0 : 1; }
       if (kind === 'years') { opts = ['1926', '2026']; right = q.year === 1926 ? 0 : 1; }
       if (kind === 'mood' || kind === 'drive') right = -1;
-      var facts = [q.level && LEVEL[q.level], TOPIC[q.topic], q.item && 'חפץ: ' + itemName(q.item), s && s.n + ' תשובות, ' + pct(s.correct, s.n) + ' נכונות', q.off && 'הוסרה מהמשחק'].filter(Boolean);
+      var facts = [q.level && LEVEL[q.level], q.top && '★ לסיבוב הראשון', TOPIC[q.topic], q.item && 'חפץ: ' + itemName(q.item), s && s.n + ' תשובות, ' + pct(s.correct, s.n) + ' נכונות', q.off && 'הוסרה מהמשחק'].filter(Boolean);
       if (kind === 'photos') {
         var im = el('img');
         im.src = '/assets/game/photos/' + q.id + '.webp';
@@ -300,6 +301,8 @@
       if (kind !== 'photos') act.append(button('adm-btn small', 'עריכה', function () { box.replaceWith(questionForm(x, draw)); }));
       if (x.key === null) act.append(button('adm-btn secondary small', 'ביטול', function () { pending.delete(x.id); refreshBar(); draw(); }));
       else act.append(toggle(q.off, function () { put(x, Object.assign({}, q, { off: !q.off }), draw); }));
+      // Questions about a rare item come only by luck, so marking them would do nothing.
+      if (GRADED.indexOf(kind) !== -1 && !q.off && (q.top || !rare(q.item))) act.append(button('adm-btn secondary small', q.top ? 'הוצאה מהסיבוב הראשון' : 'לסיבוב הראשון', function () { put(x, Object.assign({}, q, { top: !q.top }), draw); }));
       if (x.changed && x.old) act.append(button('adm-btn secondary small', 'החזרה למה שהיה', function () { pending.delete(x.id); refreshBar(); draw(); }));
       if (q.source || q.post) act.append(storyLink(q));
       box.append(act);
@@ -307,6 +310,7 @@
     }
     function toggle(off, fn) { return button('adm-btn small' + (off ? '' : ' danger'), off ? 'החזרה למשחק' : 'הסרה מהמשחק', fn); }
     function put(x, value, draw) { change(x.id, { type: 'question', kind: filter.kind, key: x.key, value: value }); draw(); }
+    function rare(id) { return game.items.some(function (i) { return i.id === id && i.tier; }); }
     function itemName(id) { var i = game.items.filter(function (x) { return x.id === id; })[0]; return i ? i.name : id; }
     function storyLink(q) {
       var a = el('a', '', q.source ? 'למקור' : 'לידיעה'), p = /^(\d{4})-\d\d-\d\d-(\d+)$/.exec(q.post || '');

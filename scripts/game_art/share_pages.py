@@ -123,7 +123,7 @@ def main():
         im.save(SHARE / f"{slug}.jpg", quality=86, optimize=True)
         front = {
             "layout": "game-result", "title": f"{was} {name}. ומי אתם?", "character_id": slug,
-            "description": "12 שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
+            "description": "שאלות על 1926 נגד השעון. בסוף מגלים איזו דמות היסטורית הייתם אז.", "permalink": f"/game/{slug}/",
             "image": f"/assets/game/share/{slug}.jpg", "image_w": 1200, "image_h": 630,
             "body_class": "game-page", "robots": "noindex, follow", "ads": False, "look": look,
         }

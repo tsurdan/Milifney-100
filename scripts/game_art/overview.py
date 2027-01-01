@@ -47,7 +47,7 @@ def post_link(q):
 def row(q, answers, extra=""):
     cells = "".join(f'<b class="{"ok" if right else ""}">{e(str(a))}</b>' for a, right in answers)
     item = f'<small>{ITEM[q["item"]]}</small>' if q.get("item") else ""
-    level = f'<small class="lv">{"●" * q["level"]}{" הוסרה מהמשחק" if q.get("off") else ""}</small>' if q.get("level") else ""
+    level = f'<small class="lv">{"●" * q["level"]}{" ★ סיבוב ראשון" if q.get("top") else ""}{" הוסרה מהמשחק" if q.get("off") else ""}</small>' if q.get("level") else ""
     return f'<li>{level}<h3>{e(q["text"])}{extra}</h3><p>{cells}</p><footer>{post_link(q)}{item}</footer></li>'
 
 

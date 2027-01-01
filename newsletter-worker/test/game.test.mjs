@@ -33,7 +33,7 @@ const ORIGIN = 'https://milifney100.com';
 const ID = '3f0c8f9e-1d2b-4c3d-8e4f-5a6b7c8d9e0f';
 const answers = (n, right = 1) => Array.from({ length: n }, (_, i) => [keyOf(`q${i}`), 1, right, 4.2, right ? 0 : 2]);
 const round = (extra = {}) => ({ id: ID, nth: 1, gender: 'f', mobile: true, from: 'www.facebook.com', answers: [], ...extra });
-const finished = (extra = {}) => round({ answers: answers(12), done: true, score: 640, character: 'golda', mood: 'bold', drive: 'lead', photo: 'grapes', ...extra });
+const finished = (extra = {}) => round({ answers: answers(13), done: true, score: 640, character: 'golda', mood: 'bold', drive: 'lead', photo: 'grapes', ...extra });
 const send = (body, headers = {}) => new Request('https://worker.test/game/log', {
   method: 'POST', headers: { Origin: ORIGIN, 'CF-Connecting-IP': Math.random().toString(), ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
 });
@@ -44,10 +44,12 @@ describe('recording a round', () => {
   });
 
   it('refuses what the game would never send', () => {
-    const bad = ['', '[]', 'null', round({ id: 'x' }), round({ nth: 0 }), round({ gender: 'x' }), round({ answers: answers(13) }), round({ answers: [['x', 1, 1, 1, 1]] }),
+    const bad = ['', '[]', 'null', round({ id: 'x' }), round({ nth: 0 }), round({ gender: 'x' }), round({ answers: answers(14) }), round({ answers: [['x', 1, 1, 1, 1]] }),
       round({ answers: [[keyOf('a'), 1, 1, 999, 1]] }), finished({ score: 1001 }), finished({ character: '<b>' }), finished({ mood: 'x' }), finished({ answers: answers(3) })];
     for (const b of bad) assert.equal(parseRound(typeof b === 'string' ? b : JSON.stringify(b)), null, JSON.stringify(b));
     assert.equal(parseRound(JSON.stringify(round({ from: '<script>' }))).row.source, '');
+    // a round asks about two of the three: mood, drive and the picture
+    assert.deepEqual([parseRound(JSON.stringify(finished({ photo: '', mood: '' }))).row].map((r) => [r.mood, r.drive, r.photo]), [[null, 'lead', null]]);
   });
 
   it('keeps one row per round, which only moves forward, and no address', async () => {
@@ -57,7 +59,7 @@ describe('recording a round', () => {
     }
     const rows = env.GAME_DB.rows();
     assert.equal(rows.length, 1);
-    assert.deepEqual([rows[0].answered, rows[0].done, rows[0].score, rows[0].source], [12, 1, 640, 'facebook.com']);
+    assert.deepEqual([rows[0].answered, rows[0].done, rows[0].score, rows[0].source], [13, 1, 640, 'facebook.com']);
     assert.doesNotMatch(JSON.stringify(rows), /203\.0\.113/);
   });
 
@@ -78,10 +80,10 @@ describe('comparing a round with everybody', () => {
   const id = (n) => ID.slice(0, -2) + String(n).padStart(2, '0');
 
   it('reads what a finished round is compared by, and refuses a strange one', () => {
-    assert.deepEqual(parseRound(JSON.stringify(finished({ sum }))).results, { score: 64, speed: 42, streak: 12, finds: 2, land: 75, culture: 50, world: 100, sense: 50 });
-    assert.deepEqual(parseRound(JSON.stringify(finished())).results, { score: 64, speed: 42, streak: 12 });
+    assert.deepEqual(parseRound(JSON.stringify(finished({ sum }))).results, { score: 64, speed: 42, streak: 13, finds: 2, land: 75, culture: 50, world: 100, sense: 50 });
+    assert.deepEqual(parseRound(JSON.stringify(finished())).results, { score: 64, speed: 42, streak: 13 });
     assert.equal(parseRound(JSON.stringify(round())).results, null);
-    for (const bad of [{ ...sum, land: [5, 4] }, { ...sum, streak: 13 }, { ...sum, world: [1] }, { ...sum, finds: -1 }]) assert.equal(parseRound(JSON.stringify(finished({ sum: bad }))), null);
+    for (const bad of [{ ...sum, land: [5, 4] }, { ...sum, streak: 14 }, { ...sum, world: [1] }, { ...sum, finds: -1 }]) assert.equal(parseRound(JSON.stringify(finished({ sum: bad }))), null);
   });
 
   it('answers a finished round with how all the others did, at once', async () => {
@@ -132,7 +134,7 @@ describe('comparing a round with everybody', () => {
   it('always has something good to say, and never a share that means little', () => {
     const t = rules.newTally();
     Object.assign(t, { asked: 12, right: 7, raw: 400, seconds: 60, longest: 4, marks: { land: [4, 4], culture: [1, 3] } });
-    const perfect = '4 מתוך 4 בקטגוריית ארץ ישראל. מושלם!';
+    const perfect = 'ארץ ישראל: 4 מתוך 4. מושלם!';
     for (const others of [null, {}, { land: { 50: 10 } }, { score: { 0: 49, 100: 51 } }]) assert.equal(rules.compliment(t, others, 'm'), perfect); // nobody, too few, under half
     const nothing = rules.newTally();
     Object.assign(nothing, { asked: 12, seconds: 240, marks: { land: [0, 6], sense: [0, 6] } });
@@ -160,7 +162,7 @@ describe('statistics', () => {
     const env = { CORS_ORIGIN: ORIGIN, GAME_DB: fakeD1() };
     const id = (n) => ID.slice(0, -1) + n;
     await logRound(send(finished({ id: id(1) })), env);
-    await logRound(send(finished({ id: id(2), nth: 2, score: 1000, answers: answers(12, 0), from: '' })), env);
+    await logRound(send(finished({ id: id(2), nth: 2, score: 1000, answers: answers(13, 0), from: '' })), env);
     await logRound(send(round({ id: id(3), answers: answers(3) })), env);
     const s = await adminRoute('/admin/game/stats')({}, env);
     assert.deepEqual([s.total.started, s.total.done, s.total.newcomers, s.total.score], [3, 2, 2, 820]);
@@ -249,6 +251,18 @@ describe('saving (GitHub mocked)', () => {
     for (const text of Object.values(committed)) { assert.match(text, /"off": true/); assert.doesNotMatch(text, /[\s,]off: /); }
     const before = QUESTIONS.split('\n'), after = new Set(committed['_data/game_questions.yml'].split('\n'));
     assert.ok(before.filter((l) => !after.has(l)).length <= 1);
+  });
+
+  it('marks a question for the first round, and keeps or removes the mark', async () => {
+    const bank = loadYaml(QUESTIONS), plain = bank.facts.find((q) => !q.top && !q.off), marked = bank.facts.find((q) => q.top);
+    await save(
+      { type: 'question', kind: 'facts', key: keyOf(plain.text), value: { ...plain, top: true } },
+      { type: 'question', kind: 'facts', key: keyOf(marked.text), value: { ...marked, top: false } },
+      { type: 'question', kind: 'mood', key: keyOf(bank.mood[0].text), value: { ...bank.mood[0], text: 'שאלה אישית', top: true } });
+    const after = loadYaml(committed['_data/game_questions.yml']);
+    assert.equal(after.facts.find((q) => q.text === plain.text).top, true);
+    assert.equal('top' in after.facts.find((q) => q.text === marked.text), false);
+    assert.equal('top' in after.mood[0], false);
   });
 
   it('refuses what would break the game', async () => {

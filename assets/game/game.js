@@ -1,25 +1,29 @@
-/* /game/: twelve history questions against the clock, then three about you, and one doll
+/* /game/: thirteen history questions against the clock, then two about you, and one doll
    that turns into a real person of 1926. */
 (function () {
   'use strict';
 
   // The kinds of question, in order: first everything that is graded, then, after a pause, the ones about the player.
   // The round opens with kinds that can be worked out, and not with "1926 or 2026?".
-  var ROUTE = ['home', 'spirit', 'claims', 'world', 'years', 'world', 'home', 'claims', 'mix', 'years', 'home', 'why', 'mood', 'drive', 'photos'];
-  var PERSONAL = { mood: 1, drive: 1, photos: 1 };
+  // The place also decides the level (STEPS), so a kind is put where it has enough good questions of that level.
+  var ROUTE = ['home', 'open', 'claims', 'world', 'mix', 'home', 'years', 'world', 'home', 'claims', 'world', 'home', 'why', 'you', 'you2'];
+  var PERSONAL = { you: 1, you2: 1 };
+  // The two about the player: two questions, or one of them and the picture (always last). Drawn for every round.
+  var ABOUT = [['mood', 'drive'], ['drive', 'mood'], ['mood', 'photos'], ['drive', 'photos']];
   var GRADED = ROUTE.filter(function (k) { return !PERSONAL[k]; }).length;
-  var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'] };
+  // The topics of the facts in each kind. 'why' has these on top of its own questions.
+  var TOPICS = { world: ['world'], home: ['yishuv', 'city'], spirit: ['spirit'], open: ['spirit', 'world'], why: ['spirit'] };
   var SUBJECTS = [['land', 'ארץ ישראל'], ['culture', 'תרבות ורוח'], ['world', 'העולם'], ['sense', 'חוש היסטורי']];
   var PLACES = ['land', 'city', 'world', 'spirit'], MOODS = ['bold', 'social', 'careful', 'dreamer'], DRIVES = ['lead', 'build', 'create', 'know'];
 
   // A round gets harder as it goes: the first questions are easy, from STEPS they are medium, and then hard.
   // Two misses in a row bring one easier question, and a right answer brings the player back up: a hand when it is
   // needed, and not an easy round. An easier question is also worth less (WORTH), so the help has its price.
-  var STEPS = [3, 7];
+  var STEPS = [2, 6];
   // Score: a right answer earns 80% of what the stage is worth, up to 12% more for speed and up to
   // 8% more for a streak. Harder stages are worth more, so an easy round can't score like a hard one:
   // even all of its answers, at once, are less than half of the points.
-  // A perfect, instant round (3 easy, 4 medium, 5 hard) is exactly 1,000.
+  // A perfect, instant round (2 easy, 4 medium, 7 hard) is exactly 1,000.
   var WORTH = { 1: 40, 2: 75, 3: 110 }, LIMIT = 25, GRACE = 5, FULL_STREAK = 4;
   // The score alone decides how great the character is: under the first number the first group, from the second the third.
   var RANKS = [350, 700];
@@ -28,6 +32,9 @@
 
   // Chance that the next question is about something the doll can wear, as long as it has room for more.
   var ITEMS = 0.85;
+  // How often a question of somebody's first round comes from the best ones ("top" in the questions file).
+  // Most people play once, so that round has to be the best of the year.
+  var BEST = 0.85;
   // How often a question that can be about anything prefers a local story.
   var LOCAL = 0.65;
   // Chance that it is about a [rare, legendary] one, by the current streak. Only one of those in a round.
@@ -72,7 +79,7 @@
   })();
 
   function newTally() {
-    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, misses: 0, ease: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null };
+    var t = { raw: 0, right: 0, asked: 0, streak: 0, longest: 0, misses: 0, ease: 0, seconds: 0, fooled: 0, best: 0, used: {}, found: {}, worn: {}, met: {}, marks: {}, places: {}, mood: '', drive: '', photo: null, about: ABOUT[Math.floor(Math.random() * ABOUT.length)] };
     PLACES.forEach(function (p) { t.places[p] = [0, 0]; });
     return t;
   }
@@ -126,12 +133,13 @@
 
   /* The next question. No story and no item twice in a round. Between rounds, a question comes back only after
      this visitor has seen all the others of its kind: that matters even more than the exact level.
-     items: id -> {tier, slot}. seen: question -> times asked. have: items already in the collection. */
-  function draw(bank, items, t, at, seen, have) {
-    var kind = ROUTE[at], level = stage(t), q, tier = 0;
+     items: id -> {tier, slot}. seen: question -> times asked. have: items already in the collection.
+     newcomer: has not finished a round yet (see BEST). */
+  function draw(bank, items, t, at, seen, have, newcomer) {
+    var kind = PERSONAL[ROUTE[at]] ? t.about[at - GRADED] : ROUTE[at], level = stage(t), q, tier = 0;
     seen = seen || {}; have = have || {};
     if (kind === 'photos') return { kind: kind, q: makeGallery(bank.photos, t, seen) };
-    if (PERSONAL[kind]) return { kind: kind, q: least(bank[kind], seen, 'text')[0] };
+    if (PERSONAL[ROUTE[at]]) return { kind: kind, q: least(bank[kind], seen, 'text')[0] };
 
     function times(x) { return seen[x.text] || 0; }
     function fresh(x) { return !t.used[x.text] && !t.used[x.post] && (!x.item || !t.found[x.item] && room(t, items[x.item])); }
@@ -153,13 +161,16 @@
     }
     if (!q) {
       if (kind === 'mix') kind = Math.random() < bank.words.length / (bank.words.length + bank.quotes.length) ? 'words' : 'quotes';
-      var pool = TOPICS[kind] ? bank.facts.filter(function (x) { return TOPICS[kind].indexOf(x.topic) !== -1; }) : bank[kind];
+      var pool = (bank[kind] || []).concat(TOPICS[kind] ? bank.facts.filter(function (x) { return TOPICS[kind].indexOf(x.topic) !== -1; }) : []);
       pool = unseen(pool.filter(function (x) { return fresh(x) && (!x.item || !items[x.item].tier); }));
+      var best = newcomer && Math.random() < BEST ? pool.filter(function (x) { return x.top && x.level === level; }) : [];
+      if (best.length < 3) best = []; // or everyone gets the same ones
+      if (best.length) pool = best;
       // With only a few questions about items to choose from, ask them less, or everyone gets the same ones.
       var things = pool.filter(function (x) { return about(x, 0); });
       if (Math.random() < ITEMS * Math.min(1, things.length / 5)) q = first(things, known);
       // The game leans to local stories, also in the kinds that mix everything together.
-      var local = Math.random() < LOCAL, abroad = function (x) { return local && x.topic === 'world' ? 1 : 0; };
+      var local = Math.random() < LOCAL, abroad = function (x) { return local && !best.length && x.topic === 'world' ? 1 : 0; };
       if (!q) q = shuffle(pool).sort(function (a, b) { return far(a) - far(b) || abroad(a) - abroad(b); })[0];
     }
     t.used[q.text] = true;
@@ -199,6 +210,7 @@
      first of all the two personal questions, then what the player knows and the picture, right answers about that very person, and how they played.
      gender: of the doll the player chose, and always of the character too.
      had: character -> times this visitor was that person. Nobody comes back before all the others of the group had a turn. */
+  // (enough chance, so that one popular answer does not make everybody the same person)
   function pickCharacter(cast, t, gender, had) {
     var score = total(t), rank = score < RANKS[0] ? 1 : score < RANKS[1] ? 2 : 3, pace = t.seconds / t.asked;
     var places = PLACES.slice().sort(function (a, b) { return fondness(t, b) - fondness(t, a); });
@@ -206,7 +218,7 @@
     function fit(c) {
       return (c.mood === t.mood ? 1 : 0) + (c.drive === t.drive ? 1 : 0) + 0.2 * (3 - places.indexOf(c.place)) +
         (t.photo && t.photo.place === c.place ? 0.4 : 0) + (t.met[c.id] ? 0.5 : 0) +
-        (c.mood === style ? 0.2 : 0) + Math.random() * 0.8 - 100 * (had && had[c.id] || 0);
+        (c.mood === style ? 0.2 : 0) + Math.random() * 1.1 - 100 * (had && had[c.id] || 0);
     }
     var mine = cast.filter(function (c) { return c.g === gender; });
     function group(rank) { return mine.filter(function (c) { return c.rank === rank; }); }
@@ -261,7 +273,7 @@
     if (t.right >= t.asked - 2) found.push({ text: count });
     var best = SUBJECTS.map(function (x) { return [x[1], s[x[0]]]; }).filter(function (x) { return x[1]; })
       .sort(function (a, b) { return b[1][0] / b[1][1] - a[1][0] / a[1][1] || b[1][1] - a[1][1]; })[0];
-    if (best && best[1][0] === best[1][1] && best[1][1] > 1) found.push({ text: best[1][0] + ' מתוך ' + best[1][1] + ' בקטגוריית ' + best[0] + '. מושלם!' });
+    if (best && best[1][0] === best[1][1] && best[1][1] > 1) found.push({ text: best[0] + ': ' + best[1][0] + ' מתוך ' + best[1][1] + '. מושלם!' });
     if (s.streak > 2) found.push({ text: 'רצף של ' + s.streak + ' תשובות נכונות!' });
     if (best && best[1][0] && best[1][0] < best[1][1]) found.push({ text: 'הכי ' + (f ? 'חזקה' : 'חזק') + ' בקטגוריית ' + best[0] + ': ' + best[1][0] + ' מתוך ' + best[1][1] + '.' });
     if (s.finds) found.push({ text: s.finds > 1 ? 'מצאת ' + s.finds + ' חפצים מ-1926.' : 'מצאת חפץ מ-1926.' });
@@ -284,7 +296,7 @@
   Object.keys(data.questions).forEach(function (k) { data.questions[k] = active(data.questions[k]); });
   data.characters = active(data.characters);
   var base = root.dataset.base, screen = document.getElementById('g-screen');
-  var ui = {}, doll, stop, at, tally, log, prize, clock = null, shot = null, making = null, logo, waiting = false, busy = false, stories = null, visit = null, plans = {}, fate = null;
+  var ui = {}, doll, stop, at, tally, log, prize, newcomer, clock = null, shot = null, making = null, logo, waiting = false, busy = false, stories = null, visit = null, plans = {}, fate = null;
   var items = {};
   data.items.forEach(function (i) { items[i.id] = i; i.slot = GameDoll.SLOTS[i.id]; });
 
@@ -337,11 +349,33 @@
     if (!stories) stories = fetch(root.dataset.stories).then(function (res) { return res.ok ? res.json() : Promise.reject(); }).catch(function () { stories = null; return {}; });
     return stories;
   }
+  /* Is this picture only a cutting from the paper, and not a photograph? Then it is ugly, and says what the text
+     already says. Print is light and colourless, without the smooth grey areas that every photograph has. */
+  function isCutting(im) {
+    var k = 160 / Math.max(im.naturalWidth, im.naturalHeight), w = Math.max(3, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+    var cv = el('canvas'), x = cv.getContext('2d'), grey = [], light = 0, dark = 0, color = 0, smooth = 0;
+    cv.width = w; cv.height = h;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(im, 0, 0, w, h);
+    var p = x.getImageData(0, 0, w, h).data;
+    for (var i = 0; i < p.length; i += 4) {
+      var g = (p[i] + p[i + 1] + p[i + 2]) / 3, n = grey.push(g) - 1;
+      if (g > 175) light++; else if (g < 60) dark++;
+      color += Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2]);
+      if (n % w > 1 && grey[n - 1] < 165 && Math.abs(g - grey[n - 1]) < 14 && Math.abs(grey[n - 1] - grey[n - 2]) < 14) smooth++;
+    }
+    var all = grey.length;
+    return light / all > 0.66 && dark / all < 0.16 && color / all < 14 && smooth / all < 0.075;
+  }
   /* The story behind a question, with its picture already loaded: { d, t, x, i }, or null. */
   function storyOf(q) {
     return allStories().then(function (all) {
       var s = !q.source && all[q.post];
-      return s ? (s.i ? loaded(s.i).ready : Promise.resolve()).then(function () { return s; }) : null;
+      if (!s || !s.i) return s || null;
+      return loaded(s.i).ready.then(function () {
+        try { if (!s.p && isCutting(loaded(s.i).im)) s.i = ''; } catch (e) { /* not loaded: shown as it is */ }
+        return s;
+      });
     });
   }
   function photo(p) { return base + 'assets/game/photos/' + p.id + '.webp'; }
@@ -420,6 +454,7 @@
   function start(face) {
     doll = GameDoll(base, face);
     tally = newTally();
+    newcomer = !Object.keys(memory('game-cast')).length;
     at = 0; log = []; shot = null; prize = null; waiting = false; busy = false; making = null; plans = {}; fate = null;
     visit = newVisit();
     scene('is-play');
@@ -457,7 +492,7 @@
   function plan(n) {
     var p = plans[n];
     if (p) return p;
-    p = plans[n] = { stop: draw(data.questions, items, tally, n, seen(), collection()) };
+    p = plans[n] = { stop: draw(data.questions, items, tally, n, seen(), collection(), newcomer) };
     var photos = p.stop.q.photos;
     p.loaded = !photos;
     p.ready = Promise.all((photos || []).map(function (x) { return loaded(photo(x)).ready; })).then(function () { p.loaded = true; });
@@ -489,7 +524,9 @@
     else opts = shuffle(q.answers.map(function (a, i) { return [a, i === 0, null, i]; }));
 
     ui.q.replaceChildren();
-    if (stop.kind === 'words') ui.q.append('מה זה ״' + q.text + '״?', el('small', '', q.quote));
+    if (stop.kind === 'claims') ui.q.append(q.text, el('small', '', 'זה באמת פורסם?'));
+    else if (stop.kind === 'years') ui.q.append(q.text, el('small', '', 'באיזו שנה?'));
+    else if (stop.kind === 'words') ui.q.append('מה זה ״' + q.text + '״?', el('small', '', q.quote));
     else if (stop.kind === 'quotes') ui.q.append(q.text, el('small', '', 'מי אמר?'));
     else ui.q.textContent = q.text;
 
@@ -560,7 +597,7 @@
         fate = pickCharacter(data.characters, tally, doll.gender, memory('game-cast'));
         GameDoll.expect(base, fate);
       }
-      if (!personal && sourceOf(q)) ui.source.replaceChildren(button('g-link', 'פרטים נוספים', function () { tellMore(q, this); }));
+      if (!personal) cutting(q, stop.kind === 'claims' && !q.real);
       ui.next.disabled = false;
       ui.next.classList.add('is-on');
       ui.next.focus({ preventScroll: true });
@@ -620,6 +657,20 @@
 
   // ---- the story behind a question, without leaving the game ----
 
+  /* After an answer: the real headline, like a cutting from the paper, next to "next". It opens the story. */
+  function cutting(q, invented) {
+    if (invented) return ui.source.replaceChildren(el('span', 'g-clip is-ours', 'את זה המצאנו'));
+    if (!sourceOf(q)) return;
+    within(1500, storyOf(q)).then(function (s) {
+      if (stop.q !== q || ui.next.disabled) return; // moved on in the meantime
+      var title = s ? s.t.replace(/[\s:]+$/, '') : q.source ? 'כותרת אמיתית מ-2026' : 'הידיעה המלאה';
+      var b = button('g-clip', undefined, function () { tellMore(q, b); });
+      b.append(el('span', '', title));
+      b.setAttribute('aria-label', 'לידיעה: ' + title);
+      ui.source.replaceChildren(b);
+    });
+  }
+
   /* A box over the game. inside: what may scroll. foot: what is always in sight. */
   function modal(title, inside, foot) {
     var box = el('dialog', 'story'), shut = button('g-btn', 'חזרה', function () { box.close(); });
@@ -646,9 +697,12 @@
       link.addEventListener('click', function () { track('game_source'); });
       if (s && s.i) text.append(loaded(s.i).im);
       if (s) s.x.split(/\n+/).forEach(function (line) { if (line.trim()) text.append(el('p', '', line.trim())); });
-      modal(title, [el('p', 'story-date', s ? s.d : q.source ? 'כותרת אמיתית מ-2026' : ''), title, text], [link]);
+      modal(title, [folio(s ? s.d : q.source ? 'כותרת אמיתית מ-2026' : ''), title, text], [link]);
     });
   }
+
+  /* The line at the top of a page of the paper. */
+  function folio(date) { return el('p', 'g-folio', undefined, el('span', '', date), el('span', '', 'חדשות מלפני מאה')); }
 
   function pop(node) { node.classList.remove('is-pop'); void node.offsetWidth; node.classList.add('is-pop'); }
 
@@ -730,8 +784,8 @@
     screen.replaceChildren(card);
     scene('is-end');
     making = null;
-    track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo.id });
-    var others = report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo.id, sum: summary(tally) });
+    track('game_complete', { character: c.id, score: score, right: tally.right, photo: tally.photo ? tally.photo.id : '' });
+    var others = report({ done: true, score: score, character: c.id, mood: tally.mood, drive: tally.drive, photo: tally.photo ? tally.photo.id : '', sum: summary(tally) });
     // The comparison waits for the doll, and nobody waits for the comparison.
     var late = new Promise(function (done) { setTimeout(done, 2500, null); });
     Promise.all([doll.reveal(c), Promise.race([others || null, late])]).then(function (got) {
@@ -798,10 +852,15 @@
     var list = el('ul');
     log.forEach(function (l) {
       var url = sourceOf(l.q), text = l.q.quote || l.q.text;
-      if (url) list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, anchor('', text, url, true)));
+      if (!url) return;
+      var a = anchor('', undefined, url, true), line = el('span', '', text);
+      a.append(line);
+      list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, a));
+      // the headline itself, with the question under it
+      storyOf(l.q).then(function (s) { if (s) line.replaceChildren(el('b', '', s.t.replace(/[\s:]+$/, '')), el('small', '', text)); });
     });
-    list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
-    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), list);
+    if (tally.photo) list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
+    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), el('div', 'g-page', undefined, folio('סיכום שנת 1926'), list));
     d.open = true;
     return d;
   }

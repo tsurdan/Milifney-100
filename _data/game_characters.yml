@@ -13,12 +13,10 @@
 # "off": true (עם גרשיים: בלעדיהם YAML קורא off כ"לא") למי שהוסר מהמשחק במסך הניהול. הקישורים ששותפו ממשיכים לעבוד.
 
 # ---- rank 1 ----
-- {id: golda, g: f, rank: 1, place: land, mood: social, drive: lead, face: c, outfit: pioneer, hold: hoe, color: teal, name: "גולדה מאיר", line: "עלתה מאמריקה לקיבוץ מרחביה. לימים ראש ממשלת ישראל."}
 - {id: bengurion, g: m, rank: 1, place: land, mood: bold, drive: lead, face: c, outfit: pioneer, hold: newspaper, color: navy, name: "דוד בן־גוריון", line: "מזכיר הסתדרות העובדים. לימים ראש הממשלה הראשון.", post: 2026-10-27-2115001369895559468}
 - {id: benzvi, g: m, rank: 1, place: land, mood: careful, drive: know, face: c, outfit: digger, hold: jug, color: moss, name: "יצחק בן־צבי", line: "חוקר של קהילות עתיקות. לימים נשיא המדינה.", post: 2026-09-27-2104128912490221865}
 - {id: hankin, g: m, rank: 1, place: land, mood: dreamer, drive: build, face: c, outfit: poet, hold: letter, color: grape, name: "יהושע חנקין", line: "גואל האדמות. חלם על עמק יזרעאל, וקנה אותו.", post: 2025-12-02-1995728383997874466}
 - {id: katznelson, g: m, rank: 1, place: land, mood: social, drive: know, face: c, outfit: pioneer, hold: newspaper, color: olive, name: "ברל כצנלסון", line: "העורך הראשון של \"דבר\", והמורה של תנועת העבודה."}
-- {id: yanait, g: f, rank: 1, place: land, mood: careful, drive: build, face: c, outfit: grower, hold: orange, color: forest, name: "רחל ינאית", line: "הקימה בירושלים משק פועלות ומשתלה.", post: 2026-09-27-2104128912490221865}
 - {id: raab, g: f, rank: 1, place: land, mood: dreamer, drive: create, face: d, outfit: leah, hold: flower, color: tomato, name: "אסתר ראב", line: "ילידת פתח תקווה. המשוררת העברית הראשונה שנולדה בארץ."}
 - {id: dayan, g: m, rank: 1, place: land, mood: bold, drive: build, face: c, outfit: pioneer, hold: slingshot, color: berry, name: "משה דיין", line: "ב-1926 היה ילד בן 11 בנהלל. לימים הרמטכ\"ל ושר הביטחון עם הרטייה."}
 - {id: eshkol, g: m, rank: 1, place: land, mood: social, drive: build, face: c, outfit: grower, hold: jug, color: ochre, name: "לוי אשכול", line: "חבר קבוצת דגניה ב', שעוד נקרא אז שקולניק. לימים ראש הממשלה."}
@@ -36,7 +34,6 @@
 - {id: stalin, g: m, rank: 1, place: world, mood: careful, drive: lead, face: c, outfit: tunic, hold: pipe, color: moss, name: "יוסיף סטלין", line: "הרודן הסובייטי. ב-1926 דחק את טרוצקי מההנהגה.", post: 2026-08-12-2087399991190925770}
 - {id: gandhi, g: m, rank: 1, place: world, mood: dreamer, drive: lead, face: a, outfit: robe, hold: staff, color: grape, name: "מהטמה גנדי", line: "ב-1926 לקח שנת מנוחה מהפוליטיקה, ליד גלגל הטווייה.", post: 2026-01-05-2008108962781217151}
 - {id: senesh, g: f, rank: 1, place: world, mood: bold, drive: create, face: c, outfit: sailor, hold: book, color: olive, name: "חנה סנש", line: "ב-1926 הייתה ילדה בת חמש בבודפשט. לימים משוררת וצנחנית."}
-- {id: goldberg, g: f, rank: 1, place: world, mood: dreamer, drive: know, face: c, outfit: blouse, hold: pencil, color: forest, name: "לאה גולדברג", line: "ב-1926 הייתה תלמידה בת 15 בקובנה, שכותבת יומן בעברית."}
 - {id: storrs, g: m, rank: 1, place: world, mood: social, drive: build, face: c, outfit: uniform, hold: pawn, color: tomato, name: "רונלד סטורס", line: "המושל הבריטי של ירושלים. ב-1925 הביא לה מים ברכבת.", post: 2025-07-03-1940644224216752340}
 - {id: samuel, g: m, rank: 1, place: world, mood: careful, drive: know, face: c, outfit: marshal, hold: letter, color: berry, name: "הרברט סמואל", line: "הנציב העליון הראשון. ב-1926 קיבל ממלך אנגליה אות כבוד.", post: 2026-11-10-2120028679963058189}
 - {id: arlosoroff, g: m, rank: 1, place: world, mood: bold, drive: know, face: c, outfit: tweed, hold: newspaper, color: ochre, name: "חיים ארלוזורוב", line: "מנהיג פועלים וכלכלן בן 27. לימים ניהל את המדיניות של היישוב.", post: 2025-07-30-1950587192054538586}
@@ -48,13 +45,17 @@
 - {id: barilan, g: m, rank: 1, place: spirit, mood: social, drive: build, face: c, outfit: diplomat, hold: plan, color: sea, name: "הרב מאיר בר־אילן", line: "מנהיג \"המזרחי\". עלה מאמריקה לירושלים, ולימים נקראה על שמו אוניברסיטה.", post: 2025-09-15-1967499125097734276}
 - {id: uziel, g: m, rank: 1, place: spirit, mood: careful, drive: lead, face: c, outfit: rabbi, hold: letter, color: plum, name: "הרב עוזיאל", line: "הרב הראשי של תל אביב. ביקש לימודי דת בכל בתי הספר.", post: 2025-08-27-1960613256826933706}
 - {id: lamdan, g: m, rank: 1, place: spirit, mood: dreamer, drive: know, face: c, outfit: agent, hold: quill, color: cocoa, name: "יצחק למדן", line: "משורר חלוץ. ב-1926 פרסם את הפואמה \"מסדה\".", post: 2026-12-25-2136422287037362610}
-- {id: maisel, g: f, rank: 1, place: land, mood: bold, drive: build, face: c, outfit: grower, hold: milk, color: brick, name: "חנה מייזל", line: "הקימה בכינרת את חוות העלמות. הראתה שגם נשים יודעות לחרוש."}
 - {id: maimon, g: f, rank: 1, place: city, mood: bold, drive: lead, face: c, outfit: tweed, hold: megaphone, color: berry, name: "עדה מימון", line: "נאבקה על זכות הבחירה לנשים, גם מול הרבנים."}
+- {id: paula, g: f, rank: 1, place: city, mood: bold, drive: know, face: c, outfit: blouse, hold: coffee, color: navy, name: "פאולה בן־גוריון", line: "אחות מוסמכת מניו יורק. אמרה לכולם בדיוק מה היא חושבת, וגם לבן־גוריון."}
+- {id: zeidzweig, g: f, rank: 1, place: world, mood: social, drive: build, face: c, outfit: uniform, hold: letter, color: moss, name: "נעמי זיידצויג", line: "צעירה מוורשה. ב-1925 נקראה בטעות להתייצב לצבא הפולני.", post: 2025-09-17-1968316496742133816}
+- {id: zefira, g: f, rank: 1, place: spirit, mood: bold, drive: create, face: d, outfit: leah, hold: notes, color: ochre, name: "ברכה צפירה", line: "ב-1926 הייתה נערה ירושלמית בת 16 עם קול גדול. לימים הזמרת שהביאה לבמה את שירי המזרח."}
+- {id: sharett, g: m, rank: 1, place: city, mood: careful, drive: know, face: c, outfit: editor, hold: newspaper, color: teal, name: "משה שרת", line: "ב-1926 היה עורך צעיר ב\"דבר\", ונקרא עוד שרתוק. לימים שר החוץ הראשון."}
+- {id: smilansky, g: m, rank: 1, place: land, mood: social, drive: create, face: c, outfit: grower, hold: orange, color: olive, name: "משה סמילנסקי", line: "פרדסן וסופר מרחובות. כתב על שכניו הערבים בשם ח'ואג'ה מוסא.", post: 2026-01-04-2007751356401246431}
+- {id: sonnenfeld, g: m, rank: 1, place: spirit, mood: bold, drive: lead, face: c, outfit: rabbi, hold: cane, color: wine, name: "הרב זוננפלד", line: "רבה של העדה החרדית בירושלים, והיריב הגדול של הרב קוק.", post: 2026-12-08-2130312994152235246}
 
 # ---- rank 2 ----
 - {id: shochat, g: f, rank: 2, place: land, mood: bold, drive: lead, face: c, outfit: guard, hold: lantern, color: cobalt, name: "מניה שוחט", line: "מהפכנית מרוסיה, וממייסדי ארגון \"השומר\"."}
-- {id: szold, g: f, rank: 2, place: land, mood: social, drive: build, face: c, outfit: tweed, hold: milk, color: teal, name: "הנרייטה סולד", line: "מייסדת \"הדסה\". הביאה לארץ אחיות, מרפאות וטיפת חלב.", post: 2025-09-03-1963302896474153320}
-- {id: ticho, g: f, rank: 2, place: land, mood: careful, drive: create, face: c, outfit: painter, hold: pencil, color: navy, name: "אנה טיכו", line: "הציירת של הרי ירושלים."}
+- {id: ticho, g: f, rank: 2, place: land, mood: dreamer, drive: create, face: c, outfit: painter, hold: pencil, color: navy, name: "אנה טיכו", line: "הציירת של הרי ירושלים."}
 - {id: kagan, g: f, rank: 2, place: land, mood: careful, drive: know, face: c, outfit: lab, hold: stetho, color: moss, name: "ד\"ר הלנה כגן", line: "רופאת ילדים בירושלים. טיפלה בכל מי שדפק בדלת."}
 - {id: sadeh, g: m, rank: 2, place: land, mood: bold, drive: build, face: c, outfit: worker, hold: hammer, color: grape, name: "יצחק שדה", line: "מראשי גדוד העבודה, מתאבק וסתת. לימים מייסד הפלמ\"ח."}
 - {id: ussishkin, g: m, rank: 2, place: land, mood: careful, drive: build, face: c, outfit: diplomat, hold: bluebox, color: olive, name: "מנחם אוסישקין", line: "ראש הקרן הקיימת. ב-1926 נאם לפני ארבעים ציירים במגדל דוד.", post: 2026-03-29-2038294653519175948}
@@ -81,12 +82,19 @@
 - {id: scholem, g: m, rank: 2, place: spirit, mood: dreamer, drive: know, face: c, outfit: scholar, hold: book, color: berry, name: "גרשום שלום", line: "חוקר הקבלה. ב-1926 כבר לימד באוניברסיטה העברית הצעירה."}
 - {id: tchernichovsky, g: m, rank: 2, place: spirit, mood: social, drive: create, face: c, outfit: architect, hold: quill, color: ochre, name: "שאול טשרניחובסקי", line: "משורר ורופא. תרגם את הומרוס לעברית.", post: 2025-08-01-1951176070373286330}
 - {id: uzg, g: m, rank: 2, place: spirit, mood: bold, drive: create, face: c, outfit: agent, hold: quill, color: slate, name: "אורי צבי גרינברג", line: "משורר סוער. ב-1926 פרסם דברים לערב תשעה באב.", post: 2026-07-22-2079944568376848506}
-- {id: rovina, g: f, rank: 2, place: spirit, mood: dreamer, drive: create, face: c, outfit: leah, hold: mask, color: jade, name: "חנה רובינא", line: "לאה מ\"הדיבוק\". ב-1926 יצאה עם \"הבימה\" ממוסקבה אל העולם.", post: 2025-08-07-1953440999356657893}
 - {id: schatz, g: m, rank: 2, place: spirit, mood: dreamer, drive: build, face: c, outfit: painter, hold: cup, color: brick, name: "בוריס שץ", line: "הפסל שהקים בירושלים את \"בצלאל\".", post: 2025-12-18-2001729033348997488}
 - {id: ederle, g: f, rank: 2, place: world, mood: bold, drive: build, face: c, outfit: swim, hold: cup, color: sea, name: "גרטרוד אדרלי", line: "ב-1926 חצתה בשחייה את תעלת למאנש, הראשונה מבין הנשים. ושברה את שיא הגברים."}
 - {id: persitz, g: f, rank: 2, place: city, mood: social, drive: create, face: c, outfit: gown, hold: book, color: plum, name: "שושנה פרסיץ", line: "המו\"לית של \"אמנות\", שהביאה לילדים ספרים יפים בעברית."}
 - {id: hirohito, g: m, rank: 2, place: world, mood: careful, drive: know, face: c, outfit: marshal, hold: chrysanthemum, color: tomato, name: "הקיסר הירוהיטו", line: "עלה לכס יפן ממש בסוף דצמבר 1926. בזמנו הפנוי חקר יצורי ים.", post: 2026-12-27-2137082193272795493}
 - {id: faisal, g: m, rank: 2, place: world, mood: social, drive: lead, face: c, outfit: uniform, hold: coffee, color: ochre, name: "פייסל, מלך עיראק", line: "ב-1926 הלך לראינוע בפעם הראשונה בחייו, וראה על המסך את עצמו.", post: 2026-09-30-2105380054863638550}
+- {id: hemda, g: f, rank: 2, place: spirit, mood: social, drive: know, face: c, outfit: gown, hold: book, color: rose, name: "חמדה בן־יהודה", line: "סופרת ועיתונאית. אחרי מות בעלה אליעזר דאגה שהמילון יושלם.", post: 2026-12-01-2127745132438978803}
+- {id: elsa, g: f, rank: 2, place: world, mood: social, drive: lead, face: c, outfit: cardigan, hold: atom, color: cobalt, name: "אלזה איינשטיין", line: "ניהלה את הבית של הגאון. ב-1926 סיפרה שהוא אף פעם לא מסביר לה את תורתו.", post: 2026-07-31-2083106821745652110}
+- {id: montagu, g: f, rank: 2, place: world, mood: careful, drive: lead, face: c, outfit: poet, hold: book, color: plum, name: "לילי מונטגיו", line: "ב-1926 נשאה דרשה ביום כיפור בבית כנסת בלונדון. זו הייתה הפעם הראשונה שאישה עשתה זאת.", post: 2026-09-29-2104894533234205168}
+- {id: kisch, g: m, rank: 2, place: world, mood: careful, drive: build, face: c, outfit: uniform, hold: plan, color: brick, name: "הקולונל קיש", line: "קצין בריטי שניהל את המדיניות הציונית בירושלים. ב-1925 יזם את הבאת דגל הגדוד העברי.", post: 2025-12-18-2001729033348997488}
+- {id: golda, g: f, rank: 2, place: land, mood: social, drive: lead, face: c, outfit: pioneer, hold: hoe, color: teal, name: "גולדה מאיר", line: "עלתה מאמריקה לקיבוץ מרחביה. לימים ראש ממשלת ישראל."}
+- {id: goldberg, g: f, rank: 2, place: world, mood: dreamer, drive: know, face: c, outfit: blouse, hold: pencil, color: forest, name: "לאה גולדברג", line: "ב-1926 הייתה תלמידה בת 15 בקובנה, שכותבת יומן בעברית."}
+- {id: yanait, g: f, rank: 2, place: land, mood: careful, drive: build, face: c, outfit: grower, hold: orange, color: forest, name: "רחל ינאית", line: "הקימה בירושלים משק פועלות ומשתלה.", post: 2026-09-27-2104128912490221865}
+- {id: maisel, g: f, rank: 2, place: land, mood: bold, drive: build, face: c, outfit: grower, hold: milk, color: brick, name: "חנה מייזל", line: "הקימה בכינרת את חוות העלמות. הראתה שגם נשים יודעות לחרוש."}
 
 # ---- rank 3 ----
 - {id: rachel, g: f, rank: 3, place: land, mood: dreamer, drive: create, face: c, outfit: kinneret, hold: quill, color: rose, name: "רחל המשוררת", line: "כתבה על הכינרת מחדר קטן בתל אביב.", post: 2026-12-25-2136422287037362610}
@@ -103,6 +111,8 @@
 - {id: curie, g: f, rank: 3, place: world, mood: careful, drive: know, face: c, outfit: radium, hold: flask, color: jade, name: "מארי קירי", line: "גילתה את הרדיום. הראשונה בעולם עם שני פרסי נובל."}
 - {id: baker, g: f, rank: 3, place: spirit, mood: social, drive: create, face: a, outfit: star, hold: trumpet, color: cobalt, name: "ג'וזפין בייקר", line: "כוכבת פריז. ב-1926 כל העיר רקדה איתה צ'רלסטון."}
 - {id: chaplin, g: m, rank: 3, place: spirit, mood: bold, drive: create, face: c, outfit: tramp, hold: cane, color: slate, name: "צ'רלי צ'פלין", line: "הנווד של הקולנוע. ב-1926 צילם את \"הקרקס\"."}
+- {id: rovina, g: f, rank: 3, place: spirit, mood: dreamer, drive: create, face: c, outfit: stage, hold: mask, color: jade, name: "חנה רובינא", line: "לאה מ\"הדיבוק\". ב-1926 יצאה עם \"הבימה\" ממוסקבה אל העולם.", post: 2025-08-07-1953440999356657893}
+- {id: szold, g: f, rank: 3, place: land, mood: social, drive: build, face: c, outfit: hadassah, hold: milk, color: teal, name: "הנרייטה סולד", line: "מייסדת \"הדסה\". הביאה לארץ אחיות, מרפאות וטיפת חלב.", post: 2025-09-03-1963302896474153320}
 
 # ---- rank 4: אגדיים. ghost: מי שמת לפני 1926, ובכל זאת דיברו עליו אז ----
 - {id: herzl, g: m, rank: 4, ghost: true, place: world, mood: dreamer, drive: lead, face: c, outfit: visionary, hold: banner, color: midnight, name: "הרצל", line: "חוזה המדינה, שמת ב-1904. ב-1925 החליטו להעלות את עצמותיו לארץ.", post: 2025-09-03-1963157265109618702}
@@ -111,3 +121,5 @@
 - {id: aaronsohn, g: f, rank: 4, ghost: true, place: land, mood: social, drive: lead, face: c, outfit: nili, hold: pigeon, color: ember, name: "שרה אהרונסון", line: "גיבורת ניל\"י, שנשאה את הסוד עד מותה ב-1917."}
 - {id: tutankhamun, g: m, rank: 4, ghost: true, place: world, mood: dreamer, drive: build, face: d, outfit: sun, hold: ankh, color: ink, name: "תות ענח' אמון", line: "הפרעה הצעיר. מסכת הזהב שלו נחשפה ב-1925, אחרי 3,000 שנה.", post: 2026-02-17-2023657415397478855}
 - {id: kafka, g: m, rank: 4, ghost: true, place: spirit, mood: dreamer, drive: create, face: c, outfit: castle, hold: beetle, color: deep, name: "פרנץ קפקא", line: "ביקש שישרפו את כתביו. מת ב-1924, וב-1926 הם ראו אור.", post: 2026-06-14-2066214191984210301}
+- {id: esther, g: f, rank: 4, ghost: true, place: city, mood: bold, drive: lead, face: c, outfit: megillah, hold: cup, color: violet, name: "אסתר המלכה", line: "גיבורת המגילה. ב-1926 בחרו בתל אביב לראשונה \"מלכת אסתר\", בנשף הפורים של ברוך אגדתי."}
+- {id: nordau, g: m, rank: 4, ghost: true, place: spirit, mood: bold, drive: know, face: c, outfit: laurel, hold: quill, color: emerald, name: "מקס נורדאו", line: "סופר, רופא ושותפו של הרצל, שמת ב-1923. ב-1926 הובא ארונו לתל אביב ברכבת.", post: 2026-05-07-2052458268761395582}
