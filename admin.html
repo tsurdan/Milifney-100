@@ -738,12 +738,12 @@ noindex: true
     if (articlesRendered) return;
     articlesRendered = true;
     var list = $('nl-articles-list');
-    // Articles from the last 7 days (by month/day, ignoring year)
+    // Articles from the last 7 days (post dates are 100 years back)
     var now = new Date();
     var filtered = allArticles.filter(function(a) {
       var parts = a.date.split('.');
       if (parts.length < 3) return false;
-      var articleDate = new Date(now.getFullYear(), parseInt(parts[1]) - 1, parseInt(parts[0]));
+      var articleDate = new Date(parseInt(parts[2]) + 100, parseInt(parts[1]) - 1, parseInt(parts[0]));
       var diffDays = (now - articleDate) / (1000 * 60 * 60 * 24);
       return diffDays >= 0 && diffDays <= 7;
     });
