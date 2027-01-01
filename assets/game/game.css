@@ -282,7 +282,7 @@
 .g-sources summary::-webkit-details-marker { display: none; }
 .g-sources summary::after, .g-sources a::after { content: ''; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); transition: transform .2s; }
 .g-sources[open] summary::after { transform: translateY(-3px) rotate(-45deg); }
-.g-sources ul { list-style: none; text-align: start; }
+.g-sources ul { list-style: none; text-align: start; background: var(--g-paper); border-radius: 4px; padding: .4rem 1rem; }
 .g-sources li { padding-inline-start: 1.5rem; position: relative; line-height: 1.4; }
 .g-sources li + li { border-top: 1px solid var(--g-line); }
 .g-sources li::before { content: '✓'; position: absolute; inset-inline-start: 0; top: .6rem; font-weight: 800; color: var(--g-green); }

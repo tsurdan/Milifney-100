@@ -867,7 +867,7 @@
       list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, anchor('', text, url, true)));
     });
     if (tally.photo) list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
-    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), el('div', 'g-paper', undefined, list));
+    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), list);
     d.open = true;
     return d;
   }
