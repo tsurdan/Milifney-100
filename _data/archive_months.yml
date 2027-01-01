@@ -94,3 +94,8 @@
   month: '12'
   name: דצמבר
   count: 89
+- key: 1927-01
+  year: '1927'
+  month: '01'
+  name: ינואר
+  count: 1
