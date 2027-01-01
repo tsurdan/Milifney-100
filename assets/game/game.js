@@ -423,11 +423,23 @@
     if (nav) document.documentElement.style.setProperty('--nav', nav.offsetHeight + 'px');
   }
 
-  /* '' the opening, 'is-play', 'is-end'. While playing the page is exactly the screen, and does not scroll. */
+  /* The height that the card is measured by. Phones change the height of the screen in the middle of scrolling, when
+     the address bar comes and goes, and the card must not change with it: only when the phone is turned. */
+  var wide = 0;
+  function measure() {
+    fitNavbar();
+    if (wide === window.innerWidth) return;
+    wide = window.innerWidth;
+    document.documentElement.style.setProperty('--tall', window.innerHeight + 'px');
+  }
+
+  /* '' the opening, 'is-play', 'is-end'. The questions, and on a phone also the opening, are exactly the screen and do not scroll. */
   function scene(name) {
     root.className = 'g ' + (name || 'is-intro');
     document.documentElement.classList.toggle('g-lock', name === 'is-play');
-    fitNavbar();
+    document.documentElement.classList.toggle('g-still', !name); // only on a phone: see game.css
+    wide = 0;
+    measure();
     window.scrollTo(0, 0);
   }
 
@@ -444,9 +456,8 @@
       row.append(b);
     });
     screen.replaceChildren(
-      el('p', 'g-dateline', 'סיכום שנת 1926'),
       el('h1', 'g-title', 'עד כמה אתם חיים את ההיסטוריה?'),
-      el('p', 'g-how', GRADED + ' שאלות נגד השעון, ותגלו מי הייתם ב-1926.'),
+      el('p', 'g-how', GRADED + ' שאלות היסטוריות, ותגלו מי הייתם ב-1926'),
       el('h2', 'g-choose', 'בחרו דמות'), row);
     within(6000, Promise.all(dolls)).then(function () { row.classList.remove('is-loading'); });
   }
@@ -808,9 +819,9 @@
     return el('p', 'g-brag', line);
   }
 
-  /* Who this was, and the story about them. */
+  /* Who this was, and the story about them: a cutting from the paper. */
   function who(c) {
-    var box = el('section', 'g-who', undefined, c.rank === 4 && el('strong', '', 'דמות אגדית! נדיר מאוד לקבל אותה.'), el('p', '', c.line)), url = data.links[c.post];
+    var box = el('section', 'g-who g-paper', undefined, c.rank === 4 && el('strong', '', 'דמות אגדית! נדיר מאוד לקבל אותה.'), el('p', '', c.line)), url = data.links[c.post];
     if (url) {
       var a = anchor('g-link', 'לידיעה על ' + c.name, url, true);
       a.addEventListener('click', function () { track('game_source', { character: c.id }); });
@@ -853,14 +864,10 @@
     log.forEach(function (l) {
       var url = sourceOf(l.q), text = l.q.quote || l.q.text;
       if (!url) return;
-      var a = anchor('', undefined, url, true), line = el('span', '', text);
-      a.append(line);
-      list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, a));
-      // the headline itself, with the question under it
-      storyOf(l.q).then(function (s) { if (s) line.replaceChildren(el('b', '', s.t.replace(/[\s:]+$/, '')), el('small', '', text)); });
+      list.append(el('li', l.right ? 'is-right' : 'is-wrong', undefined, anchor('', text, url, true)));
     });
     if (tally.photo) list.append(el('li', 'is-photo', undefined, anchor('', 'התמונה שאהבת: ' + tally.photo.alt, data.links[tally.photo.post], true)));
-    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), el('div', 'g-page', undefined, folio('סיכום שנת 1926'), list));
+    var d = el('details', 'g-sources', undefined, el('summary', '', 'הידיעות מהסיבוב'), el('div', 'g-paper', undefined, list));
     d.open = true;
     return d;
   }
@@ -989,7 +996,6 @@
   });
   // Left in the middle: this is how we know where players give up.
   window.addEventListener('pagehide', function () { if (root.classList.contains('is-play')) report(); });
-  window.addEventListener('resize', fitNavbar);
-  fitNavbar();
+  window.addEventListener('resize', measure);
   intro();
 })();

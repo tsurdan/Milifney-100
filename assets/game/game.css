@@ -27,15 +27,14 @@
 
 /* ---- start ---- */
 
-.g-dateline { font: 700 .92rem/1 'Open Sans', sans-serif; padding: .5rem 1.4rem; margin-top: .5rem; border: solid var(--g-ink); border-width: 1px 0; box-shadow: 0 -3px 0 var(--g-wall), 0 -4px 0 var(--g-ink), 0 3px 0 var(--g-wall), 0 4px 0 var(--g-ink); }
 .g-title { font: 800 2.15rem/1.2 'Open Sans', sans-serif; letter-spacing: -.01em; text-wrap: balance; margin: 1.1rem 0 .5rem; max-width: 9em; }
 .g-how { font-size: 1.1rem; line-height: 1.5; text-wrap: balance; max-width: 25em; }
 .g-choose { font: 700 1.05rem/1.2 'Open Sans', sans-serif; margin: 1.1rem 0 .2rem; }
 .g-pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 420px; transition: opacity .25s; }
 .g-pick.is-loading { opacity: 0; } /* the four come together */
-/* On a phone the opening is exactly one screen, and the dolls take what the texts leave. */
+/* On a phone the opening is exactly one screen that does not scroll, and the dolls take what the texts leave. */
 @media (max-width: 559px) {
-  .g.is-intro { height: calc(100vh - var(--nav, 62px)); height: calc(100dvh - var(--nav, 62px)); min-height: 440px; }
+  .g.is-intro { position: fixed; inset: var(--nav, 62px) 0 0; min-height: 0; touch-action: manipulation; }
   .is-intro .g-pick { flex: 1; min-height: 0; grid-template-rows: 1fr 1fr; }
   .is-intro .g-face { position: relative; min-height: 0; }
   .is-intro .g-face .doll { position: absolute; width: auto; height: 122%; left: 50%; bottom: -4%; margin: 0; transform: translateX(-52%); }
@@ -50,6 +49,7 @@
 /* The frame is exactly the screen and the page behind it does not move, so nothing hides and no swipe is lost on
    scrolling. That matters most in the small browser inside X. */
 .g-lock, .g-lock body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+@media (max-width: 559px), (max-height: 500px) and (orientation: landscape) { .g-still, .g-still body { height: 100%; overflow: hidden; overscroll-behavior: none; } }
 .g.is-play { position: fixed; inset: var(--nav, 62px) 0 0; min-height: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px), (max-height: 640px) { .g-lock .navbar { display: none; } }
 .g-top { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem 1rem; position: relative; z-index: 2; }
@@ -177,7 +177,7 @@
 .card {
   --c-wall: #2b6777; --c-sun: #f3d9a0; --c-floor: #fbf7ee; --c-ink: #2a1e17; --c-soft: #6b594a; --c-on: #fff8e8; --c-brass: #d8a748;
   container-type: inline-size; position: relative; aspect-ratio: 4 / 5; flex: none; overflow: hidden; border-radius: 14px; background: var(--c-wall);
-  width: min(100%, calc((100vh - var(--nav, 62px) - 96px) * .8)); width: min(100%, calc((100dvh - var(--nav, 62px) - 96px) * .8)); min-width: 270px;
+  width: min(100%, calc((100vh - var(--nav, 62px) - 96px) * .8)); width: min(100%, calc((100svh - var(--nav, 62px) - 96px) * .8)); min-width: 270px;
   font-family: 'Open Sans', sans-serif; color: var(--c-on); box-shadow: 0 6px 26px rgba(42, 30, 23, .22);
 }
 /* The colours are drawn anew for every round (_data/game_colors.yml). The background says how rare the card is, and
@@ -242,14 +242,26 @@
 .g-tiles [data-tier="1"]:not(.is-missing) { background: #e4d6f3; }
 .g-tiles [data-tier="2"]:not(.is-missing) { background: #1d1714; }
 
+/* Room at the bottom: the browsers inside other apps have a bar of their own there, over the page. */
+.g.is-end { display: block; padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
 .is-end #g-screen { padding-top: .1rem; }
 /* the first screen of the end: the card, the compliment and the share button */
-.is-end .card { min-width: 220px; width: min(100%, calc((100vh - var(--nav, 62px) - 178px) * .8)); width: min(100%, calc((100dvh - var(--nav, 62px) - 178px) * .8)); }
+.is-end .card { min-width: 220px; width: min(100%, calc((var(--tall, 100vh) - var(--nav, 62px) - 178px) * .8)); }
 .g-acts { display: flex; justify-content: center; align-items: center; gap: .6rem; margin: .9rem 0 1.2rem; animation: g-in .45s .15s both; }
 .g-acts .g-btn { min-width: 170px; }
 .g-acts .g-plain { min-height: 48px; }
 .g-brag { font: 800 1.15rem/1.35 'Open Sans', sans-serif; max-width: 440px; margin: .9rem auto 0; padding: .5rem .4rem .55rem; text-wrap: balance; border: solid var(--g-ink); border-width: 3px 0 1px; animation: g-in .45s both; }
-.g-who { max-width: 440px; margin: 0 auto 1.4rem; text-align: center; text-wrap: balance; }
+/* A piece of an old newspaper: yellowed, grainy, and cut with zigzag scissors at the top and the bottom. It is paper in
+   the dark mode too, only dimmer. */
+.g-paper {
+  --g-ink: #2b2620; --g-soft: #6a5d4b; --g-line: rgba(70, 52, 30, .34); --g-accent: #1c5f6e; --tooth: 7px;
+  color: var(--g-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='1400'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .42 0 0 0 0 .18 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='460' height='1400' filter='url(%23s)'/%3E%3C/svg%3E"), linear-gradient(90deg, rgba(120, 86, 40, .2), transparent 9% 91%, rgba(120, 86, 40, .2)), #efe5cc;
+  padding: calc(var(--tooth) + .9rem) 1.1rem calc(var(--tooth) + .8rem);
+  -webkit-mask: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) top / calc(2 * var(--tooth)) 51% repeat-x, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / calc(2 * var(--tooth)) 51% repeat-x;
+  mask: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) top / calc(2 * var(--tooth)) 51% repeat-x, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / calc(2 * var(--tooth)) 51% repeat-x;
+}
+:root[data-theme="dark"] .g-paper { background-color: #cdc1a4; }
+.g-who { width: fit-content; max-width: min(400px, 94%); margin: .2rem auto 1.5rem; text-align: center; text-wrap: balance; transform: rotate(-1.2deg); }
 .g-who strong { display: block; font: 800 1.25rem/1.4 'Open Sans', sans-serif; color: var(--g-accent); }
 .g-who p { font: 700 1.2rem/1.4 'Open Sans', sans-serif; }
 .g-who .g-link { display: inline-block; }
@@ -270,10 +282,7 @@
 .g-sources summary::-webkit-details-marker { display: none; }
 .g-sources summary::after, .g-sources a::after { content: ''; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); transition: transform .2s; }
 .g-sources[open] summary::after { transform: translateY(-3px) rotate(-45deg); }
-.g-page { background: var(--g-paper); border-radius: 4px; padding: .9rem 1rem .4rem; }
 .g-sources ul { list-style: none; text-align: start; }
-.g-sources li b { display: block; font-weight: 800; line-height: 1.3; }
-.g-sources li small { display: block; color: var(--g-soft); font-size: .88rem; margin-top: .1rem; }
 .g-sources li { padding-inline-start: 1.5rem; position: relative; line-height: 1.4; }
 .g-sources li + li { border-top: 1px solid var(--g-line); }
 .g-sources li::before { content: '✓'; position: absolute; inset-inline-start: 0; top: .6rem; font-weight: 800; color: var(--g-green); }
@@ -358,15 +367,16 @@
   .g.is-play { padding-block: .6rem; }
   .is-play .g-sheet { padding-bottom: .6rem; }
   .is-play .g-foot { margin-top: .5rem; }
-  .is-intro .g-dateline { font-size: .85rem; margin-top: .3rem; }
   .is-intro .g-title { font-size: 1.6rem; margin: .7rem 0 .3rem; }
   .is-intro .g-choose { margin-top: .5rem; }
 }
 /* a phone lying on its side: the doll beside the question */
 @media (max-height: 500px) and (orientation: landscape) {
   .g { --q: 4.6rem; --opt: 44px; }
-  .is-intro .g-dateline, .game-page .navbar { display: none; }
-  .is-intro .g-pick { width: min(94vw, (100vh - 160px) * 3.4); }
+  .game-page .navbar { display: none; }
+  .is-intro .g-title { max-width: none; font-size: 1.5rem; margin: .2rem 0; }
+  .is-intro .g-choose { margin-top: .2rem; }
+  .is-intro .g-pick { width: min(94vw, (100vh - 150px) * 3.2); }
   .g.is-play { max-width: 860px; padding-block: .5rem; }
   .is-play #g-screen { display: grid; grid-template: auto 1fr / 1fr 1.7fr; gap: .4rem 1rem; }
   .is-play .g-top { grid-column: 1 / -1; }
